@@ -3,6 +3,7 @@
 // ============================================================
 // Regla de oro: responder ÚNICAMENTE lo que la persona preguntó,
 // con calidez humana, variedad de frases y usando SOLO datos oficiales.
+import { CONOCIMIENTO_NSL as C } from './conocimiento.js';
 
 export function normalizarTexto(texto) {
   return (texto || '')
@@ -71,11 +72,13 @@ export function esSoloEmojis(texto) {
 }
 
 export function esAfirmativa(t) {
-  return /^(si|sip|sii+|si por favor|dale|bueno|claro|por supuesto|ok|okay|de una|esta bien|perfecto|genial|me parece bien|quiero|va|acepto|hagamoslo|como no|seguro)[!.,\s]*$/.test(t);
+  const limpio = (t || '').replace(/^[¿¡\s]+/, '').trim();
+  return /^(si+|sip|sii+|si[,!\s]+por favor|si[,!\s]+porfa|si[,!\s]+me gustaria|me gustaria|me interesa|quiero saber mas|quiero hacerlo|quisiera|puede ser|dale|bueno|claro|claro que si|por supuesto|ok|okay|de una|de acuerdo|esta bien|perfecto|genial|me parece bien|quiero|va|acepto|hagamoslo|como no|seguro|buenisimo|joya)[!.,\s]*$/.test(limpio);
 }
 
 export function esNegativa(t) {
-  return /^(no|nop|todavia no|ahora no|despues|mas adelante|solo queria saber|solo averiguo|por ahora no|gracias nomas|no gracias|quizas despues)[!.,\s]*$/.test(t);
+  const limpio = (t || '').replace(/^[¿¡\s]+/, '').trim();
+  return /^(no|nop|todavia no|ahora no|despues|mas adelante|solo queria saber|solo averiguo|por ahora no|gracias nomas|no gracias|quizas despues)[!.,\s]*$/.test(limpio);
 }
 
 export function detectarNivel(t, nivelPrevio = '') {
@@ -315,41 +318,41 @@ export const BANCO_RESPUESTAS = {
     `El costo de la matrícula es de 100.000 Gs para cualquier nivel${conNombre}.`
   ],
   costoInicialCompleto: ({ conNombre }) => [
-    `Para Nivel Inicial (Prejardín, Jardín y Preescolar), la matrícula es de 100.000 Gs, la cuota mensual es de 250.000 Gs y también contamos con la referencia promocional de 12.500 Gs por día (no es un cargo adicional; sus condiciones exactas las confirma administración)${conNombre}.\n\nNuestro programa busca que los niños comiencen a familiarizarse con el inglés desde pequeños.`,
-    `En Nivel Inicial la matrícula es de 100.000 Gs y la cuota mensual de 250.000 Gs (también existe la modalidad promocional de 12.500 Gs por día, cuyas condiciones confirma administración)${conNombre}.`
+    `Para Nivel Inicial (Prejardín, Jardín y Preescolar), la matrícula es de ${C.precios.matricula}, la cuota mensual es de ${C.precios.inicialMensual} y también contamos con la referencia promocional de ${C.precios.inicialDiarioRef} por día (no es un cargo adicional; sus condiciones exactas las confirma administración)${conNombre}.\n\nNuestro programa busca que los niños comiencen a familiarizarse con el inglés desde pequeños.`,
+    `En Nivel Inicial la matrícula es de ${C.precios.matricula} y la cuota mensual de ${C.precios.inicialMensual} (también existe la modalidad promocional de ${C.precios.inicialDiarioRef} por día, cuyas condiciones confirma administración)${conNombre}.`
   ],
   costoInicialSoloCuota: () => [
-    `En Nivel Inicial la cuota mensual es de 250.000 Gs, y también contamos con la referencia promocional de 12.500 Gs por día (no se suma a la mensualidad; sus condiciones se confirman con administración).`
+    `En Nivel Inicial la cuota mensual es de ${C.precios.inicialMensual}, y también contamos con la referencia promocional de ${C.precios.inicialDiarioRef} por día (no se suma a la mensualidad; sus condiciones se confirman con administración).`
   ],
   costoInicialPorDia: () => [
-    `Sí, en Nivel Inicial promocionamos la referencia de 12.500 Gs por día (no es un importe adicional a la cuota mensual de 250.000 Gs). Para confirmar las condiciones exactas de esa modalidad, administración te detalla por acá.`
+    `Sí, en Nivel Inicial promocionamos la referencia de ${C.precios.inicialDiarioRef} por día (no es un importe adicional a la cuota mensual de ${C.precios.inicialMensual}). Para confirmar las condiciones exactas de esa modalidad, administración te detalla por acá.`
   ],
   costoInicialMensual: () => [
-    `La cuota mensual de Nivel Inicial es de 250.000 Gs (también contamos con la referencia promocional de 12.500 Gs por día, no acumulable).`
+    `La cuota mensual de Nivel Inicial es de ${C.precios.inicialMensual} (también contamos con la referencia promocional de ${C.precios.inicialDiarioRef} por día, no acumulable).`
   ],
   costoEEBCompleto: ({ conNombre }) => [
-    `Para EEB (1° a 6° grado, según disponibilidad), la matrícula es de 100.000 Gs y tenemos dos propuestas${conNombre}:\n• Sistema Tradicional: 150.000 Gs mensuales\n• Nuevo Sistema Educativo (con Inglés y Nuevas Tecnologías): 200.000 Gs mensuales, pensado para desarrollar habilidades clave para el futuro.`
+    `Para EEB (1° a 6° grado, según disponibilidad), la matrícula es de ${C.precios.matricula} y tenemos dos propuestas${conNombre}:\n• Sistema Tradicional: ${C.precios.eebTradicional} mensuales\n• Nuevo Sistema Educativo (con Inglés y Nuevas Tecnologías): ${C.precios.eebNuevoSistema} mensuales, pensado para desarrollar habilidades clave para el futuro.`
   ],
   costoEEBSoloCuota: () => [
-    `En EEB (1° a 6°) tenemos dos modalidades: Sistema Tradicional a 150.000 Gs/mes, o Nuevo Sistema Educativo (con Inglés y Nuevas Tecnologías) a 200.000 Gs/mes.`
+    `En EEB (1° a 6°) tenemos dos modalidades: Sistema Tradicional a ${C.precios.eebTradicional}/mes, o Nuevo Sistema Educativo (con Inglés y Nuevas Tecnologías) a ${C.precios.eebNuevoSistema}/mes.`
   ],
   costoEEBTradicional: () => [
-    `El Sistema Tradicional en EEB (1° a 6°) tiene una cuota de 150.000 Gs mensual (más la matrícula de 100.000 Gs).`
+    `El Sistema Tradicional en EEB (1° a 6°) tiene una cuota de ${C.precios.eebTradicional} mensual (más la matrícula de ${C.precios.matricula}).`
   ],
   costoEEBNuevoSistema: () => [
-    `El Nuevo Sistema Educativo (con Inglés y Nuevas Tecnologías) en EEB tiene una cuota de 200.000 Gs mensual (más la matrícula de 100.000 Gs), orientado a preparar a los alumnos para las competencias del futuro.`
+    `El Nuevo Sistema Educativo (con Inglés y Nuevas Tecnologías) en EEB tiene una cuota de ${C.precios.eebNuevoSistema} mensual (más la matrícula de ${C.precios.matricula}), orientado a preparar a los alumnos para las competencias del futuro.`
   ],
   costoTodosNiveles: () => [
-    `La matrícula es de 100.000 Gs para todos los niveles. Cuotas oficiales:\n• Nivel Inicial: 250.000 Gs/mes (también referencia promocional de 12.500 Gs/día)\n• EEB (1° a 6°): 150.000 Gs/mes (Tradicional) o 200.000 Gs/mes (Nuevo Sistema con Inglés y Nuevas Tecnologías).`
+    `La matrícula es de ${C.precios.matricula} para todos los niveles. Cuotas oficiales:\n• Nivel Inicial: ${C.precios.inicialMensual}/mes (también referencia promocional de ${C.precios.inicialDiarioRef}/día)\n• EEB (1° a 6°): ${C.precios.eebTradicional}/mes (Tradicional) o ${C.precios.eebNuevoSistema}/mes (Nuevo Sistema con Inglés y Nuevas Tecnologías).`
   ],
   cuotaPorDiaEnEEBPregunta: () => [
-    `La referencia promocional por día (12.500 Gs) es únicamente para Nivel Inicial. En EEB (1° a 6°) las cuotas son mensuales: 150.000 Gs (Tradicional) o 200.000 Gs (Nuevo Sistema).`
+    `La referencia promocional por día (${C.precios.inicialDiarioRef}) es únicamente para Nivel Inicial. En EEB (1° a 6°) las cuotas son mensuales: ${C.precios.eebTradicional} (Tradicional) o ${C.precios.eebNuevoSistema} (Nuevo Sistema).`
   ],
   matriculaSePagaUnaVez: () => [
-    `La matrícula de 100.000 Gs se abona al momento de inscribir al alumno/a.`
+    `La matrícula de ${C.precios.matricula} se abona al momento de inscribir al alumno/a.`
   ],
   diferenciaEntreSistemasCosto: () => [
-    `Más allá de la diferencia de 50.000 Gs al mes (150.000 Gs Tradicional vs. 200.000 Gs Nuevo Sistema), el Nuevo Sistema incorpora inglés como idioma universal y nuevas tecnologías para que tu hijo desarrolle herramientas valiosas para su futuro académico y profesional.`
+    `Más allá de la diferencia de ${C.precios.diferenciaSistemas} al mes (${C.precios.eebTradicional} Tradicional vs. ${C.precios.eebNuevoSistema} Nuevo Sistema), el Nuevo Sistema incorpora inglés como idioma universal y nuevas tecnologías para que tu hijo desarrolle herramientas valiosas para su futuro académico y profesional.`
   ],
   descuentoHermanosPregunta: ({ conNombre }) => [
     `Sobre descuentos por hermanos enseguida Dirección te confirma por acá${conNombre}.`
@@ -447,22 +450,22 @@ export const BANCO_RESPUESTAS = {
 
   // 116-135: Pagos, transferencias y alias
   datosTransferenciaAlias: () => [
-    `Datos oficiales para transferir (Titular: María Lourdes González Cañete):\n• Tu Financiera Mango (Alias Cel): 0994841328\n• Banco Familiar (Alias CI): 1696955\n\nSi realizás la transferencia, podés enviarnos el comprobante por acá para que administración verifique el pago.`
+    `Datos oficiales para transferir (Titular: ${C.pagos.titular}):\n• ${C.pagos.tuFinanciera.banco} (Alias ${C.pagos.tuFinanciera.tipoAlias}): ${C.pagos.tuFinanciera.alias}\n• ${C.pagos.bancoFamiliar.banco} (Alias ${C.pagos.bancoFamiliar.tipoAlias}): ${C.pagos.bancoFamiliar.alias}\n\nSi realizás la transferencia, podés enviarnos el comprobante por acá para que administración verifique el pago.`
   ],
   titularCuenta: () => [
-    `La titular de ambas cuentas es María Lourdes González Cañete (Tu Financiera Mango alias Cel 0994841328 / Banco Familiar alias CI 1696955).`
+    `La titular de ambas cuentas es ${C.pagos.titular} (${C.pagos.tuFinanciera.banco} alias ${C.pagos.tuFinanciera.tipoAlias} ${C.pagos.tuFinanciera.alias} / ${C.pagos.bancoFamiliar.banco} alias ${C.pagos.bancoFamiliar.tipoAlias} ${C.pagos.bancoFamiliar.alias}).`
   ],
   bancoFamiliarAlias: () => [
-    `Para Banco Familiar el alias (CI) es 1696955, a nombre de María Lourdes González Cañete.`
+    `Para ${C.pagos.bancoFamiliar.banco} el alias (${C.pagos.bancoFamiliar.tipoAlias}) es ${C.pagos.bancoFamiliar.alias}, a nombre de ${C.pagos.titular}.`
   ],
   tuFinancieraAlias: () => [
-    `Para Tu Financiera Mango el alias (Cel) es 0994841328, a nombre de María Lourdes González Cañete.`
+    `Para ${C.pagos.tuFinanciera.banco} el alias (${C.pagos.tuFinanciera.tipoAlias}) es ${C.pagos.tuFinanciera.alias}, a nombre de ${C.pagos.titular}.`
   ],
   pagoEfectivoPregunta: ({ conNombre }) => [
-    `Podés transferir a nuestros alias (Tu Financiera Mango 0994841328 o Banco Familiar 1696955) o consultar por pago presencial al visitar NSL School${conNombre}.`
+    `Podés transferir a nuestros alias (${C.pagos.tuFinanciera.banco} ${C.pagos.tuFinanciera.alias} o ${C.pagos.bancoFamiliar.banco} ${C.pagos.bancoFamiliar.alias}) o consultar por pago presencial al visitar ${C.nombre}${conNombre}.`
   ],
   pagoTarjetaQrPregunta: ({ conNombre }) => [
-    `Por este medio manejamos transferencia por alias (Tu Financiera Mango o Banco Familiar). Si querés consultar por tarjeta o QR presencial, Dirección te confirma por acá${conNombre}.`
+    `Por este medio manejamos transferencia por alias (${C.pagos.tuFinanciera.banco} o ${C.pagos.bancoFamiliar.banco}). Si querés consultar por tarjeta o QR presencial, Dirección te confirma por acá${conNombre}.`
   ],
   avisoPagoRealizado: ({ conNombre }) => [
     `¡Excelente${conNombre}, muchas gracias!  Ya recibimos tu aviso de pago; enseguida Dirección verifica la transferencia y te confirma la inscripción.`,
@@ -487,16 +490,16 @@ export const BANCO_RESPUESTAS = {
     `Ofrecemos Nivel Inicial (Prejardín, Jardín y Preescolar) y EEB (1° a 6° grado), según disponibilidad de cada grado habilitado${conNombre}. Las inscripciones arrancan el 1 de enero y las clases el 2 de marzo.\n\n¿Para qué edad o grado estás buscando?`
   ],
   fechaInicioInscripciones: ({ conNombre }) => [
-    `Las inscripciones estarán disponibles desde el 1 de enero y las clases comienzan el 2 de marzo${conNombre}. Te recomendamos acercarte a conocer nuestra propuesta con anticipación.`
+    `Las inscripciones estarán disponibles desde el ${C.fechas.inicioInscripciones} y las clases comienzan el ${C.fechas.inicioClases}${conNombre}. Te recomendamos acercarte a conocer nuestra propuesta con anticipación.`
   ],
   fechaInicioClases: ({ conNombre }) => [
-    `¡Las clases comienzan el 2 de marzo${conNombre}! Las inscripciones estarán disponibles desde el 1 de enero.\n\nTe recomendamos acercarte a conocer nuestra propuesta y realizar la inscripción con anticipación.`
+    `¡Las clases comienzan el ${C.fechas.inicioClases}${conNombre}! Las inscripciones estarán disponibles desde el ${C.fechas.inicioInscripciones}.\n\nTe recomendamos acercarte a conocer nuestra propuesta y realizar la inscripción con anticipación.`
   ],
   fechasAmbas: ({ conNombre }) => [
-    `¡Las clases comienzan el 2 de marzo${conNombre}! Las inscripciones estarán disponibles desde el 1 de enero.\n\nTe recomendamos acercarte a conocer NSL School y realizar la inscripción con anticipación.`
+    `¡Las clases comienzan el ${C.fechas.inicioClases}${conNombre}! Las inscripciones estarán disponibles desde el ${C.fechas.inicioInscripciones}.\n\nTe recomendamos acercarte a conocer ${C.nombre} y realizar la inscripción con anticipación.`
   ],
   hastaCuandoInscripciones: ({ conNombre }) => [
-    `Las inscripciones estarán disponibles desde el 1 de enero y las clases comienzan el 2 de marzo; conviene acercarse con tiempo para verificar disponibilidad de cada grado${conNombre}.`
+    `Las inscripciones estarán disponibles desde el ${C.fechas.inicioInscripciones} y las clases comienzan el ${C.fechas.inicioClases}; conviene acercarse con tiempo para verificar disponibilidad de cada grado${conNombre}.`
   ],
   citaConNivel: ({ conNombre, nivelTxt }) => [
     `¡Me encantaría recibirlos para conocer nuestra propuesta de ${nivelTxt}${conNombre}! ¿Qué día te quedaría cómodo acercarte a NSL School?`,
@@ -583,8 +586,8 @@ export const BANCO_RESPUESTAS = {
 
   // 176-205: Consultas derivadas a Dirección, emociones, objeciones y cierres
   ubicacionDireccion: ({ conNombre }) => [
-    `Estamos en Capiatá, Paraguay (NSL School — Institución Educativa N.º 5605 Privada Nuestra Señora de Lourdes). Acá tenés nuestra ubicación en Google Maps${conNombre}: https://maps.app.goo.gl/ohVjFMLNMdDZ6ByRA\n\n¿Te gustaría coordinar una visita para conocer nuestras instalaciones?`,
-    `Nuestra ubicación exacta en Capiatá está acá${conNombre}: https://maps.app.goo.gl/ohVjFMLNMdDZ6ByRA\n\n¿Qué día te quedaría cómodo acercarte a conocernos?`
+    `Estamos en ${C.ciudad} (${C.nombre} — ${C.institucionOficial}). Acá tenés nuestra ubicación en Google Maps${conNombre}: ${C.mapsUrl}\n\n¿Te gustaría coordinar una visita para conocer nuestras instalaciones?`,
+    `Nuestra ubicación exacta en ${C.ciudad} está acá${conNombre}: ${C.mapsUrl}\n\n¿Qué día te quedaría cómodo acercarte a conocernos?`
   ],
   telefonoContacto: ({ conNombre }) => [
     `Podés escribirnos directamente por este WhatsApp; si necesitás otro número puntual, enseguida Dirección te lo pasa por acá${conNombre}.`
@@ -641,8 +644,56 @@ export const BANCO_RESPUESTAS = {
   objecionPrecio: ({ conNombre }) => [
     `Te entiendo perfectamente${conNombre}. Es importante evaluar la inversión en la educación de nuestros hijos. En nuestro Nuevo Sistema no solo incorporamos la formación escolar, sino también inglés y nuevas tecnologías que pueden abrirle nuevas oportunidades en su crecimiento.\n\n¿Te gustaría conocer personalmente cómo trabajamos?`
   ],
+  // Nuevas situaciones de inteligencia contextual y anti-repetición
+  contextoMostrarNiveles: ({ conNombre }) => [
+    `¡Por supuesto${conNombre}! Contamos con dos grandes áreas (según disponibilidad de cada grado): Nivel Inicial (Prejardín, Jardín y Preescolar) y Educación Escolar Básica (1° a 6° grado). ¿Hay algún nivel o edad que te interese especialmente?`,
+    `¡Con mucho gusto${conNombre}! Ofrecemos Nivel Inicial (Prejardín, Jardín y Preescolar) y EEB de 1° a 6° grado. ¿Para qué edad o grado estás buscando?`
+  ],
+  contextoCoordinarVisita: ({ conNombre }) => [
+    `¡Genial${conNombre}, vamos a organizarlo! Las inscripciones comienzan el ${C.fechas.inicioInscripciones} y las clases el ${C.fechas.inicioClases}. ¿Qué día te gustaría acercarte?`,
+    `¡Qué bueno${conNombre}! Te ayudo a coordinar tu visita a ${C.nombre}. ¿Qué día te quedaría más cómodo pasar?`,
+    `¡Perfecto${conNombre}! Con gusto registramos tu solicitud para que Dirección te confirme disponibilidad. ¿Qué día preferís acercarte?`
+  ],
+  contextoMostrarCostosYPagos: ({ conNombre, nivelTxt, detalleCostos }) => [
+    `¡Claro${conNombre}! Te comparto los datos${nivelTxt ? ` para ${nivelTxt}` : ''}: ${detalleCostos}\n\n¿Te gustaría que te pase los alias oficiales o preferís coordinar una visita?`,
+    `¡Con mucho gusto${conNombre}! ${detalleCostos}\n\n¿Querés que te explique las diferencias entre modalidades o preferís acercarte a conocer ${C.nombre}?`
+  ],
+  contextoIniciarInscripcion: ({ conNombre }) => [
+    `¡Qué bueno que quieras avanzar${conNombre}! Las inscripciones arrancan el ${C.fechas.inicioInscripciones} y las clases el ${C.fechas.inicioClases}. ¿Para qué nivel o grado sería la inscripción?`,
+    `¡Perfecto${conNombre}, podemos ayudarte con eso! Para orientarte mejor con la inscripción, ¿qué nivel o grado buscás?`
+  ],
+  contextoExplicarMetodologia: ({ conNombre, textoBeneficios }) => [
+    `¡Claro${conNombre}, te cuento cómo funciona! ${textoBeneficios}\n\n¿Te gustaría conocer los costos y horarios o coordinar una visita?`,
+    `¡Con mucho gusto${conNombre}! Te explico lo más importante: ${textoBeneficios}\n\n¿Querés ver los horarios y precios de este programa?`
+  ],
+  aclararInteresAmbiguo: ({ conNombre }) => [
+    `¡Qué bueno${conNombre}! ¿Cuál de las opciones te interesó más: Nivel Inicial (Prejardín, Jardín y Preescolar) o EEB (1° a 6° grado)?`,
+    `¡Genial${conNombre}! Para darte el dato exacto, ¿qué parte te interesa conocer mejor ahora: costos, horarios o coordinar una visita?`
+  ],
+  queDiaPuedoIr: ({ conNombre }) => [
+    `¡Claro${conNombre}! Podemos coordinar una visita para que conozcas ${C.nombre}. ¿Qué día te quedaría más cómodo (y si preferís mañana o tarde) así Dirección verifica disponibilidad y te confirma?`,
+    `¡Con mucho gusto${conNombre}! Decime qué día te resulta conveniente y si preferís por la mañana o por la tarde, así Dirección valida el horario disponible.`
+  ],
+  hablarConPersona: ({ conNombre }) => [
+    `¡Por supuesto${conNombre}! Ya le dejé el aviso a Dirección/administración para que una persona de nuestro equipo te responda por este mismo chat enseguida. ¿Querés adelantarme tu consulta o qué grado buscás?`
+  ],
+  clasesPresencialesPregunta: ({ conNombre }) => [
+    `¡Sí${conNombre}! En ${C.nombre} (${C.ciudad}) trabajamos de forma presencial de ${C.horarios.dias}: Nivel Inicial (${C.horarios.inicial}), EEB 1° y 2° (${C.horarios.eeb1}), y EEB 3° a 6° (${C.horarios.eeb2}). ¿Te gustaría coordinar una visita?`
+  ],
+  clasesOnlinePregunta: ({ conNombre }) => [
+    `Nuestras clases de Nivel Inicial y EEB son presenciales en ${C.ciudad}${conNombre}. Si querés consultar por alguna modalidad online o a distancia, Dirección te confirma enseguida por acá. (Para el trámite de inscripción sí podemos orientarte de forma virtual si lo necesitás).`
+  ],
+  experienciaPreviaPregunta: ({ conNombre }) => [
+    `No hace falta experiencia previa en inglés${conNombre}: en el Nuevo Sistema acompañamos a los alumnos de forma progresiva desde sus primeros pasos para que ganen confianza y comprensión. ¿Para qué edad o grado consultás?`
+  ],
+  duracionCicloPregunta: ({ conNombre }) => [
+    `Ofrecemos formación anual regular (Nivel Inicial y EEB de 1° a 6° grado), con inicio de clases el ${C.fechas.inicioClases}${conNombre}. Si consultás por algún curso corto o calendario puntual, Dirección te confirma por acá.`
+  ],
+  comoFuncionaInscripcion: ({ conNombre }) => [
+    `¡Claro${conNombre}, te cuento! El proceso es sencillo: se presentan fotocopia de cédula y partida de nacimiento del alumno, fotocopia de cédula de los tutores, se firma el formulario y se abona la matrícula (${C.precios.matricula}). Las inscripciones inician el ${C.fechas.inicioInscripciones}.\n\n¿Preferís coordinar una visita para hacerlo presencial o te orientamos para empezar de forma virtual?`
+  ],
   objecionDistancia: ({ conNombre }) => [
-    `Te entiendo${conNombre}. Sabemos que la ubicación es importante para organizar la rutina familiar. Acá te dejo el mapa exacto en Capiatá para que evalúes cómo te queda: https://maps.app.goo.gl/ohVjFMLNMdDZ6ByRA\n\n¿Te gustaría acercarte a conocer nuestra propuesta antes de decidir?`
+    `Te entiendo${conNombre}. Sabemos que la ubicación es importante para organizar la rutina familiar. Acá te dejo el mapa exacto en ${C.ciudad} para que evalúes cómo te queda: ${C.mapsUrl}\n\n¿Te gustaría acercarte a conocer nuestra propuesta antes de decidir?`
   ],
   objecionConsultarPareja: ({ conNombre }) => [
     `¡Por supuesto${conNombre}! Es una decisión familiar y está muy bien que puedan conversarlo. Si quieren, pueden venir juntos a conocer NSL School así ambos reciben toda la información y resuelven sus dudas.\n\n¿Qué día les quedaría cómodo acercarse?`
@@ -971,6 +1022,12 @@ export const REGLAS_ESPECIFICAS = [
   { id: 'calzado_pregunta', patron: /(que zapato|calzado|championes|zapatilla|medias)/, situacion: 'calzadoPregunta', tema: 'uniformes', cierre: false },
 
   // Consultas frecuentes de padres (derivadas con precisión a Dirección sin inventar)
+  { id: 'hablar_persona', patron: /(hablar con una persona|hablar con alguien|un asesor|persona real|humano|atencion personal|me comunicas con)/, situacion: 'hablarConPersona', tema: 'derivado_humano', reportarHumano: true, cierre: false },
+  { id: 'que_dia_ir', patron: /(que dia puedo ir|cuando puedo ir|cuando puedo pasar|que dias atienden|cuando puedo visitar|que dia puedo visitar|que dias puedo ir)/, situacion: 'queDiaPuedoIr', tema: 'cita', esperandoCita: true, cierre: false },
+  { id: 'clases_online', patron: /(clases online|modalidad online|virtuales|por zoom|en linea|cursos online)/, situacion: 'clasesOnlinePregunta', tema: 'modalidad', cierre: false },
+  { id: 'clases_presenciales', patron: /(clases presenciales|es presencial|son presenciales|van al colegio)/, situacion: 'clasesPresencialesPregunta', tema: 'modalidad', esperandoCita: true, cierre: false },
+  { id: 'experiencia_previa', patron: /(necesit[oa] experiencia|requiere experiencia|saber ingles antes|sin saber ingles|primera vez.*ingles|experiencia previa)/, situacion: 'experienciaPreviaPregunta', tema: 'nuevo_sistema', cierre: false },
+  { id: 'duracion_ciclo', patron: /(cuanto dura|duracion del curso|cuantos meses|es anual)/, situacion: 'duracionCicloPregunta', tema: 'info_institucion', cierre: false },
   { id: 'info_institucion', patron: /(como se llama el colegio|nombre del colegio|que colegio es|que institucion|en que ciudad|nsl school|nuestra senora de lourdes|5605)/, situacion: 'infoInstitucionGeneral', tema: 'info_institucion', cierre: false },
   { id: 'inscripcion_virtual', patron: /(inscribir.*whatsapp|inscripcion virtual|inscribir.*virtual|inscribir.*online|matricular.*whatsapp|por internet|a distancia|sin ir al colegio)/, situacion: 'inscripcionVirtual', tema: 'inscripcion_virtual', esperandoCita: true, cierre: false },
   { id: 'objecion_pareja', patron: /(consultar con mi (marido|esposo|esposa|pareja|senora|familia)|hablar con mi (marido|esposo|esposa|pareja|familia)|preguntar a mi (marido|esposo|esposa|pareja))/, situacion: 'objecionConsultarPareja', tema: 'objecion', esperandoCita: true, cierre: false },
