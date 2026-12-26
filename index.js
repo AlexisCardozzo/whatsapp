@@ -13,16 +13,16 @@ import QRCode from 'qrcode';
 import qrcodeTerminal from 'qrcode-terminal';
 import config from './config.js';
 import {
-  BANCO_RESPUESTAS,
+  buscarReglaEspecifica,
   contienePalabraAproximada,
   descripcionNivel,
   detectarNivel,
-  elegirVariante,
   esAfirmativa,
   esNegativa,
   esSoloEmojis,
   normalizarTexto,
-  obtenerNombreOcasional
+  obtenerNombreOcasional,
+  obtenerRespuestaBanco
 } from './respuestas.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -454,7 +454,7 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
 
   if (config.responderSoloEmojis !== false && esSoloEmojis(textoOriginal)) {
     return {
-      texto: elegirVariante(BANCO_RESPUESTAS.despedida(conNombre), estado.ultimaRespuesta),
+      texto: obtenerRespuestaBanco('despedida', { conNombre }, estado.ultimaRespuesta),
       ultimoTema: 'despedida',
       ultimoNivel: estado.ultimoNivel,
       temasInformados: [...temasInformados]
@@ -505,11 +505,14 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
     /(direccion|donde quedan|ubicacion|mapa|telefono|numero de telefono|foto|imagen|descuento|hermano|atienden|abren|sabado)/.test(t) ||
     contienePalabraAproximada(t, ['ubicacion', 'direccion'], 1);
 
+  const reglaEspecifica = buscarReglaEspecifica(t, textoSinSaludos, nivelActual);
+
   const tieneConsulta =
     esFrustracionRepeticion ||
     esObjecionODuda ||
     esInteresPositivo ||
     esPausaEspera ||
+    Boolean(reglaEspecifica) ||
     preguntaVacantes ||
     preguntaFechas ||
     preguntaRequisitos ||
@@ -527,8 +530,8 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
   if (esFrustracionRepeticion) {
     const nivelTxt = descripcionNivel(nivelActual);
     const resp = nivelTxt
-      ? `¡Tenés razón, disculpame${conNombre}! 😅 Ya tengo anotado *${nivelTxt}*. ¿Qué te gustaría saber ahora: horarios, costos, requisitos o agendar cita?`
-      : `¡Tenés toda la razón, disculpame${conNombre}! 😅 Contame directo qué dato necesitás saber.`;
+      ? obtenerRespuestaBanco('frustracionConNivel', { conNombre, nivelTxt }, estado.ultimaRespuesta)
+      : obtenerRespuestaBanco('frustracionSinNivel', { conNombre }, estado.ultimaRespuesta);
     return {
       texto: resp,
       esperandoDatosCita: false,
@@ -542,7 +545,7 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
   // 0b. Pausa o espera ("esperame", "un momento")
   if (esPausaEspera) {
     return {
-      texto: elegirVariante(BANCO_RESPUESTAS.pausaEspera(conNombre), estado.ultimaRespuesta),
+      texto: obtenerRespuestaBanco('pausaEspera', { conNombre }, estado.ultimaRespuesta),
       ultimoTema: 'pausa',
       ultimoNivel: nivelActual,
       temasInformados: [...temasInformados]
@@ -555,8 +558,8 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
     if (nombreExtraido) {
       guardarClienteConocido(jid, nombreExtraido);
       const resp = estado.ultimoTema && estado.ultimoTema !== 'saludo'
-        ? `¡Mucho gusto, ${nombreExtraido}! 😊 ¿Querés que coordinemos una cita en Dirección o tenés otra consulta?`
-        : elegirVariante(BANCO_RESPUESTAS.pedirGradoTrasNombre(nombreExtraido), estado.ultimaRespuesta);
+        ? obtenerRespuestaBanco('nombreConTemaPrevio', { nombreExtraido }, estado.ultimaRespuesta)
+        : obtenerRespuestaBanco('pedirGradoTrasNombre', { nombreExtraido }, estado.ultimaRespuesta);
       return {
         texto: resp,
         nombreConfirmado: nombreExtraido,
@@ -573,7 +576,7 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
     if (estado.mensajes.length === 0) {
       if (nombre) {
         return {
-          texto: elegirVariante(BANCO_RESPUESTAS.saludoInicialConNombre(saludoSegunHora(), nombre), estado.ultimaRespuesta),
+          texto: obtenerRespuestaBanco('saludoInicialConNombre', { saludoHora: saludoSegunHora(), nombre }, estado.ultimaRespuesta),
           esperandoNombre: false,
           ultimoTema: 'saludo',
           ultimoNivel: nivelActual,
@@ -581,7 +584,7 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
         };
       }
       return {
-        texto: elegirVariante(BANCO_RESPUESTAS.saludoInicialSinNombre(saludoSegunHora()), estado.ultimaRespuesta),
+        texto: obtenerRespuestaBanco('saludoInicialSinNombre', { saludoHora: saludoSegunHora() }, estado.ultimaRespuesta),
         esperandoNombre: true,
         ultimoTema: 'saludo',
         ultimoNivel: nivelActual,
@@ -589,8 +592,9 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
       };
     }
 
+    const sitSaludo = estado.esperandoDatosCita ? 'saludoPosteriorCita' : 'saludoPosteriorNormal';
     return {
-      texto: elegirVariante(BANCO_RESPUESTAS.saludoPosterior(conNombre, estado.esperandoDatosCita), estado.ultimaRespuesta),
+      texto: obtenerRespuestaBanco(sitSaludo, { conNombre }, estado.ultimaRespuesta),
       esperandoNombre: false,
       ultimoTema: 'saludo',
       ultimoNivel: nivelActual,
@@ -605,7 +609,7 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
   if (estado.esperandoDatosCita && !tieneConsulta && !mencionoNivelEnEsteMensaje) {
     if (esAfirmativa(t)) {
       return {
-        texto: elegirVariante(BANCO_RESPUESTAS.pedirDiaCita(conNombre, !nivelActual), estado.ultimaRespuesta),
+        texto: obtenerRespuestaBanco('pedirDiaCita', { conNombre, faltaNivel: !nivelActual }, estado.ultimaRespuesta),
         esperandoDatosCita: true,
         ultimoTema: 'pidiendo_dia_cita',
         ultimoNivel: nivelActual,
@@ -615,7 +619,7 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
 
     if (esNegativa(t)) {
       return {
-        texto: elegirVariante(BANCO_RESPUESTAS.postergacion(conNombre), estado.ultimaRespuesta),
+        texto: obtenerRespuestaBanco('postergacion', { conNombre }, estado.ultimaRespuesta),
         esperandoDatosCita: false,
         ultimoTema: 'cita_postergada',
         ultimoNivel: nivelActual,
@@ -680,7 +684,7 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
   // 6. Despedida o agradecimiento
   if (esDespedidaOGracias && !tieneConsulta && !mencionoNivelEnEsteMensaje) {
     return {
-      texto: elegirVariante(BANCO_RESPUESTAS.despedida(conNombre), estado.ultimaRespuesta),
+      texto: obtenerRespuestaBanco('despedida', { conNombre }, estado.ultimaRespuesta),
       ultimoTema: 'despedida',
       ultimoNivel: nivelActual,
       temasInformados: [...temasInformados]
@@ -694,7 +698,7 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
 
     if (temasInformados.has(claveResumen)) {
       return {
-        texto: elegirVariante(BANCO_RESPUESTAS.nivelYaAnotado(conNombre, nivelTxt), estado.ultimaRespuesta),
+        texto: obtenerRespuestaBanco('nivelYaAnotado', { conNombre, nivelTxt }, estado.ultimaRespuesta),
         esperandoNombre: false,
         esperandoDatosCita: false,
         ultimoTema: 'nivel_confirmado',
@@ -704,14 +708,62 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
     }
 
     temasInformados.add(claveResumen);
+    let situacionNivel = 'nivelSoloConfirmacion';
+    if (/pre\s*-?\s*jardin/.test(t)) situacionNivel = 'nivelPrejardinSolo';
+    else if (/\bjardin\b/.test(t)) situacionNivel = 'nivelJardinSolo';
+    else if (/(pre\s*-?\s*e?scolar|prscolar|prescolr|precolar)/.test(t)) situacionNivel = 'nivelPreescolarSolo';
+    else if (/(1er|1°|1ro|primer)/.test(t)) situacionNivel = 'nivelPrimerGradoSolo';
+    else if (/(2do|2°|segundo)/.test(t)) situacionNivel = 'nivelSegundoGradoSolo';
+    else if (/(3er|3°|3ro|tercer)/.test(t)) situacionNivel = 'nivelTercerGradoSolo';
+    else if (/(4to|4°|cuarto)/.test(t)) situacionNivel = 'nivelCuartoGradoSolo';
+    else if (/(5to|5°|quinto)/.test(t)) situacionNivel = 'nivelQuintoGradoSolo';
+    else if (/(6to|6°|sexto)/.test(t)) situacionNivel = 'nivelSextoGradoSolo';
+
     return {
-      texto: elegirVariante(BANCO_RESPUESTAS.nivelSoloConfirmacion(conNombre, nivelTxt), estado.ultimaRespuesta),
+      texto: obtenerRespuestaBanco(situacionNivel, { conNombre, nivelTxt }, estado.ultimaRespuesta),
       esperandoNombre: false,
       esperandoDatosCita: false,
       ultimoTema: 'nivel_confirmado',
       ultimoNivel: nivelActual,
       temasInformados: [...temasInformados]
     };
+  }
+
+  // 6c. Regla específica puntual (reglas dedicadas en REGLAS_ESPECIFICAS)
+  if (reglaEspecifica) {
+    const cuerpo = obtenerRespuestaBanco(
+      reglaEspecifica.situacion,
+      {
+        conNombre,
+        nivelTxt: descripcionNivel(nivelActual),
+        nivelActual,
+        tieneNombre: Boolean(nombre)
+      },
+      estado.ultimaRespuesta
+    );
+
+    if (cuerpo) {
+      let eventoReporte = null;
+      if (reglaEspecifica.reportarPago) {
+        eventoReporte = {
+          titulo: '🏦 *PIDIÓ DATOS PARA TRANSFERIR (ALIAS)*',
+          detalles: `${obtenerDatosContactoParaReporte(jid, nombre, nombrePush)}\n• *Consulta:* ${textoOriginal}`
+        };
+      }
+
+      const cierre = reglaEspecifica.cierre
+        ? `\n\n${obtenerRespuestaBanco('cierrePreguntaCita', { conNombre }, estado.ultimaRespuesta)}`
+        : '';
+
+      return {
+        texto: `${cuerpo}${cierre}`,
+        esperandoDatosCita: Boolean(reglaEspecifica.esperandoCita || reglaEspecifica.cierre),
+        ultimoTema: reglaEspecifica.tema,
+        ultimoNivel: nivelActual,
+        temasInformados: [...temasInformados],
+        eventoReporte
+      };
+    }
   }
 
   // 7. Respuestas objetivas: SOLO lo que la persona preguntó + cierre directo
