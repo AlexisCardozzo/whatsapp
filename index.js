@@ -17,6 +17,7 @@ import {
   contienePalabraAproximada,
   descripcionNivel,
   detectarNivel,
+  elegirVariante,
   esAfirmativa,
   esNegativa,
   esSoloEmojis,
@@ -375,6 +376,13 @@ function obtenerEstadoUsuario(jid) {
       ultimoNivel: '',
       esperandoDatosCita: false,
       temasInformados: [],
+      categoriaCliente: '',
+      edadAlumno: '',
+      modalidadElegida: '',
+      diaVisita: '',
+      turnoVisita: '',
+      pasoVisita: '',
+      esperandoRespuestaIngles: false,
       ultimaRespuesta: '',
       ultimaActividad: Date.now()
     };
@@ -391,6 +399,13 @@ function obtenerEstadoUsuario(jid) {
       ultimoNivel: '',
       esperandoDatosCita: false,
       temasInformados: [],
+      categoriaCliente: '',
+      edadAlumno: '',
+      modalidadElegida: '',
+      diaVisita: '',
+      turnoVisita: '',
+      pasoVisita: '',
+      esperandoRespuestaIngles: false,
       ultimaRespuesta: '',
       ultimaActividad: Date.now()
     };
@@ -417,9 +432,52 @@ function guardarEnHistorial(jid, textoUsuario, respuestaBot, extras = {}) {
     ultimoNivel: extras.ultimoNivel ?? estado.ultimoNivel,
     esperandoDatosCita: extras.esperandoDatosCita ?? estado.esperandoDatosCita,
     temasInformados: extras.temasInformados ?? estado.temasInformados ?? [],
+    categoriaCliente: extras.categoriaCliente ?? estado.categoriaCliente ?? '',
+    edadAlumno: extras.edadAlumno ?? estado.edadAlumno ?? '',
+    modalidadElegida: extras.modalidadElegida ?? estado.modalidadElegida ?? '',
+    diaVisita: extras.diaVisita ?? estado.diaVisita ?? '',
+    turnoVisita: extras.turnoVisita ?? estado.turnoVisita ?? '',
+    pasoVisita: extras.pasoVisita ?? estado.pasoVisita ?? '',
+    esperandoRespuestaIngles: extras.esperandoRespuestaIngles ?? false,
     ultimaRespuesta: respuestaBot,
     ultimaActividad: Date.now()
   });
+}
+
+function etiquetaCategoria(categoria) {
+  const mapa = {
+    interesado: 'Interesado (consulta general/costos/horarios)',
+    muy_interesado: 'Muy interesado (requisitos/matrícula/inscripción)',
+    visita_agendada: 'Visita agendada (pendiente de confirmación)',
+    inscripcion_pendiente: 'Inscripción pendiente (pago/comprobante/preinscripción)'
+  };
+  return mapa[categoria] || 'Interesado';
+}
+
+function extraerEdadAlumno(t) {
+  const m = t.match(/(?:tiene|de|para|con|edad)\s*(\d{1,2})\s*anos|\b(\d{1,2})\s*anos\b/);
+  if (!m) return '';
+  const edad = Number(m[1] || m[2]);
+  if (edad >= 2 && edad <= 13) return String(edad);
+  return '';
+}
+
+function extraerDiaVisita(t) {
+  const m = t.match(/\b(lunes|martes|miercoles|jueves|viernes|sabado|hoy|manana|pasado\s+manana)\b/);
+  return m ? m[1] : '';
+}
+
+function extraerTurnoVisita(textoSinSaludos) {
+  if (/\b(de la\s+manana|por la\s+manana|a la\s+manana|turno\s+manana|temprano|\bmanana\b)\b/.test(textoSinSaludos)) return 'mañana';
+  if (/\b(de la\s+tarde|por la\s+tarde|a la\s+tarde|turno\s+tarde|\btarde\b)\b/.test(textoSinSaludos)) return 'tarde';
+  const mHora = textoSinSaludos.match(/\b(\d{1,2})\s*(?:hs|h|:00|:30)\b/);
+  if (mHora) return `${mHora[0]}`;
+  return '';
+}
+
+function subirCategoria(actual, nueva) {
+  const orden = { '': 0, interesado: 1, muy_interesado: 2, visita_agendada: 3, inscripcion_pendiente: 4 };
+  return (orden[nueva] || 0) >= (orden[actual] || 0) ? nueva : actual;
 }
 
 function saludoSegunHora() {
@@ -439,6 +497,8 @@ function extraerNombreDeRespuesta(textoOriginal) {
   if (!limpio || limpio.length > 40) return '';
   const palabras = limpio.split(/\s+/);
   const primerNombre = palabras[0];
+  const noSonNombres = /^(el|la|los|las|un|una|lunes|martes|miercoles|miércoles|jueves|viernes|sabado|sábado|domingo|hoy|manana|mañana|tarde|noche|si|sí|no|ok|dale|bueno|claro|por|para|en|de|tiene)$/i;
+  if (noSonNombres.test(normalizarTexto(primerNombre))) return '';
   return primerNombre.charAt(0).toUpperCase() + primerNombre.slice(1).toLowerCase();
 }
 
@@ -462,11 +522,23 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
   }
 
   // Detección de nivel específico (con tolerancia a errores de tipeo como "prscolar")
-  const { nivelActual, mencionoNivel: mencionoNivelEnEsteMensaje } = detectarNivel(t, estado.ultimoNivel);
+  let { nivelActual, mencionoNivel: mencionoNivelEnEsteMensaje } = detectarNivel(t, estado.ultimoNivel);
+  const edadDetectada = extraerEdadAlumno(t);
+  const edadAlumno = edadDetectada || estado.edadAlumno || '';
+  if (!mencionoNivelEnEsteMensaje && edadDetectada && !estado.ultimoNivel) {
+    const nEdad = Number(edadDetectada);
+    if (nEdad <= 5) nivelActual = 'inicial';
+    else if (nEdad <= 12) nivelActual = 'eeb';
+  }
+  const modalidadElegida =
+    /nuevo sistema/.test(t) ? 'Nuevo Sistema (Inglés y Nuevas Tecnologías)'
+      : /tradicional/.test(t) ? 'Sistema Tradicional'
+      : estado.modalidadElegida || '';
   const esInicial = nivelActual === 'inicial';
   const esEEB1 = nivelActual === 'eeb1';
   const esEEB2 = nivelActual === 'eeb2';
   const esEEB = esEEB1 || esEEB2 || nivelActual === 'eeb';
+  let categoriaCliente = estado.categoriaCliente || '';
 
   // Detección de intenciones (amplia y tolerante a errores)
   const esSaludo = /^(hola+|holi|buenas|buen dia|buenos dias|buenas tardes|buenas noches|que tal|como estas|saludos)\b/.test(t);
@@ -474,7 +546,7 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
   const esPausaEspera = /^(espera|esperame|un momento|un segundo|aguanta|ya te digo|ya te confirmo|deja que vea|dejame ver)\b/.test(t);
   const esFrustracionRepeticion = /(ya te dije|te acabo de decir|ya dije|otra vez|ya me dijiste|lo mismo|no lees|ya te pase|no me entendes)/.test(t);
   const esObjecionODuda = /(caro|muy alto|no se|voy a pensar|despues te aviso|lo veo|consultar con|presupuesto|no me alcanza|mas adelante|me queda lejos)/.test(t);
-  const esInteresPositivo = /(me interesa|quiero inscribir|quiero anotar|como hago para inscribir|quiero el lugar|quiero asegurar|me parece bien|perfecto quiero|si quiero|dale agendar|pasame el alias|quiero transferir)/.test(t);
+  const esInteresPositivo = /(me interesa|quiero inscribir|quiero anotar|como hago para inscribir|quiero el lugar|quiero asegurar|me parece bien|perfecto quiero|si quiero|dale agendar|pasame el alias|quiero transferir|quiero visitar|me gustaria visitar|me gustaria conocer)/.test(t);
 
   const textoSinSaludos = t.replace(/\b(buenas?\s+tardes?|buenos?\s+dias?|buenas?\s+noches?)\b/g, '');
   const preguntaVacantes = /(hay lugar|tienen lugar|vacante|cupo|disponibilidad|queda lugar)/.test(t);
@@ -552,7 +624,55 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
     };
   }
 
-  // 0c. Mensaje predeterminado enviado desde la web (NSL School)
+  // 0c. Respuesta a "¿sería su primera experiencia aprendiendo inglés?"
+  if (estado.esperandoRespuestaIngles && !tieneConsulta) {
+    if (esAfirmativa(t)) {
+      return {
+        texto: obtenerRespuestaBanco('primeraExperienciaInglesSi', { conNombre }, estado.ultimaRespuesta),
+        ultimoTema: 'ingles_primera_vez',
+        ultimoNivel: nivelActual,
+        edadAlumno,
+        modalidadElegida,
+        categoriaCliente: subirCategoria(categoriaCliente, 'interesado'),
+        esperandoRespuestaIngles: false,
+        temasInformados: [...temasInformados]
+      };
+    }
+    if (esNegativa(t)) {
+      return {
+        texto: obtenerRespuestaBanco('primeraExperienciaInglesNo', { conNombre }, estado.ultimaRespuesta),
+        ultimoTema: 'ingles_experiencia',
+        ultimoNivel: nivelActual,
+        edadAlumno,
+        modalidadElegida,
+        categoriaCliente: subirCategoria(categoriaCliente, 'interesado'),
+        esperandoRespuestaIngles: false,
+        temasInformados: [...temasInformados]
+      };
+    }
+  }
+
+  // 0d. Si el cliente insiste en inscripción virtual tras haberle ofrecido visita
+  if (estado.ultimoTema === 'inscripcion_virtual' && /(virtual|whatsapp|online|por aca|sin ir|a distancia)/.test(t)) {
+    const nuevaCat = subirCategoria(categoriaCliente, 'muy_interesado');
+    return {
+      texto: obtenerRespuestaBanco('inscripcionVirtualInsiste', { conNombre }, estado.ultimaRespuesta),
+      ultimoTema: 'inscripcion_virtual_confirmada',
+      ultimoNivel: nivelActual,
+      edadAlumno,
+      modalidadElegida,
+      categoriaCliente: nuevaCat,
+      esperandoDatosCita: false,
+      pasoVisita: '',
+      temasInformados: [...temasInformados],
+      eventoReporte: {
+        titulo: '💻 *SOLICITUD DE INSCRIPCIÓN VIRTUAL*',
+        detalles: `${obtenerDatosContactoParaReporte(jid, nombre, nombrePush)}\n• *Categoría:* ${etiquetaCategoria(nuevaCat)}\n• *Mensaje:* ${textoOriginal}`
+      }
+    };
+  }
+
+  // 0e. Mensaje predeterminado enviado desde la web (NSL School)
   const esMensajeWeb = /(confirmar una inscripcion en nsl school|lei y acepto los requisitos)/.test(t);
   if (esMensajeWeb) {
     const matchGrado = textoOriginal.match(/Grado:\s*([^\n\r]+?)(?=\s+Turno\b|\s+Le[ií]\b|$)/i);
@@ -572,24 +692,139 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
       ? obtenerRespuestaBanco('confirmacionWebConNombre', { conNombre, gradoWeb, avisoTurno }, estado.ultimaRespuesta)
       : obtenerRespuestaBanco('confirmacionWebSinNombre', { gradoWeb, avisoTurno }, estado.ultimaRespuesta);
 
+    const nuevaCat = subirCategoria(categoriaCliente, 'inscripcion_pendiente');
     return {
       texto: respWeb,
       esperandoDatosCita: true,
       esperandoNombre: !nombre,
+      pasoVisita: 'pidiendo_dia',
       ultimoTema: 'preinscripcion_web',
       ultimoNivel: nivelActual,
+      edadAlumno,
+      modalidadElegida,
+      categoriaCliente: nuevaCat,
       temasInformados: [...temasInformados],
       eventoReporte: {
         titulo: '🌐 *PREINSCRIPCIÓN DESDE LA WEB*',
-        detalles: `${obtenerDatosContactoParaReporte(jid, nombre, nombrePush)}\n• *Mensaje:* ${textoOriginal}`
+        detalles: `${obtenerDatosContactoParaReporte(jid, nombre, nombrePush)}\n• *Categoría:* ${etiquetaCategoria(nuevaCat)}\n• *Mensaje:* ${textoOriginal}`
       }
     };
   }
 
-  const contieneDiaOHora = /(lunes|martes|miercoles|jueves|viernes|sabado|domingo|hoy|manana|pasado|\d{1,2}\s*(hs|h|:00|:30|de la tarde|de la manana))/.test(t);
+  // 0f. Si el padre menciona la edad del hijo (ej: "tiene 4 años") sin otra consulta específica
+  if (
+    edadDetectada &&
+    !mencionoNivelEnEsteMensaje &&
+    !preguntaCostos &&
+    !preguntaHorarios &&
+    !preguntaRequisitos &&
+    !preguntaPago &&
+    !preguntaCita &&
+    !preguntaFechas &&
+    !preguntaUniforme &&
+    !preguntaDesconocida
+  ) {
+    const nEdad = Number(edadDetectada);
+    const nuevaCat = subirCategoria(categoriaCliente, 'interesado');
+    if (nEdad <= 5) {
+      return {
+        texto: obtenerRespuestaBanco('edadNivelInicialOrientacion', { conNombre, edad: edadDetectada }, estado.ultimaRespuesta),
+        esperandoNombre: false,
+        ultimoTema: 'edad_orientacion',
+        ultimoNivel: 'inicial',
+        edadAlumno: edadDetectada,
+        modalidadElegida,
+        categoriaCliente: nuevaCat,
+        esperandoRespuestaIngles: true,
+        temasInformados: [...temasInformados]
+      };
+    }
+    return {
+      texto: obtenerRespuestaBanco('edadEEBOrientacion', { conNombre, edad: edadDetectada }, estado.ultimaRespuesta),
+      esperandoNombre: false,
+      ultimoTema: 'edad_orientacion',
+      ultimoNivel: 'eeb',
+      edadAlumno: edadDetectada,
+      modalidadElegida,
+      categoriaCliente: nuevaCat,
+      temasInformados: [...temasInformados]
+    };
+  }
 
-  // 1. Si estábamos esperando su nombre y responde con su nombre (sin otra consulta)
-  if (estado.esperandoNombre && !tieneConsulta && !esDespedidaOGracias && !mencionoNivelEnEsteMensaje) {
+  const contieneDiaOHora = /(lunes|martes|miercoles|jueves|viernes|sabado|domingo|hoy|manana|pasado|\d{1,2}\s*(hs|h|:00|:30|de la tarde|de la manana))/.test(t);
+  const diaDetectado = extraerDiaVisita(t);
+  const turnoDetectado = extraerTurnoVisita(textoSinSaludos);
+
+  // 1. Flujo guiado de visita: si estamos pidiendo nombre tras haber elegido día y turno
+  if (estado.pasoVisita === 'pidiendo_nombre' && !tieneConsulta && !esDespedidaOGracias && !mencionoNivelEnEsteMensaje) {
+    const nombreExtraido = extraerNombreDeRespuesta(textoOriginal);
+    if (nombreExtraido) {
+      guardarClienteConocido(jid, nombreExtraido);
+      const resumenDatos = [estado.diaVisita, estado.turnoVisita].filter(Boolean).join(' - ') || textoOriginal;
+      if (!nivelActual && !edadAlumno) {
+        return {
+          texto: obtenerRespuestaBanco('pedirNivelVisita', { conNombre: `, ${nombreExtraido}` }, estado.ultimaRespuesta),
+          nombreConfirmado: nombreExtraido,
+          esperandoNombre: false,
+          esperandoDatosCita: true,
+          pasoVisita: 'pidiendo_nivel',
+          ultimoTema: 'pidiendo_nivel_visita',
+          ultimoNivel: nivelActual,
+          edadAlumno,
+          modalidadElegida,
+          categoriaCliente: subirCategoria(categoriaCliente, 'muy_interesado'),
+          temasInformados: [...temasInformados]
+        };
+      }
+      registrarCitaEnArchivo(jid, nombreExtraido, `${resumenDatos} | ${descripcionNivel(nivelActual) || `${edadAlumno} años`}`);
+      const nuevaCat = subirCategoria(categoriaCliente, 'visita_agendada');
+      const nivelDetalle = descripcionNivel(nivelActual) ? `\n• *Nivel:* ${descripcionNivel(nivelActual)}` : '';
+      const edadDetalle = edadAlumno ? `\n• *Edad alumno:* ${edadAlumno} años` : '';
+      return {
+        texto: obtenerRespuestaBanco('visitaRegistradaPendiente', { conNombre: `, ${nombreExtraido}` }, estado.ultimaRespuesta),
+        nombreConfirmado: nombreExtraido,
+        esperandoNombre: false,
+        esperandoDatosCita: false,
+        pasoVisita: '',
+        ultimoTema: 'cita_recibida',
+        ultimoNivel: nivelActual,
+        edadAlumno,
+        modalidadElegida,
+        categoriaCliente: nuevaCat,
+        temasInformados: [...temasInformados],
+        eventoReporte: {
+          titulo: '📅 *SOLICITUD DE VISITA (PENDIENTE DE VALIDACIÓN)*',
+          detalles: `${obtenerDatosContactoParaReporte(jid, nombreExtraido, nombrePush)}\n• *Categoría:* ${etiquetaCategoria(nuevaCat)}${nivelDetalle}${edadDetalle}\n• *Preferencia:* ${resumenDatos}\n• *Estado:* Validar disponibilidad y confirmar horario`
+        }
+      };
+    }
+  }
+
+  // 1b. Si estábamos pidiendo nivel/grado tras ya tener día, turno y nombre
+  if (estado.pasoVisita === 'pidiendo_nivel' && (mencionoNivelEnEsteMensaje || edadDetectada) && !preguntaCostos && !preguntaHorarios && !preguntaRequisitos && !preguntaPago) {
+    const resumenDatos = [estado.diaVisita, estado.turnoVisita].filter(Boolean).join(' - ') || 'Por confirmar';
+    const detalleNivel = descripcionNivel(nivelActual) || (edadAlumno ? `${edadAlumno} años` : textoOriginal);
+    registrarCitaEnArchivo(jid, nombre || nombrePush || 'Cliente', `${resumenDatos} | ${detalleNivel}`);
+    const nuevaCat = subirCategoria(categoriaCliente, 'visita_agendada');
+    return {
+      texto: obtenerRespuestaBanco('citaConfirmada', { conNombre }, estado.ultimaRespuesta),
+      esperandoDatosCita: false,
+      pasoVisita: '',
+      ultimoTema: 'cita_recibida',
+      ultimoNivel: nivelActual,
+      edadAlumno,
+      modalidadElegida,
+      categoriaCliente: nuevaCat,
+      temasInformados: [...temasInformados],
+      eventoReporte: {
+        titulo: '📅 *SOLICITUD DE VISITA (PENDIENTE DE VALIDACIÓN)*',
+        detalles: `${obtenerDatosContactoParaReporte(jid, nombre, nombrePush)}\n• *Categoría:* ${etiquetaCategoria(nuevaCat)}\n• *Nivel:* ${detalleNivel}\n• *Preferencia:* ${resumenDatos}\n• *Estado:* Validar disponibilidad y confirmar horario`
+      }
+    };
+  }
+
+  // 1c. Si estábamos esperando su nombre y responde con su nombre (sin otra consulta ni día/turno de visita)
+  if (estado.esperandoNombre && !tieneConsulta && !esDespedidaOGracias && !mencionoNivelEnEsteMensaje && !(estado.pasoVisita === 'pidiendo_dia' && diaDetectado) && !(estado.pasoVisita === 'pidiendo_turno' && turnoDetectado)) {
     const nombreExtraido = extraerNombreDeRespuesta(textoOriginal);
     if (nombreExtraido && !(estado.esperandoDatosCita && contieneDiaOHora)) {
       guardarClienteConocido(jid, nombreExtraido);
@@ -602,25 +837,34 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
         esperandoNombre: false,
         ultimoTema: estado.ultimoTema || 'nombre_confirmado',
         ultimoNivel: nivelActual,
+        edadAlumno,
+        modalidadElegida,
+        categoriaCliente,
         temasInformados: [...temasInformados]
       };
     }
     if (nombreExtraido && estado.esperandoDatosCita && contieneDiaOHora) {
       guardarClienteConocido(jid, nombreExtraido);
       registrarCitaEnArchivo(jid, nombreExtraido, textoOriginal);
+      const nuevaCat = subirCategoria(categoriaCliente, 'visita_agendada');
       const nivelDetalle = descripcionNivel(nivelActual) ? `\n• *Nivel:* ${descripcionNivel(nivelActual)}` : '';
-      const resp = `¡Mucho gusto, ${nombreExtraido}! Ya dejé registrada tu solicitud de cita y enseguida Dirección te confirma el horario por acá.\n\nSi después querés asegurar el lugar con la matrícula (100.000 Gs), avisame y te paso el alias.`;
+      const edadDetalle = edadAlumno ? `\n• *Edad alumno:* ${edadAlumno} años` : '';
+      const resp = obtenerRespuestaBanco('visitaRegistradaPendiente', { conNombre: `, ${nombreExtraido}` }, estado.ultimaRespuesta);
       return {
         texto: resp,
         nombreConfirmado: nombreExtraido,
         esperandoNombre: false,
         esperandoDatosCita: false,
+        pasoVisita: '',
         ultimoTema: 'cita_recibida',
         ultimoNivel: nivelActual,
+        edadAlumno,
+        modalidadElegida,
+        categoriaCliente: nuevaCat,
         temasInformados: [...temasInformados],
         eventoReporte: {
-          titulo: '📅 *NUEVA RESERVA / CITA CONFIRMADA*',
-          detalles: `${obtenerDatosContactoParaReporte(jid, nombreExtraido, nombrePush)}${nivelDetalle}\n• *Datos:* ${textoOriginal}\n• *Estado:* Pendiente de confirmación`
+          titulo: '📅 *SOLICITUD DE VISITA (PENDIENTE DE VALIDACIÓN)*',
+          detalles: `${obtenerDatosContactoParaReporte(jid, nombreExtraido, nombrePush)}\n• *Categoría:* ${etiquetaCategoria(nuevaCat)}${nivelDetalle}${edadDetalle}\n• *Datos:* ${textoOriginal}\n• *Estado:* Validar disponibilidad y confirmar horario`
         }
       };
     }
@@ -657,16 +901,77 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
     };
   }
 
-  // 3. Si estábamos esperando confirmación o datos de la cita
+  // 3. Si estábamos esperando confirmación o datos de la cita/visita (flujo guiado paso a paso)
   const esPregunta = /\?/.test(textoOriginal) || /^(pero|y |o |cual|que|como|cuando|donde|tienen|hay)\b/.test(t);
+  const soloTurno = Boolean(turnoDetectado) && !diaDetectado && estado.pasoVisita === 'pidiendo_turno' && !esPregunta && !esObjecionODuda;
+
+  if (soloTurno) {
+    if (!nombre) {
+      return {
+        texto: obtenerRespuestaBanco('pedirNombreVisita', { conNombre }, estado.ultimaRespuesta),
+        esperandoDatosCita: true,
+        esperandoNombre: true,
+        diaVisita: estado.diaVisita,
+        turnoVisita: turnoDetectado,
+        pasoVisita: 'pidiendo_nombre',
+        ultimoTema: 'pidiendo_nombre_visita',
+        ultimoNivel: nivelActual,
+        edadAlumno,
+        modalidadElegida,
+        categoriaCliente: subirCategoria(categoriaCliente, 'muy_interesado'),
+        temasInformados: [...temasInformados]
+      };
+    }
+    if (!nivelActual && !edadAlumno) {
+      return {
+        texto: obtenerRespuestaBanco('pedirNivelVisita', { conNombre }, estado.ultimaRespuesta),
+        esperandoDatosCita: true,
+        diaVisita: estado.diaVisita,
+        turnoVisita: turnoDetectado,
+        pasoVisita: 'pidiendo_nivel',
+        ultimoTema: 'pidiendo_nivel_visita',
+        ultimoNivel: nivelActual,
+        edadAlumno,
+        modalidadElegida,
+        categoriaCliente: subirCategoria(categoriaCliente, 'muy_interesado'),
+        temasInformados: [...temasInformados]
+      };
+    }
+    const resumenDatos = [estado.diaVisita, turnoDetectado].filter(Boolean).join(' - ');
+    registrarCitaEnArchivo(jid, nombre, `${resumenDatos} | ${descripcionNivel(nivelActual) || `${edadAlumno} años`}`);
+    const nuevaCat = subirCategoria(categoriaCliente, 'visita_agendada');
+    const nivelDetalle = descripcionNivel(nivelActual) ? `\n• *Nivel:* ${descripcionNivel(nivelActual)}` : '';
+    const edadDetalle = edadAlumno ? `\n• *Edad alumno:* ${edadAlumno} años` : '';
+    return {
+      texto: obtenerRespuestaBanco('citaConfirmada', { conNombre }, estado.ultimaRespuesta),
+      esperandoDatosCita: false,
+      diaVisita: estado.diaVisita,
+      turnoVisita: turnoDetectado,
+      pasoVisita: '',
+      ultimoTema: 'cita_recibida',
+      ultimoNivel: nivelActual,
+      edadAlumno,
+      modalidadElegida,
+      categoriaCliente: nuevaCat,
+      temasInformados: [...temasInformados],
+      eventoReporte: {
+        titulo: '📅 *SOLICITUD DE VISITA (PENDIENTE DE VALIDACIÓN)*',
+        detalles: `${obtenerDatosContactoParaReporte(jid, nombre, nombrePush)}\n• *Categoría:* ${etiquetaCategoria(nuevaCat)}${nivelDetalle}${edadDetalle}\n• *Preferencia:* ${resumenDatos}\n• *Estado:* Validar disponibilidad y confirmar horario`
+      }
+    };
+  }
 
   if (estado.esperandoDatosCita && !tieneConsulta && !mencionoNivelEnEsteMensaje) {
     if (esAfirmativa(t)) {
       return {
         texto: obtenerRespuestaBanco('pedirDiaCita', { conNombre, faltaNivel: !nivelActual }, estado.ultimaRespuesta),
         esperandoDatosCita: true,
+        pasoVisita: 'pidiendo_dia',
         ultimoTema: 'pidiendo_dia_cita',
         ultimoNivel: nivelActual,
+        edadAlumno,
+        modalidadElegida,
+        categoriaCliente: subirCategoria(categoriaCliente, 'muy_interesado'),
         temasInformados: [...temasInformados]
       };
     }
@@ -675,8 +980,12 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
       return {
         texto: obtenerRespuestaBanco('postergacion', { conNombre }, estado.ultimaRespuesta),
         esperandoDatosCita: false,
+        pasoVisita: '',
         ultimoTema: 'cita_postergada',
         ultimoNivel: nivelActual,
+        edadAlumno,
+        modalidadElegida,
+        categoriaCliente,
         temasInformados: [...temasInformados]
       };
     }
@@ -690,49 +999,110 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
     !esDespedidaOGracias &&
     !/(cuanto|precio|costo|horario|a que hora|disponible|uniforme|requisito|transfer|alias)/.test(t)
   ) {
+    // Si solo dio el día (sin turno ni hora), pedimos mañana/tarde de forma natural
+    if (diaDetectado && !turnoDetectado && diaDetectado !== 'manana') {
+      return {
+        texto: obtenerRespuestaBanco('pedirTurnoVisita', { conNombre, diaTxt: diaDetectado }, estado.ultimaRespuesta),
+        esperandoDatosCita: true,
+        diaVisita: diaDetectado,
+        pasoVisita: 'pidiendo_turno',
+        ultimoTema: 'pidiendo_turno_visita',
+        ultimoNivel: nivelActual,
+        edadAlumno,
+        modalidadElegida,
+        categoriaCliente: subirCategoria(categoriaCliente, 'muy_interesado'),
+        temasInformados: [...temasInformados]
+      };
+    }
+    if (diaDetectado === 'manana' && !/\b(de la\s+manana|por la\s+manana|a la\s+manana|tarde|\d{1,2}\s*(hs|h|:00|:30))\b/.test(textoSinSaludos)) {
+      return {
+        texto: obtenerRespuestaBanco('pedirTurnoVisita', { conNombre, diaTxt: 'día de mañana' }, estado.ultimaRespuesta),
+        esperandoDatosCita: true,
+        diaVisita: 'mañana',
+        pasoVisita: 'pidiendo_turno',
+        ultimoTema: 'pidiendo_turno_visita',
+        ultimoNivel: nivelActual,
+        edadAlumno,
+        modalidadElegida,
+        categoriaCliente: subirCategoria(categoriaCliente, 'muy_interesado'),
+        temasInformados: [...temasInformados]
+      };
+    }
     registrarCitaEnArchivo(jid, nombre || nombrePush || 'Cliente', textoOriginal);
+    const nuevaCat = subirCategoria(categoriaCliente, 'visita_agendada');
     const nivelDetalle = descripcionNivel(nivelActual) ? `\n• *Nivel:* ${descripcionNivel(nivelActual)}` : '';
-    const resp = `¡Listo${conNombre}, anotado! Ya dejé registrada tu solicitud de cita y enseguida Dirección te confirma el horario por acá.\n\nSi después querés asegurar el lugar con la matrícula (100.000 Gs), avisame y te paso el alias.`;
+    const edadDetalle = edadAlumno ? `\n• *Edad alumno:* ${edadAlumno} años` : '';
+    const resp = obtenerRespuestaBanco('citaConfirmada', { conNombre }, estado.ultimaRespuesta);
     return {
       texto: resp,
       esperandoDatosCita: false,
+      diaVisita: diaDetectado || estado.diaVisita,
+      turnoVisita: turnoDetectado || estado.turnoVisita,
+      pasoVisita: '',
       ultimoTema: 'cita_recibida',
       ultimoNivel: nivelActual,
+      edadAlumno,
+      modalidadElegida,
+      categoriaCliente: nuevaCat,
       temasInformados: [...temasInformados],
       eventoReporte: {
-        titulo: '📅 *NUEVA RESERVA / CITA CONFIRMADA*',
-        detalles: `${obtenerDatosContactoParaReporte(jid, nombre, nombrePush)}${nivelDetalle}\n• *Datos:* ${textoOriginal}\n• *Estado:* Pendiente de confirmación`
+        titulo: '📅 *SOLICITUD DE VISITA (PENDIENTE DE VALIDACIÓN)*',
+        detalles: `${obtenerDatosContactoParaReporte(jid, nombre, nombrePush)}\n• *Categoría:* ${etiquetaCategoria(nuevaCat)}${nivelDetalle}${edadDetalle}\n• *Datos:* ${textoOriginal}\n• *Estado:* Validar disponibilidad y confirmar horario`
       }
     };
   }
 
   // 3b. Aviso explícito de pago / transferencia realizada
   if (/(ya transferi|ya pague|acabo de transferir|ahi te paso el comprobante|te mando el comprobante|comprobante de pago|ya hice la transferencia)/.test(t)) {
-    const resp = `¡Excelente${conNombre}, muchas gracias! Ya recibimos tu aviso de pago; enseguida Dirección verifica la transferencia y te confirma la inscripción.`;
+    const nuevaCat = subirCategoria(categoriaCliente, 'inscripcion_pendiente');
+    const resp = `¡Excelente${conNombre}, muchas gracias! Ya recibimos tu aviso de pago; enseguida administración verifica la transferencia y te confirma la inscripción.`;
     return {
       texto: resp,
       ultimoTema: 'pago_avisado',
       ultimoNivel: nivelActual,
+      edadAlumno,
+      modalidadElegida,
+      categoriaCliente: nuevaCat,
       temasInformados: [...temasInformados],
       eventoReporte: {
         titulo: '💰 *AVISO DE PAGO / TRANSFERENCIA*',
-        detalles: `${obtenerDatosContactoParaReporte(jid, nombre, nombrePush)}\n• *Mensaje:* ${textoOriginal}\n• *Estado:* Verificar acreditación`
+        detalles: `${obtenerDatosContactoParaReporte(jid, nombre, nombrePush)}\n• *Categoría:* ${etiquetaCategoria(nuevaCat)}\n• *Mensaje:* ${textoOriginal}\n• *Estado:* Verificar acreditación`
       }
     };
   }
 
-  // 4. Objeción de precio / duda -> directo, empático y cierre a visita
-  if (esObjecionODuda && !preguntaCostos) {
-    const resp = `Te entiendo${conNombre}. Justamente tenemos opciones accesibles desde 150.000 Gs/mes (EEB Tradicional) o 12.500 Gs por día en Inicial.\n\nSi querés, podés pasar por Dirección sin compromiso para conocer el colegio. ¿Qué día te queda bien?`;
-    return { texto: resp, esperandoDatosCita: true, ultimoTema: 'objecion', ultimoNivel: nivelActual, temasInformados: [...temasInformados] };
+  // 4. Objeción genérica de duda (las específicas como caro/lejos/pareja/pensarlo pasan a REGLAS_ESPECIFICAS)
+  if (esObjecionODuda && !preguntaCostos && !reglaEspecifica) {
+    const resp = obtenerRespuestaBanco('objecionPensarlo', { conNombre }, estado.ultimaRespuesta);
+    return {
+      texto: resp,
+      esperandoDatosCita: true,
+      pasoVisita: 'pidiendo_turno',
+      ultimoTema: 'objecion',
+      ultimoNivel: nivelActual,
+      edadAlumno,
+      modalidadElegida,
+      categoriaCliente: subirCategoria(categoriaCliente, 'interesado'),
+      temasInformados: [...temasInformados]
+    };
   }
 
-  // 5. Interés directo -> cierre inmediato
-  if (esInteresPositivo && !preguntaCostos && !preguntaRequisitos && !preguntaCita && !preguntaPago) {
+  // 5. Interés directo -> invitar a visita guiada en NSL School
+  if (esInteresPositivo && !preguntaCostos && !preguntaRequisitos && !preguntaCita && !preguntaPago && !reglaEspecifica) {
     const resp = nivelActual
-      ? `¡Perfecto${conNombre}, vamos a asegurar ese lugar para ${descripcionNivel(nivelActual)}! ¿Qué día y horario te queda bien acercarte a Dirección?`
-      : `¡Perfecto${conNombre}, vamos a asegurar ese lugar! Pasame por favor:\n1. Nivel o grado del alumno/a\n2. Día y horario en que podés acercarte a Dirección.`;
-    return { texto: resp, esperandoDatosCita: true, ultimoTema: 'interes_cierre', ultimoNivel: nivelActual, temasInformados: [...temasInformados] };
+      ? obtenerRespuestaBanco('citaConNivel', { conNombre, nivelTxt: descripcionNivel(nivelActual) }, estado.ultimaRespuesta)
+      : obtenerRespuestaBanco('citaSinNivel', { conNombre, tieneNombre: Boolean(nombre) }, estado.ultimaRespuesta);
+    return {
+      texto: resp,
+      esperandoDatosCita: true,
+      pasoVisita: 'pidiendo_dia',
+      ultimoTema: 'interes_cierre',
+      ultimoNivel: nivelActual,
+      edadAlumno,
+      modalidadElegida,
+      categoriaCliente: subirCategoria(categoriaCliente, 'muy_interesado'),
+      temasInformados: [...temasInformados]
+    };
   }
 
   // 6. Despedida o agradecimiento
@@ -798,10 +1168,17 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
 
     if (cuerpo) {
       let eventoReporte = null;
+      let nuevaCat = categoriaCliente;
+      if (['costos', 'horarios', 'nuevo_sistema', 'fechas', 'info_institucion', 'ubicacion', 'objecion'].includes(reglaEspecifica.tema)) {
+        nuevaCat = subirCategoria(nuevaCat, 'interesado');
+      } else if (['requisitos', 'pagos', 'cita', 'inscripcion_virtual'].includes(reglaEspecifica.tema)) {
+        nuevaCat = subirCategoria(nuevaCat, 'muy_interesado');
+      }
+
       if (reglaEspecifica.reportarPago) {
         eventoReporte = {
           titulo: '🏦 *PIDIÓ DATOS PARA TRANSFERIR (ALIAS)*',
-          detalles: `${obtenerDatosContactoParaReporte(jid, nombre, nombrePush)}\n• *Consulta:* ${textoOriginal}`
+          detalles: `${obtenerDatosContactoParaReporte(jid, nombre, nombrePush)}\n• *Categoría:* ${etiquetaCategoria(nuevaCat)}\n• *Consulta:* ${textoOriginal}`
         };
       }
 
@@ -812,8 +1189,12 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
       return {
         texto: `${cuerpo}${cierre}`,
         esperandoDatosCita: Boolean(reglaEspecifica.esperandoCita || reglaEspecifica.cierre),
+        pasoVisita: reglaEspecifica.esperandoCita ? 'pidiendo_dia' : '',
         ultimoTema: reglaEspecifica.tema,
         ultimoNivel: nivelActual,
+        edadAlumno,
+        modalidadElegida,
+        categoriaCliente: nuevaCat,
         temasInformados: [...temasInformados],
         eventoReporte
       };
@@ -828,40 +1209,43 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
 
   if (preguntaVacantes) {
     tema = 'vacantes';
+    categoriaCliente = subirCategoria(categoriaCliente, 'muy_interesado');
     const nivelTxt = descripcionNivel(nivelActual);
     partes.push(
       nivelTxt
-        ? `¡Sí, tenemos lugar para ${nivelTxt}${conNombre}! 😊 Las inscripciones arrancan el 1 de enero (con cita previa) y las clases el 2 de marzo.`
-        : `¡Sí, tenemos lugares disponibles${conNombre}! 😊 Las inscripciones arrancan el 1 de enero (con cita previa) y las clases el 2 de marzo.`
+        ? `Ofrecemos ${nivelTxt}${conNombre} según oferta y disponibilidad de cada grado habilitado. Las inscripciones estarán disponibles desde el 1 de enero y las clases comienzan el 2 de marzo.`
+        : `Ofrecemos Nivel Inicial (Prejardín, Jardín y Preescolar) y EEB (1° a 6° grado)${conNombre}, según disponibilidad de cada grado. Las inscripciones arrancan el 1 de enero y las clases el 2 de marzo.`
     );
   }
 
   if (preguntaFechas && !preguntaVacantes) {
     tema = 'fechas';
+    categoriaCliente = subirCategoria(categoriaCliente, 'interesado');
     partes.push(
-      `Las inscripciones arrancan el 1 de enero (con cita previa) y las clases inician el 2 de marzo${conNombre}.`
+      `¡Las clases comienzan el 2 de marzo${conNombre}! Las inscripciones estarán disponibles desde el 1 de enero. Te recomendamos acercarte a conocer NSL School con anticipación.`
     );
   }
 
   if (preguntaCostos) {
     tema = 'costos';
+    categoriaCliente = subirCategoria(categoriaCliente, 'interesado');
     if (preguntaSoloMatricula) {
-      partes.push(`La matrícula es de *100.000 Gs* (pago único para todos los niveles).`);
+      partes.push(`La matrícula es de *100.000 Gs* para todos los niveles.`);
     } else if (esInicial) {
       partes.push(
-        `Para *Nivel Inicial* (Prejardín, Jardín y Preescolar), la matrícula es de *100.000 Gs* y la cuota es de *12.500 Gs por día* o *250.000 Gs/mes*.`
+        `Para *Nivel Inicial* (Prejardín, Jardín y Preescolar):\n• *Matrícula:* 100.000 Gs\n• *Cuota mensual:* 250.000 Gs\n• *Referencia promocional por día:* 12.500 Gs (no es un cargo adicional; administración confirma sus condiciones).`
       );
     } else if (esEEB) {
       partes.push(
-        `Para *EEB (1° a 6° grado)*, la matrícula es de *100.000 Gs* y podés elegir:\n• *Sistema Tradicional:* 150.000 Gs/mes\n• *Nuevo Sistema (Inglés + Nuevas Tecnologías):* 200.000 Gs/mes (el más elegido por la preparación que da).`
+        `Para *EEB (1° a 6° grado, según disponibilidad)*, la matrícula es de *100.000 Gs* y tenemos dos propuestas:\n• *Sistema Tradicional:* 150.000 Gs/mes\n• *Nuevo Sistema (Inglés + Nuevas Tecnologías):* 200.000 Gs/mes.`
       );
     } else {
       partes.push(
-        `La matrícula es de *100.000 Gs* para todos los niveles. Cuotas:\n• *Nivel Inicial:* 12.500 Gs/día o 250.000 Gs/mes\n• *EEB (1° a 6°):* 150.000 Gs/mes (Tradicional) o 200.000 Gs/mes (Nuevo Sistema con Inglés y Tecnologías).`
+        `La matrícula es de *100.000 Gs* para todos los niveles. Cuotas oficiales:\n• *Nivel Inicial:* 250.000 Gs/mes (referencia promocional 12.500 Gs/día)\n• *EEB (1° a 6°):* 150.000 Gs/mes (Tradicional) o 200.000 Gs/mes (Nuevo Sistema con Inglés y Nuevas Tecnologías).`
       );
     }
-    if (!preguntaCita && !preguntaPago) {
-      partes.push(`¿Querés que agendemos una cita para inscribir o te paso el alias para asegurar el lugar?`);
+    if (!preguntaCita && !preguntaPago && !preguntaHorarios && !preguntaRequisitos) {
+      partes.push(`¿Te gustaría conocer personalmente NSL School y ver cómo funciona el programa?`);
       esperandoCita = true;
       incluyeCierre = true;
     }
@@ -869,15 +1253,17 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
 
   if (preguntaRequisitos) {
     tema = 'requisitos';
+    categoriaCliente = subirCategoria(categoriaCliente, 'muy_interesado');
     partes.push(
-      `Para inscribir necesitás:\n• Fotocopia de cédula y partida de nacimiento del alumno/a\n• Fotocopia de cédula de los tutores\n• Firmar el formulario y abonar la matrícula (*100.000 Gs*).`
+      `Para inscribir necesitás:\n• Fotocopia de cédula y partida de nacimiento del alumno/a\n• Fotocopia de cédula de los tutores\n• Firma del formulario y matrícula (*100.000 Gs*).`
     );
   }
 
   if (preguntaPago) {
     tema = 'pagos';
+    categoriaCliente = subirCategoria(categoriaCliente, 'muy_interesado');
     partes.push(
-      `Datos para transferir (Titular: *María Lourdes González Cañete*):\n• *Tu Financiera (Alias Cel):* 0994841328\n• *Banco Familiar (Alias CI):* 1696955\n\nApenas transfieras, mandanos el comprobante por acá y confirmamos tu lugar al instante.`
+      `Datos oficiales para transferir (Titular: *María Lourdes González Cañete*):\n• *Tu Financiera Mango (Alias Cel):* 0994841328\n• *Banco Familiar (Alias CI):* 1696955\n\nSi realizás una transferencia, podés enviarnos el comprobante por acá para que administración verifique el pago.`
     );
     incluyeCierre = true;
   }
@@ -915,8 +1301,9 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
 
   if (preguntaNuevoSistema) {
     tema = 'nuevo_sistema';
+    categoriaCliente = subirCategoria(categoriaCliente, 'interesado');
     partes.push(
-      `El *Nuevo Sistema* incluye *Inglés natural desde temprana edad* y *Nuevas Tecnologías*, logrando mejor preparación, mejores oportunidades laborales y base para becas internacionales.`
+      `El *Nuevo Sistema* incorpora *inglés como idioma universal* y *nuevas tecnologías*, buscando preparar mejor a los alumnos para futuras oportunidades académicas, laborales e incluso becas internacionales (según los requisitos de cada programa).`
     );
   }
 
@@ -939,12 +1326,13 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
 
   if (preguntaCita) {
     tema = 'cita';
+    categoriaCliente = subirCategoria(categoriaCliente, 'muy_interesado');
     esperandoCita = true;
     incluyeCierre = true;
     partes.push(
       nivelActual
-        ? `¡Perfecto${conNombre}, agendemos para *${descripcionNivel(nivelActual)}*! 😊 ¿Qué día y horario te queda bien acercarte a Dirección?`
-        : `¡Perfecto${conNombre}, agendemos ahora! Pasame por favor:\n1. ${nombre ? 'Nivel o grado del alumno/a' : 'Tu nombre completo y el grado del alumno/a'}\n2. Qué día y horario te queda bien acercarte.`
+        ? obtenerRespuestaBanco('citaConNivel', { conNombre, nivelTxt: descripcionNivel(nivelActual) }, estado.ultimaRespuesta)
+        : obtenerRespuestaBanco('citaSinNivel', { conNombre, tieneNombre: Boolean(nombre) }, estado.ultimaRespuesta)
     );
   }
 
@@ -962,22 +1350,26 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
     if (preguntaPago) {
       eventoReporte = {
         titulo: '🏦 *PIDIÓ DATOS PARA TRANSFERIR (ALIAS)*',
-        detalles: `${obtenerDatosContactoParaReporte(jid, nombre, nombrePush)}\n• *Consulta:* ${textoOriginal}`
+        detalles: `${obtenerDatosContactoParaReporte(jid, nombre, nombrePush)}\n• *Categoría:* ${etiquetaCategoria(categoriaCliente)}\n• *Consulta:* ${textoOriginal}`
       };
     } else if (esInteresPositivo) {
+      categoriaCliente = subirCategoria(categoriaCliente, 'muy_interesado');
       eventoReporte = {
         titulo: '🔥 *INTERESADO LISTO PARA INSCRIBIR*',
-        detalles: `${obtenerDatosContactoParaReporte(jid, nombre, nombrePush)}\n• *Mensaje:* ${textoOriginal}`
+        detalles: `${obtenerDatosContactoParaReporte(jid, nombre, nombrePush)}\n• *Categoría:* ${etiquetaCategoria(categoriaCliente)}\n• *Mensaje:* ${textoOriginal}`
       };
     }
 
     if (!nombre && !incluyeCierre) {
-      partes.push(`¿Con quién tengo el gusto así te atiendo mejor? 😊`);
+      partes.push(`¿Con quién tengo el gusto así te atiendo mejor?`);
       return {
         texto: partes.join('\n\n'),
         esperandoNombre: true,
         ultimoTema: tema,
         ultimoNivel: nivelActual,
+        edadAlumno,
+        modalidadElegida,
+        categoriaCliente,
         temasInformados: [...temasInformados],
         eventoReporte
       };
@@ -985,17 +1377,22 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
     if (!incluyeCierre) {
       partes.push(
         elegirVariante([
-          `¿Querés que coordinemos una cita con Dirección${conNombre} o tenés alguna otra consulta?`,
-          `¿Te gustaría agendar una cita en Dirección${conNombre} para asegurar el lugar? Decime qué día te queda bien.`
+          `¡Me encantaría que puedan conocernos personalmente! ¿Te gustaría que coordinemos una visita a NSL School${conNombre}?`,
+          `¿Preferís venir a conocer NSL School por la mañana o por la tarde${conNombre}?`
         ], estado.ultimaRespuesta)
       );
       esperandoCita = true;
     }
     return {
       texto: partes.join('\n\n'),
+      esperandoNombre: false,
       esperandoDatosCita: esperandoCita,
+      pasoVisita: esperandoCita ? 'pidiendo_dia' : '',
       ultimoTema: tema,
       ultimoNivel: nivelActual,
+      edadAlumno,
+      modalidadElegida,
+      categoriaCliente,
       temasInformados: [...temasInformados],
       eventoReporte
     };
@@ -1056,12 +1453,27 @@ async function preguntarGemini(systemPrompt, historial, textoUsuario) {
   }
 }
 
-async function preguntarOllama(historial, textoUsuario, nombre) {
+async function preguntarOllama(historial, textoUsuario, nombre, contexto = {}) {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 25000);
+  const timeout = setTimeout(() => controller.abort(), 30000);
 
-  const saludoNombre = nombre ? `La persona se llama ${nombre}. ` : '';
-  const systemPrompt = `${saludoNombre}Eres asesora de admisiones de un colegio en Paraguay. Responde en español muy breve (máximo 2 líneas), objetivo, amable y directo a cerrar una cita o inscripción. No des información no pedida, no inventes precios y no uses emoticones ni emojis.`;
+  const infoContexto = [
+    nombre ? `Nombre del padre/madre: ${nombre}.` : '',
+    contexto.edadAlumno ? `Edad del alumno: ${contexto.edadAlumno} años.` : '',
+    contexto.ultimoNivel ? `Nivel de interés: ${descripcionNivel(contexto.ultimoNivel)}.` : ''
+  ].filter(Boolean).join(' ');
+
+  const systemPrompt = `Eres asesor comercial de NSL School (N.º 5605 Privada Nuestra Señora de Lourdes, Capiatá, Paraguay).
+Responde en español muy breve (2 a 4 líneas), cálido y natural, sin emojis ni emoticones. Haz COMO MÁXIMO una sola pregunta por mensaje.
+Datos oficiales (NO inventes otros):
+- Maps: https://maps.app.goo.gl/ohVjFMLNMdDZ6ByRA
+- Inscripciones: 1 de enero | Inicio de clases: 2 de marzo (sin inventar año).
+- Matrícula todos los niveles: 100.000 Gs.
+- Nivel Inicial (Prejardín, Jardín, Preescolar): 250.000 Gs/mes (ref. promocional 12.500 Gs/día, no adicional). Horario: 13:00 a 16:30.
+- EEB (1° a 6°, según disponibilidad): Tradicional 150.000 Gs/mes | Nuevo Sistema (Inglés + Nuevas Tecnologías) 200.000 Gs/mes. Horario: 1°-2° 13:00 a 17:00 | 3°-6° 07:00 a 11:00.
+- Alias (Titular: María Lourdes González Cañete): Tu Financiera Mango 0994841328 | Banco Familiar 1696955.
+- Nunca garantices trabajo, sueldo, beca ni vacantes confirmadas; invita a visitar NSL School y si falta un dato, deriva a Dirección.
+${infoContexto}`.trim();
 
   try {
     const res = await fetch(config.ollama.url, {
@@ -1073,13 +1485,13 @@ async function preguntarOllama(historial, textoUsuario, nombre) {
         stream: false,
         keep_alive: '60m',
         options: {
-          temperature: config.ollama.temperatura ?? 0.3,
-          num_ctx: config.ollama.numCtx ?? 768,
-          num_predict: 80
+          temperature: config.ollama.temperatura ?? 0.25,
+          num_ctx: config.ollama.numCtx ?? 1536,
+          num_predict: config.ollama.maxTokens ?? 160
         },
         messages: [
           { role: 'system', content: systemPrompt },
-          ...historial.slice(-2),
+          ...historial.slice(-4),
           { role: 'user', content: textoUsuario }
         ]
       })
@@ -1119,7 +1531,14 @@ export async function generarRespuestaIA(jid, textoUsuario, sock = null, nombreP
       ultimoTema: respuestaLocal.ultimoTema,
       ultimoNivel: respuestaLocal.ultimoNivel,
       esperandoDatosCita: respuestaLocal.esperandoDatosCita,
-      temasInformados: respuestaLocal.temasInformados
+      temasInformados: respuestaLocal.temasInformados,
+      categoriaCliente: respuestaLocal.categoriaCliente,
+      edadAlumno: respuestaLocal.edadAlumno,
+      modalidadElegida: respuestaLocal.modalidadElegida,
+      diaVisita: respuestaLocal.diaVisita,
+      turnoVisita: respuestaLocal.turnoVisita,
+      pasoVisita: respuestaLocal.pasoVisita,
+      esperandoRespuestaIngles: respuestaLocal.esperandoRespuestaIngles
     });
     if (respuestaLocal.eventoReporte) {
       await enviarReporte(sock, respuestaLocal.eventoReporte.titulo, respuestaLocal.eventoReporte.detalles);
@@ -1128,7 +1547,10 @@ export async function generarRespuestaIA(jid, textoUsuario, sock = null, nombreP
   }
 
   try {
-    const respuestaOllama = await preguntarOllama(estado.mensajes, textoUsuario, estado.nombreConfirmado);
+    const respuestaOllama = await preguntarOllama(estado.mensajes, textoUsuario, estado.nombreConfirmado, {
+      edadAlumno: estado.edadAlumno,
+      ultimoNivel: estado.ultimoNivel
+    });
     guardarEnHistorial(jid, textoUsuario, respuestaOllama);
     return respuestaOllama;
   } catch (err) {

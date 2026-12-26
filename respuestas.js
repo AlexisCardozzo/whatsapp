@@ -110,14 +110,14 @@ export function detectarNivel(t, nivelPrevio = '') {
 export const BANCO_RESPUESTAS = {
   // 1-10: Saludos y bienvenida
   saludoInicialSinNombre: ({ saludoHora }) => [
-    `${saludoHora}!  ¿Con quién tengo el gusto?`,
-    `${saludoHora}! Qué tal, ¿con quién hablo? `,
-    `${saludoHora}! Bienvenido/a. ¿Me decís tu nombre así te atiendo mejor? `
+    `${saludoHora}! Bienvenido/a a NSL School. Nos especializamos en una propuesta educativa con inglés y nuevas tecnologías. ¿Cuántos años tiene tu hijo/a o para qué grado buscás?`,
+    `${saludoHora}! Qué gusto saludarte desde NSL School. Para orientarte mejor, ¿con quién tengo el gusto?`,
+    `${saludoHora}! Bienvenido/a a NSL School (Capiatá). ¿Me decís tu nombre así te asesoro mejor?`
   ],
   saludoInicialConNombre: ({ saludoHora, nombre }) => [
-    `${saludoHora}, ${nombre}! Qué gusto saludarte  ¿Para qué grado o nivel estás buscando lugar?`,
-    `${saludoHora}, ${nombre}!  Contame, ¿en qué te puedo ayudar hoy?`,
-    `¡Hola, ${nombre}! Qué bueno saber de vos  ¿Para qué grado estabas consultando?`
+    `${saludoHora}, ${nombre}! Qué gusto saludarte desde NSL School. ¿Para qué grado o edad estás buscando lugar?`,
+    `${saludoHora}, ${nombre}! Bienvenido/a a NSL School. Contame, ¿en qué te puedo ayudar hoy?`,
+    `¡Hola, ${nombre}! Qué bueno saber de vos en NSL School. ¿Cuántos años tiene tu hijo/a o para qué grado consultás?`
   ],
   saludoManana: ({ conNombre }) => [
     `¡Buenos días${conNombre}!  ¿En qué te puedo ayudar hoy?`,
@@ -148,8 +148,8 @@ export const BANCO_RESPUESTAS = {
     `¡Muy bien${conNombre}, acá atendiendo con gusto! ¿Qué consulta tenés?`
   ],
   quienHabla: ({ conNombre }) => [
-    `Te habla la asesora de Secretaría y Admisiones del colegio${conNombre}  ¿En qué te puedo ayudar?`,
-    `Soy de Secretaría del colegio${conNombre}  Contame qué necesitás saber.`
+    `Te habla el asesor comercial de NSL School (Institución Educativa N.º 5605 Privada Nuestra Señora de Lourdes, en Capiatá)${conNombre}. ¿En qué te puedo ayudar?`,
+    `Soy de Admisiones y Secretaría de NSL School${conNombre}. Contame qué necesitás saber.`
   ],
 
   // 11-20: Nombres y presentación
@@ -315,41 +315,41 @@ export const BANCO_RESPUESTAS = {
     `El costo de la matrícula es de 100.000 Gs para cualquier nivel${conNombre}.`
   ],
   costoInicialCompleto: ({ conNombre }) => [
-    `Para Nivel Inicial (Prejardín, Jardín y Preescolar), la matrícula es de 100.000 Gs y la cuota podés elegirla por día (12.500 Gs) o mensual (250.000 Gs)${conNombre}.`,
-    `En Nivel Inicial la matrícula está en 100.000 Gs, y la cuota es de 12.500 Gs por día o 250.000 Gs al mes.`
+    `Para Nivel Inicial (Prejardín, Jardín y Preescolar), la matrícula es de 100.000 Gs, la cuota mensual es de 250.000 Gs y también contamos con la referencia promocional de 12.500 Gs por día (no es un cargo adicional; sus condiciones exactas las confirma administración)${conNombre}.\n\nNuestro programa busca que los niños comiencen a familiarizarse con el inglés desde pequeños.`,
+    `En Nivel Inicial la matrícula es de 100.000 Gs y la cuota mensual de 250.000 Gs (también existe la modalidad promocional de 12.500 Gs por día, cuyas condiciones confirma administración)${conNombre}.`
   ],
   costoInicialSoloCuota: () => [
-    `En Nivel Inicial tenés dos opciones de cuota: 12.500 Gs por día o 250.000 Gs mensual.`
+    `En Nivel Inicial la cuota mensual es de 250.000 Gs, y también contamos con la referencia promocional de 12.500 Gs por día (no se suma a la mensualidad; sus condiciones se confirman con administración).`
   ],
   costoInicialPorDia: () => [
-    `Sí, en Nivel Inicial tenemos la opción por día a 12.500 Gs (si preferís mensual, es 250.000 Gs).`
+    `Sí, en Nivel Inicial promocionamos la referencia de 12.500 Gs por día (no es un importe adicional a la cuota mensual de 250.000 Gs). Para confirmar las condiciones exactas de esa modalidad, administración te detalla por acá.`
   ],
   costoInicialMensual: () => [
-    `La cuota mensual de Nivel Inicial es de 250.000 Gs (también existe la opción por día a 12.500 Gs).`
+    `La cuota mensual de Nivel Inicial es de 250.000 Gs (también contamos con la referencia promocional de 12.500 Gs por día, no acumulable).`
   ],
   costoEEBCompleto: ({ conNombre }) => [
-    `Para EEB (1° a 6° grado), la matrícula es de 100.000 Gs y podés elegir:\n• Sistema Tradicional: 150.000 Gs/mes\n• Nuevo Sistema (Inglés + Nuevas Tecnologías): 200.000 Gs/mes${conNombre}.`
+    `Para EEB (1° a 6° grado, según disponibilidad), la matrícula es de 100.000 Gs y tenemos dos propuestas${conNombre}:\n• Sistema Tradicional: 150.000 Gs mensuales\n• Nuevo Sistema Educativo (con Inglés y Nuevas Tecnologías): 200.000 Gs mensuales, pensado para desarrollar habilidades clave para el futuro.`
   ],
   costoEEBSoloCuota: () => [
-    `En EEB (1° a 6°) la cuota mensual es de 150.000 Gs en el Sistema Tradicional, o 200.000 Gs en el Nuevo Sistema (con Inglés y Nuevas Tecnologías).`
+    `En EEB (1° a 6°) tenemos dos modalidades: Sistema Tradicional a 150.000 Gs/mes, o Nuevo Sistema Educativo (con Inglés y Nuevas Tecnologías) a 200.000 Gs/mes.`
   ],
   costoEEBTradicional: () => [
     `El Sistema Tradicional en EEB (1° a 6°) tiene una cuota de 150.000 Gs mensual (más la matrícula de 100.000 Gs).`
   ],
   costoEEBNuevoSistema: () => [
-    `El Nuevo Sistema (con Inglés y Nuevas Tecnologías) en EEB tiene una cuota de 200.000 Gs mensual (más la matrícula de 100.000 Gs).`
+    `El Nuevo Sistema Educativo (con Inglés y Nuevas Tecnologías) en EEB tiene una cuota de 200.000 Gs mensual (más la matrícula de 100.000 Gs), orientado a preparar a los alumnos para las competencias del futuro.`
   ],
   costoTodosNiveles: () => [
-    `La matrícula es de 100.000 Gs para todos los niveles. Cuotas:\n• Nivel Inicial: 12.500 Gs/día o 250.000 Gs/mes\n• EEB (1° a 6°): 150.000 Gs/mes (Tradicional) o 200.000 Gs/mes (Nuevo Sistema con Inglés y Tecnologías).`
+    `La matrícula es de 100.000 Gs para todos los niveles. Cuotas oficiales:\n• Nivel Inicial: 250.000 Gs/mes (también referencia promocional de 12.500 Gs/día)\n• EEB (1° a 6°): 150.000 Gs/mes (Tradicional) o 200.000 Gs/mes (Nuevo Sistema con Inglés y Nuevas Tecnologías).`
   ],
   cuotaPorDiaEnEEBPregunta: () => [
-    `La opción por día (12.500 Gs) es únicamente para Nivel Inicial. En EEB (1° a 6°) las cuotas son mensuales: 150.000 Gs (Tradicional) o 200.000 Gs (Nuevo Sistema).`
+    `La referencia promocional por día (12.500 Gs) es únicamente para Nivel Inicial. En EEB (1° a 6°) las cuotas son mensuales: 150.000 Gs (Tradicional) o 200.000 Gs (Nuevo Sistema).`
   ],
   matriculaSePagaUnaVez: () => [
     `La matrícula de 100.000 Gs se abona al momento de inscribir al alumno/a.`
   ],
   diferenciaEntreSistemasCosto: () => [
-    `La diferencia es de 50.000 Gs al mes: el Tradicional cuesta 150.000 Gs/mes y el Nuevo Sistema 200.000 Gs/mes, sumando Inglés natural y Nuevas Tecnologías.`
+    `Más allá de la diferencia de 50.000 Gs al mes (150.000 Gs Tradicional vs. 200.000 Gs Nuevo Sistema), el Nuevo Sistema incorpora inglés como idioma universal y nuevas tecnologías para que tu hijo desarrolle herramientas valiosas para su futuro académico y profesional.`
   ],
   descuentoHermanosPregunta: ({ conNombre }) => [
     `Sobre descuentos por hermanos enseguida Dirección te confirma por acá${conNombre}.`
@@ -376,32 +376,38 @@ export const BANCO_RESPUESTAS = {
 
   // 76-95: Nuevo Sistema, Inglés y Tecnologías
   nuevoSistemaBeneficios: () => [
-    `El Nuevo Sistema incluye Inglés natural desde temprana edad y Nuevas Tecnologías adaptadas a la era actual, brindando mejor preparación, mejores oportunidades laborales y base para becas internacionales.`,
-    `Con el Nuevo Sistema los alumnos viven el inglés de forma natural desde chicos y aprenden Nuevas Tecnologías, preparándose mejor para su futuro y becas internacionales.`
+    `El Nuevo Sistema incorpora inglés como idioma universal y nuevas tecnologías adaptadas a la era actual, ayudando a que los alumnos desarrollen herramientas para futuras oportunidades académicas, laborales y becas internacionales (según los requisitos de cada programa).`,
+    `Con el Nuevo Sistema tu hijo no solo avanza de grado: se familiariza con el inglés y las nuevas tecnologías desde temprano, ampliando sus conocimientos y posibilidades futuras.`
+  ],
+  nuevoSistemaInicialBeneficios: () => [
+    `Lo más interesante de nuestro Nuevo Sistema en Nivel Inicial es que tu hijo comienza a familiarizarse con el inglés desde pequeño, desarrollando progresivamente los sonidos, la comprensión auditiva y la comunicación. Esto abre puertas a futuras oportunidades académicas, laborales e incluso becas internacionales (según los requisitos de cada programa).`
+  ],
+  nuevoSistemaEEBBeneficios: () => [
+    `En EEB (1° a 6° grado), nuestro Nuevo Sistema incorpora inglés y nuevas tecnologías junto con la formación escolar, buscando preparar mejor a los alumnos para un mundo globalizado, futuras oportunidades académicas, laborales y becas internacionales (sujeto a sus requisitos).`
   ],
   inglesPregunta: () => [
-    `¡Sí! En el Nuevo Sistema los alumnos aprenden Inglés de manera natural desde temprana edad, además de Nuevas Tecnologías.`
+    `¡Sí! En el Nuevo Sistema los alumnos comienzan a familiarizarse con el inglés desde temprana edad, desarrollando comprensión y comunicación de manera progresiva, además de nuevas tecnologías.`
   ],
   tecnologiaPregunta: () => [
-    `¡Sí! El Nuevo Sistema incorpora Nuevas Tecnologías adaptadas a la era actual junto con Inglés desde temprana edad.`
+    `¡Sí! El Nuevo Sistema incorpora nuevas tecnologías adaptadas a la era actual junto con el idioma inglés, preparando a los alumnos con competencias clave para el futuro.`
   ],
   sistemaTradicionalDetalle: () => [
-    `El Sistema Tradicional en EEB (1° a 6°) tiene una cuota de 150.000 Gs/mes. Si querés sumar Inglés y Nuevas Tecnologías, está el Nuevo Sistema a 200.000 Gs/mes.`
+    `El Sistema Tradicional en EEB (1° a 6°) tiene una cuota de 150.000 Gs/mes. Si buscás sumar inglés y nuevas tecnologías para potenciar su formación, también contamos con el Nuevo Sistema a 200.000 Gs/mes.`
   ],
   cualConvieneSistema: () => [
-    `El Nuevo Sistema (200.000 Gs/mes) es muy elegido porque incluye Inglés natural desde temprana edad y Nuevas Tecnologías, aunque también podés optar por el Tradicional (150.000 Gs/mes).`
+    `El Nuevo Sistema (200.000 Gs/mes) es muy elegido porque suma inglés y nuevas tecnologías, preparando mejor a tu hijo para el futuro. Igual podés optar por el Sistema Tradicional (150.000 Gs/mes) según lo que busque tu familia.`
   ],
   inglesEnInicialPregunta: () => [
-    `Los beneficios del Nuevo Sistema (Inglés y Nuevas Tecnologías) están pensados para Nivel Inicial y EEB 1° a 6°.`
+    `¡Sí! En Nivel Inicial buscamos que los niños se familiaricen con el inglés desde pequeños, favoreciendo la pronunciación, la comprensión auditiva y la comunicación.`
   ],
   nivelDeInglesPregunta: ({ conNombre }) => [
-    `Los chicos aprenden el idioma de manera natural al vivir el inglés desde temprana edad. Si querés más detalle del programa, Dirección te responde por acá${conNombre}.`
+    `Trabajamos para que los alumnos se familiaricen con el idioma de forma progresiva desde temprana edad. Si querés más detalle del programa, Dirección te responde por acá${conNombre}.`
   ],
   computacionInformaticaPregunta: () => [
-    `El Nuevo Sistema incluye Nuevas Tecnologías adaptadas a la era actual para preparar mejor a los alumnos.`
+    `El Nuevo Sistema incorpora nuevas tecnologías adaptadas a la era actual para desarrollar competencias útiles para el futuro.`
   ],
   preparacionFuturo: () => [
-    `El enfoque del Nuevo Sistema busca dar mayor conocimiento, mejores oportunidades laborales, mejor sueldo y preparación para becas internacionales.`
+    `El enfoque del Nuevo Sistema busca ampliar conocimientos y preparar a los alumnos para futuras oportunidades académicas, laborales y posibles becas internacionales (según los requisitos de cada programa).`
   ],
   esObligatorioNuevoSistema: () => [
     `En EEB (1° a 6°) podés elegir libremente entre el Sistema Tradicional (150.000 Gs/mes) o el Nuevo Sistema (200.000 Gs/mes).`
@@ -441,22 +447,22 @@ export const BANCO_RESPUESTAS = {
 
   // 116-135: Pagos, transferencias y alias
   datosTransferenciaAlias: () => [
-    `Datos para transferir (Titular: María Lourdes González Cañete):\n• Tu Financiera (Alias Cel): 0994841328\n• Banco Familiar (Alias CI): 1696955\n\nApenas transfieras, mandanos el comprobante por acá y confirmamos tu lugar al instante.`
+    `Datos oficiales para transferir (Titular: María Lourdes González Cañete):\n• Tu Financiera Mango (Alias Cel): 0994841328\n• Banco Familiar (Alias CI): 1696955\n\nSi realizás la transferencia, podés enviarnos el comprobante por acá para que administración verifique el pago.`
   ],
   titularCuenta: () => [
-    `La titular de las cuentas para transferencia es María Lourdes González Cañete (Tu Financiera alias Cel 0994841328 / Banco Familiar alias CI 1696955).`
+    `La titular de ambas cuentas es María Lourdes González Cañete (Tu Financiera Mango alias Cel 0994841328 / Banco Familiar alias CI 1696955).`
   ],
   bancoFamiliarAlias: () => [
     `Para Banco Familiar el alias (CI) es 1696955, a nombre de María Lourdes González Cañete.`
   ],
   tuFinancieraAlias: () => [
-    `Para Tu Financiera el alias (Cel) es 0994841328, a nombre de María Lourdes González Cañete.`
+    `Para Tu Financiera Mango el alias (Cel) es 0994841328, a nombre de María Lourdes González Cañete.`
   ],
   pagoEfectivoPregunta: ({ conNombre }) => [
-    `Podés transferir a nuestros alias (Tu Financiera 0994841328 o Banco Familiar 1696955) o consultar por pago presencial al acercarte a Dirección${conNombre}.`
+    `Podés transferir a nuestros alias (Tu Financiera Mango 0994841328 o Banco Familiar 1696955) o consultar por pago presencial al visitar NSL School${conNombre}.`
   ],
   pagoTarjetaQrPregunta: ({ conNombre }) => [
-    `Por este medio manejamos transferencia por alias (Tu Financiera o Banco Familiar). Si querés consultar por tarjeta o QR presencial, Dirección te confirma por acá${conNombre}.`
+    `Por este medio manejamos transferencia por alias (Tu Financiera Mango o Banco Familiar). Si querés consultar por tarjeta o QR presencial, Dirección te confirma por acá${conNombre}.`
   ],
   avisoPagoRealizado: ({ conNombre }) => [
     `¡Excelente${conNombre}, muchas gracias!  Ya recibimos tu aviso de pago; enseguida Dirección verifica la transferencia y te confirma la inscripción.`,
@@ -474,34 +480,47 @@ export const BANCO_RESPUESTAS = {
 
   // 136-155: Fechas, vacantes, citas y visitas
   vacantesConNivel: ({ conNombre, nivelTxt }) => [
-    `¡Sí, tenemos lugar para ${nivelTxt}${conNombre}!  Las inscripciones arrancan el 1 de enero (con cita previa) y las clases el 2 de marzo.`,
-    `¡Claro que sí${conNombre}! Hay lugares disponibles para ${nivelTxt}  Inscripciones desde el 1 de enero y clases el 2 de marzo.`
+    `En NSL School ofrecemos ${nivelTxt} sujeto a la oferta y disponibilidad de cada grado${conNombre}. Las inscripciones estarán disponibles desde el 1 de enero y las clases comienzan el 2 de marzo.\n\nDirección te confirma la vacante concreta al coordinar tu visita. ¿Qué día te quedaría cómodo acercarte?`,
+    `Trabajamos con ${nivelTxt} según disponibilidad de grados habilitados${conNombre}. Inscripciones desde el 1 de enero e inicio de clases el 2 de marzo.\n\n¿Te gustaría que coordinemos una visita para conocer el colegio y confirmar disponibilidad?`
   ],
   vacantesGeneral: ({ conNombre }) => [
-    `¡Sí, tenemos lugares disponibles${conNombre}!  Las inscripciones arrancan el 1 de enero (con cita previa) y las clases el 2 de marzo.`
+    `Ofrecemos Nivel Inicial (Prejardín, Jardín y Preescolar) y EEB (1° a 6° grado), según disponibilidad de cada grado habilitado${conNombre}. Las inscripciones arrancan el 1 de enero y las clases el 2 de marzo.\n\n¿Para qué edad o grado estás buscando?`
   ],
   fechaInicioInscripciones: ({ conNombre }) => [
-    `Las inscripciones inician el 1 de enero (agendando cita previa)${conNombre}.`
+    `Las inscripciones estarán disponibles desde el 1 de enero y las clases comienzan el 2 de marzo${conNombre}. Te recomendamos acercarte a conocer nuestra propuesta con anticipación.`
   ],
   fechaInicioClases: ({ conNombre }) => [
-    `Las clases inician el 2 de marzo${conNombre}.`
+    `¡Las clases comienzan el 2 de marzo${conNombre}! Las inscripciones estarán disponibles desde el 1 de enero.\n\nTe recomendamos acercarte a conocer nuestra propuesta y realizar la inscripción con anticipación.`
   ],
   fechasAmbas: ({ conNombre }) => [
-    `Las inscripciones arrancan el 1 de enero (con cita previa) y las clases inician el 2 de marzo${conNombre}.`
+    `¡Las clases comienzan el 2 de marzo${conNombre}! Las inscripciones estarán disponibles desde el 1 de enero.\n\nTe recomendamos acercarte a conocer NSL School y realizar la inscripción con anticipación.`
   ],
   hastaCuandoInscripciones: ({ conNombre }) => [
-    `Las inscripciones arrancan el 1 de enero y las clases el 2 de marzo; conviene agendar cita con tiempo para asegurar lugar${conNombre}.`
+    `Las inscripciones estarán disponibles desde el 1 de enero y las clases comienzan el 2 de marzo; conviene acercarse con tiempo para verificar disponibilidad de cada grado${conNombre}.`
   ],
   citaConNivel: ({ conNombre, nivelTxt }) => [
-    `¡Perfecto${conNombre}, agendemos para ${nivelTxt}!  ¿Qué día y horario te queda bien acercarte a Dirección?`,
-    `¡Dale${conNombre}, coordinemos la cita para ${nivelTxt}! ¿Qué día y hora te queda cómodo?`
+    `¡Me encantaría recibirlos para conocer nuestra propuesta de ${nivelTxt}${conNombre}! ¿Qué día te quedaría cómodo acercarte a NSL School?`,
+    `¡Sería genial recibirlos para ${nivelTxt}${conNombre}! ¿Qué día te gustaría visitar la institución?`
   ],
   citaSinNivel: ({ conNombre, tieneNombre }) => [
-    `¡Perfecto${conNombre}, agendemos! Pasame por favor:\n1. ${tieneNombre? 'Nivel o grado del alumno/a' : 'Tu nombre completo y el grado del alumno/a'}\n2. Qué día y horario te queda bien acercarte.`
+    `¡Excelente${conNombre}, será un placer recibirte en NSL School! Para organizar tu solicitud de visita, ${tieneNombre ? '¿qué día te gustaría acercarte?' : '¿me decís qué día te gustaría acercarte?'}`
   ],
   citaConfirmada: ({ conNombre }) => [
-    `¡Listo${conNombre}, anotado!  Ya dejé registrada tu solicitud de cita y enseguida Dirección te confirma el horario por acá.\n\nSi después querés asegurar el lugar con la matrícula (100.000 Gs), avisame y te paso el alias.`,
-    `¡Anotado${conNombre}!  Le pasé tus datos a Dirección para que te confirme el horario por este mismo chat.`
+    `¡Listo${conNombre}! Ya registré tu solicitud de visita y Dirección verificará disponibilidad para confirmarte el horario exacto por acá.\n\n¡Te esperamos en NSL School para conocer nuestra propuesta educativa!`,
+    `¡Anotado${conNombre}! Le pasé tu solicitud a Dirección para validar disponibilidad y confirmarte la visita por este mismo chat.`
+  ],
+  pedirTurnoVisita: ({ conNombre, diaTxt }) => [
+    `¡Perfecto${conNombre}! Para el ${diaTxt || 'día que elegiste'}, ¿preferís venir por la mañana o por la tarde?`,
+    `¡Genial${conNombre}! ¿Te quedaría mejor acercarte por la mañana o por la tarde?`
+  ],
+  pedirNombreVisita: ({ conNombre }) => [
+    `¡Excelente${conNombre}! ¿Me compartís tu nombre para registrar la solicitud de visita?`
+  ],
+  pedirNivelVisita: ({ conNombre }) => [
+    `¡Buenísimo${conNombre}! ¿Para qué nivel o grado estás buscando lugar así Dirección ya prepara la info para tu visita?`
+  ],
+  visitaRegistradaPendiente: ({ conNombre }) => [
+    `¡Mucho gusto${conNombre}! Será un placer recibirte en NSL School y mostrarte nuestra propuesta educativa. Ya pasé tu solicitud a Dirección para verificar el horario y confirmarte tu visita por acá.`
   ],
   visitaSinCompromiso: ({ conNombre }) => [
     `¡Por supuesto${conNombre}! Podés acercarte a conocer el colegio agendando una cita con Dirección. ¿Qué día y horario te queda bien?`
@@ -564,7 +583,8 @@ export const BANCO_RESPUESTAS = {
 
   // 176-205: Consultas derivadas a Dirección, emociones, objeciones y cierres
   ubicacionDireccion: ({ conNombre }) => [
-    `Enseguida Dirección te envía la ubicación exacta por acá${conNombre}. ¿Mientras tanto querés consultar horarios, costos o requisitos?`
+    `Estamos en Capiatá, Paraguay (NSL School — Institución Educativa N.º 5605 Privada Nuestra Señora de Lourdes). Acá tenés nuestra ubicación en Google Maps${conNombre}: https://maps.app.goo.gl/ohVjFMLNMdDZ6ByRA\n\n¿Te gustaría coordinar una visita para conocer nuestras instalaciones?`,
+    `Nuestra ubicación exacta en Capiatá está acá${conNombre}: https://maps.app.goo.gl/ohVjFMLNMdDZ6ByRA\n\n¿Qué día te quedaría cómodo acercarte a conocernos?`
   ],
   telefonoContacto: ({ conNombre }) => [
     `Podés escribirnos directamente por este WhatsApp; si necesitás otro número puntual, enseguida Dirección te lo pasa por acá${conNombre}.`
@@ -585,11 +605,50 @@ export const BANCO_RESPUESTAS = {
     `Enseguida Dirección te confirma ese dato exacto por acá${conNombre}. ¿Querés que mientras tanto te ayude con horarios, costos o requisitos?`,
     `Ese punto puntual te lo responde Dirección enseguida por este medio${conNombre}. ¿Tenés alguna otra consulta?`
   ],
+  infoInstitucionGeneral: ({ conNombre }) => [
+    `Somos NSL School, Institución Educativa N.º 5605 Privada Nuestra Señora de Lourdes, ubicada en Capiatá, Paraguay${conNombre}. Ofrecemos Nivel Inicial (Prejardín, Jardín y Preescolar) y EEB (1° a 6° grado), con Sistema Tradicional y Nuevo Sistema (Inglés y Nuevas Tecnologías).\n\n¿Para qué edad o grado estás buscando lugar?`
+  ],
+  inscripcionVirtual: ({ conNombre }) => [
+    `¡Por supuesto${conNombre}! Podemos orientarte para iniciar el proceso de forma virtual. De todas maneras, nos encantaría que puedas conocer personalmente NSL School y ver nuestras instalaciones.\n\n¿Preferís que coordinemos una visita o que te ayudemos a empezar el proceso virtual?`
+  ],
+  inscripcionVirtualInsiste: ({ conNombre }) => [
+    `¡Claro que sí${conNombre}! Queremos facilitarte el proceso. Para iniciar, vas a necesitar fotocopia de cédula y partida de nacimiento del alumno, fotocopia de cédula de los tutores, firma del formulario y la matrícula de 100.000 Gs.\n\n¿Te paso los alias oficiales o preferís que administración te guíe paso a paso?`
+  ],
+  modalidadDiariaCondiciones: ({ conNombre }) => [
+    `En Nivel Inicial la cuota mensual es de 250.000 Gs y también promocionamos la referencia de 12.500 Gs por día (no es un cargo adicional a la mensualidad)${conNombre}. Administración te confirma por acá las condiciones exactas de la modalidad diaria. ¿Te gustaría conocer NSL School en persona?`
+  ],
+  seguridadDocumentos: ({ conNombre }) => [
+    `Los documentos (cédula y partida de nacimiento del alumno y cédula de los tutores) se solicitan únicamente para formalizar el legajo de inscripción en NSL School${conNombre}. Podés presentarlos personalmente en Dirección o consultar con administración cómo enviarlos de forma segura.`
+  ],
+  edadNivelInicialOrientacion: ({ conNombre, edad }) => [
+    `¡Qué lindo${conNombre}! Para ${edad ? `${edad} años` : 'esa edad'} contamos con Nivel Inicial (Dirección confirma el grado exacto según la fecha de nacimiento). Buscamos que los niños se familiaricen con el inglés desde pequeños, desarrollando comprensión y comunicación.\n\n¿Sería su primera experiencia aprendiendo inglés?`
+  ],
+  edadEEBOrientacion: ({ conNombre, edad }) => [
+    `¡Excelente${conNombre}! Para ${edad ? `${edad} años` : 'esa edad'} solemos orientar hacia Educación Escolar Básica (1° a 6° grado, según disponibilidad y confirmación de Dirección). Contamos con Sistema Tradicional y Nuevo Sistema (Inglés y Nuevas Tecnologías).\n\n¿Te gustaría que te cuente los beneficios o conocer los costos?`
+  ],
+  primeraExperienciaInglesSi: ({ conNombre }) => [
+    `¡Excelente${conNombre}! Nuestro objetivo es acompañarlo desde sus primeros pasos con el idioma para que gane confianza, comprensión y nuevas herramientas para su futuro.\n\n¿Te gustaría conocer los costos y horarios de Nivel Inicial?`
+  ],
+  primeraExperienciaInglesNo: ({ conNombre }) => [
+    `¡Qué bueno${conNombre}! En NSL School podrá seguir fortaleciendo su contacto con el inglés junto con una formación pensada para el futuro.\n\n¿Querés que te pase los costos y horarios o preferís coordinar una visita?`
+  ],
+  soloQuieroPrecio: ({ conNombre }) => [
+    `¡Con mucho gusto te paso los precios oficiales ahora mismo${conNombre}! La matrícula es de 100.000 Gs. Nivel Inicial: 250.000 Gs/mes (referencia promocional 12.500 Gs/día). EEB (1° a 6°): 150.000 Gs/mes (Tradicional) o 200.000 Gs/mes (Nuevo Sistema con Inglés y Nuevas Tecnologías).\n\n¿Te gustaría conocer personalmente cómo trabajamos?`
+  ],
+  seguimientoCordial: ({ conNombre }) => [
+    `¡Hola${conNombre}! ¿Cómo estás? Quería saber si pudiste conversar sobre la propuesta de NSL School. Si todavía tenés dudas, estoy para ayudarte. ¡Nos encantaría recibirlos!`
+  ],
   objecionPrecio: ({ conNombre }) => [
-    `Te entiendo${conNombre}. Justamente tenemos opciones accesibles desde 150.000 Gs/mes (EEB Tradicional) o 12.500 Gs por día en Inicial.\n\nSi querés, podés pasar por Dirección sin compromiso para conocer el colegio. ¿Qué día te queda bien?`
+    `Te entiendo perfectamente${conNombre}. Es importante evaluar la inversión en la educación de nuestros hijos. En nuestro Nuevo Sistema no solo incorporamos la formación escolar, sino también inglés y nuevas tecnologías que pueden abrirle nuevas oportunidades en su crecimiento.\n\n¿Te gustaría conocer personalmente cómo trabajamos?`
   ],
   objecionDistancia: ({ conNombre }) => [
-    `Te entiendo${conNombre}. Si querés, podés coordinar una visita sin compromiso para conocer el colegio y evaluar cómo te queda. ¿Te gustaría pasar algún día?`
+    `Te entiendo${conNombre}. Sabemos que la ubicación es importante para organizar la rutina familiar. Acá te dejo el mapa exacto en Capiatá para que evalúes cómo te queda: https://maps.app.goo.gl/ohVjFMLNMdDZ6ByRA\n\n¿Te gustaría acercarte a conocer nuestra propuesta antes de decidir?`
+  ],
+  objecionConsultarPareja: ({ conNombre }) => [
+    `¡Por supuesto${conNombre}! Es una decisión familiar y está muy bien que puedan conversarlo. Si quieren, pueden venir juntos a conocer NSL School así ambos reciben toda la información y resuelven sus dudas.\n\n¿Qué día les quedaría cómodo acercarse?`
+  ],
+  objecionPensarlo: ({ conNombre }) => [
+    `¡Claro que sí${conNombre}! Queremos que tomen una decisión con tranquilidad. Si te parece, podemos coordinar una visita sin compromiso para que conozcas personalmente nuestra propuesta antes de decidir.\n\n¿Preferís pasar por la mañana o por la tarde?`
   ],
   interesCierreConNivel: ({ conNombre, nivelTxt }) => [
     `¡Perfecto${conNombre}, vamos a asegurar ese lugar para ${nivelTxt}!  ¿Qué día y horario te queda bien acercarte a Dirección?`
@@ -618,8 +677,9 @@ export const BANCO_RESPUESTAS = {
     `¡Dale, perfecto${conNombre}! Cualquier cosa me avisás.`
   ],
   cierrePreguntaCita: ({ conNombre }) => [
-    `¿Querés que coordinemos una cita con Dirección${conNombre} o tenés alguna otra consulta?`,
-    `¿Te gustaría agendar una cita en Dirección${conNombre} para asegurar el lugar? Decime qué día te queda bien.`
+    `¡Me encantaría que puedan conocernos personalmente! ¿Te gustaría que coordinemos una visita a NSL School${conNombre}?`,
+    `¿Preferís venir a conocer NSL School por la mañana o por la tarde${conNombre}?`,
+    `¿Qué día te quedaría cómodo acercarte a conocer nuestra propuesta${conNombre}?`
   ],
   respaldoEsperandoCita: ({ conNombre }) => [
     `Disculpame${conNombre}, no te terminé de entender. ¿Qué día y horario te queda bien para acercarte a Dirección?`
@@ -911,7 +971,16 @@ export const REGLAS_ESPECIFICAS = [
   { id: 'calzado_pregunta', patron: /(que zapato|calzado|championes|zapatilla|medias)/, situacion: 'calzadoPregunta', tema: 'uniformes', cierre: false },
 
   // Consultas frecuentes de padres (derivadas con precisión a Dirección sin inventar)
-  { id: 'ubicacion', patron: /(direccion|donde quedan|ubicacion|mapa|como llego|barrio|calle)/, situacion: 'ubicacionDireccion', tema: 'derivado_direccion', cierre: false },
+  { id: 'info_institucion', patron: /(como se llama el colegio|nombre del colegio|que colegio es|que institucion|en que ciudad|nsl school|nuestra senora de lourdes|5605)/, situacion: 'infoInstitucionGeneral', tema: 'info_institucion', cierre: false },
+  { id: 'inscripcion_virtual', patron: /(inscribir.*whatsapp|inscripcion virtual|inscribir.*virtual|inscribir.*online|matricular.*whatsapp|por internet|a distancia|sin ir al colegio)/, situacion: 'inscripcionVirtual', tema: 'inscripcion_virtual', esperandoCita: true, cierre: false },
+  { id: 'objecion_pareja', patron: /(consultar con mi (marido|esposo|esposa|pareja|senora|familia)|hablar con mi (marido|esposo|esposa|pareja|familia)|preguntar a mi (marido|esposo|esposa|pareja))/, situacion: 'objecionConsultarPareja', tema: 'objecion', esperandoCita: true, cierre: false },
+  { id: 'objecion_pensar', patron: /(voy a pensar|lo voy a pensar|dejame pensar|deja que lo piense|tengo que pensar)/, situacion: 'objecionPensarlo', tema: 'objecion', esperandoCita: true, cierre: false },
+  { id: 'objecion_distancia', patron: /(me queda lejos|muy lejos|queda lejos|queda un poco lejos|bastante lejos)/, situacion: 'objecionDistancia', tema: 'objecion', esperandoCita: true, cierre: false },
+  { id: 'objecion_precio', patron: /(me parece caro|muy caro|esta caro|es caro|un poco caro|se me va de presupuesto|muy alto el precio)/, situacion: 'objecionPrecio', tema: 'objecion', esperandoCita: true, cierre: false },
+  { id: 'solo_quiero_precio', patron: /(solo quiero saber el precio|solo el precio|decime el precio|dime el precio nomas)/, situacion: 'soloQuieroPrecio', tema: 'costos', esperandoCita: true, cierre: false },
+  { id: 'modalidad_diaria_cond', patron: /(condiciones.*(por dia|diari)|como funciona.*(por dia|diari|12\.?500)|es adicional.*(12\.?500|por dia))/, situacion: 'modalidadDiariaCondiciones', tema: 'costos', esperandoCita: true, cierre: false },
+  { id: 'seguridad_docs', patron: /(es seguro mandar|para que quieren la cedula|para que piden|como mando los documentos)/, situacion: 'seguridadDocumentos', tema: 'requisitos', cierre: false },
+  { id: 'ubicacion', patron: /(?:(?<!\b(?:con|por|en|a|de)\s)(?:dir+ec+i[o0]n|direcs?i[o0]n|diresi[o0]n)|ubicaci[o0]n|ubicasion|ubikasion|ubikacion|\bubi\b|(?:donde|dnde|dond)\s+(?:es|queda|keda|qda|quedan|kedan|esta|estan|se\s+encuentr|se\s+ubic)|en\s+que\s+(?:zona|parte|lugar)|mapa|\bmaps\b|google\s*maps|\bgps\b|(?:como|komo)\s+(?:llego|yego|llegar|yegar|llegamos|yegamos|puedo\s+llegar)|barrio|calle|localizaci[o0]n|lokalisasion|capiata)/, situacion: 'ubicacionDireccion', tema: 'ubicacion', cierre: false },
   { id: 'telefono', patron: /(telefono|numero de llamada|numero de direccion|llamar)/, situacion: 'telefonoContacto', tema: 'derivado_direccion', cierre: false },
   { id: 'transporte', patron: /(transporte escolar|furgoneta|movilidad|bus escolar)/, situacion: 'transporteEscolar', tema: 'derivado_direccion', cierre: false },
   { id: 'cantina', patron: /(cantina|merienda|desayuno|kiosco)/, situacion: 'cantinaMerienda', tema: 'derivado_direccion', cierre: false },
@@ -959,6 +1028,13 @@ export function buscarReglaEspecifica(t, textoSinSaludos, nivelActual) {
     if (regla.nivel && regla.nivel !== nivelActual) continue;
     const base = regla.tema === 'horarios' ? textoSinSaludos : t;
     if (regla.patron.test(base)) return regla;
+  }
+  const refiereADireccionArea = /\b(?:con|por|en|a|de)\s+(?:la\s+)?dir+ec+i[o0]n\b/.test(t) && !/\bla\s+dir+ec+i[o0]n\b/.test(t);
+  if (contienePalabraAproximada(t, ['ubicacion', 'localizacion'], 2)) {
+    return REGLAS_ESPECIFICAS.find((r) => r.id === 'ubicacion') || null;
+  }
+  if (!refiereADireccionArea && contienePalabraAproximada(t, ['direccion'], 2)) {
+    return REGLAS_ESPECIFICAS.find((r) => r.id === 'ubicacion') || null;
   }
   return null;
 }
