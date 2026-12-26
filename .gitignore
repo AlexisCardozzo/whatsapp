@@ -1,0 +1,8 @@
+node_modules/
+auth_info/
+citas.txt
+clientes_conocidos.json
+reportes_destino.txt
+reportes_nombre.txt
+.env
+*.log

@@ -1,0 +1,33 @@
+============================================================
+  ASISTENTE CONVERSACIONAL DE WHATSAPP CON IA
+============================================================
+
+1. CÓMO INICIAR EL ASISTENTE
+   - Haz doble clic en el archivo: INICIAR_BOT.bat
+   - La primera vez aparecerá un CÓDIGO QR en la pantalla y en tu navegador.
+   - En tu celular, abre WhatsApp:
+     Menú (3 puntos) -> Dispositivos vinculados -> Vincular un dispositivo.
+   - Escanea el código QR.
+   - ¡Listo! La sesión queda guardada en la carpeta "auth_info".
+
+2. CÓMO EDITAR LA INFORMACIÓN DEL COLEGIO
+   - Abre el archivo: informacion.txt
+   - Ahí están las fechas, costos, horarios, alias bancarios y reglas.
+   - Puedes editar ese archivo y guardar; el asistente leerá los cambios
+     automáticamente sin tener que tocar código.
+
+3. MODO DE INTELIGENCIA ARTIFICIAL (CONVERSACIÓN HUMANA)
+   El bot ya NO usa menús numéricos. Responde como una persona real de
+   Secretaría y recuerda el hilo de la conversación.
+
+   Por defecto funciona en modo: 'auto' en config.js:
+   - OPCIÓN RECOMENDADA (Gemini Gratis en la nube - suena como IA moderna):
+     1) Entra a https://aistudio.google.com/apikey con tu cuenta de Google.
+     2) Crea una API Key gratuita.
+     3) Abre config.js, busca gemini -> apiKey: '' y pega tu clave entre las comillas.
+     4) Reinicia INICIAR_BOT.bat.
+     (No consume RAM de tu PC y responde de forma súper natural).
+
+   - OPCIÓN LOCAL SIN INTERNET (Ollama):
+     Si dejas gemini.apiKey vacío, el asistente usará automáticamente Ollama
+     local (modelo qwen2.5:0.5b) que ya está instalado en tu PC.
