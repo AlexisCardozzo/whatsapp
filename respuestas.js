@@ -83,10 +83,11 @@ export function detectarNivel(t, nivelPrevio = '') {
     /(inicial|pre\s*-?\s*jardin|jardin|pre\s*-?\s*e?scolar|prscolar|prescolr|precolar)/.test(t) ||
     contienePalabraAproximada(t, ['preescolar', 'prescolar', 'prejardin', 'jardin', 'inicial'], 2);
 
-  const mencionaPrimerCiclo = /(1er|1°|1ro|primer|2do|2°|segundo)\s*(grado)?/.test(t);
-  const mencionaSegundoCiclo = /(3er|3°|3ro|tercer|4to|4°|cuarto|5to|5°|quinto|6to|6°|sexto)\s*(grado)?/.test(t);
+  const mencionaPrimerCiclo = /(1\.?\s*[°º]|1er|1ro|primer|2\.?\s*[°º]|2do|segundo)\s*(grado)?/.test(t);
+  const mencionaSegundoCiclo = /(3\.?\s*[°º]|3er|3ro|tercer|4\.?\s*[°º]|4to|cuarto|5\.?\s*[°º]|5to|quinto|6\.?\s*[°º]|6to|sexto)\s*(grado)?/.test(t);
   const mencionaEEB =
-    /(eeb|basica|grado|primaria)/.test(t) ||
+    /(eeb|basica|primaria)/.test(t) ||
+    (/\bgrado\b(?!\s*:)/.test(t) && !mencionaInicial) ||
     mencionaPrimerCiclo ||
     mencionaSegundoCiclo ||
     contienePalabraAproximada(t, ['primaria', 'basica'], 1);
@@ -804,8 +805,14 @@ export const BANCO_RESPUESTAS = {
     `¡Igualmente para vos${conNombre}!  Saludos.`
   ],
   agradecimientoCalido: ({ conNombre }) => [
-    `¡Con muchísimo gusto${conNombre}! `,
-    `¡Para servirte${conNombre}! `
+    `¡Con muchísimo gusto${conNombre}!`,
+    `¡Para servirte${conNombre}!`
+  ],
+  confirmacionWebSinNombre: ({ gradoWeb, avisoTurno }) => [
+    `¡Hola! Recibimos tu solicitud de inscripción para ${gradoWeb} en NSL School.${avisoTurno}\n\nPara agendar tu cita en Dirección y confirmar el lugar, pasame por favor tu nombre completo y qué día y horario te queda bien acercarte.`
+  ],
+  confirmacionWebConNombre: ({ conNombre, gradoWeb, avisoTurno }) => [
+    `¡Hola${conNombre}! Recibimos tu solicitud de inscripción para ${gradoWeb} en NSL School.${avisoTurno}\n\nDecime qué día y horario te queda bien acercarte a Dirección para confirmar la inscripción, o avisame si preferís que te pase el alias para reservar con la matrícula (100.000 Gs).`
   ]
 };
 

@@ -552,10 +552,46 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
     };
   }
 
+  // 0c. Mensaje predeterminado enviado desde la web (NSL School)
+  const esMensajeWeb = /(confirmar una inscripcion en nsl school|lei y acepto los requisitos)/.test(t);
+  if (esMensajeWeb) {
+    const matchGrado = textoOriginal.match(/Grado:\s*([^\n\r]+?)(?=\s+Turno\b|\s+Le[ií]\b|$)/i);
+    const gradoWeb = (matchGrado?.[1]?.trim() || descripcionNivel(nivelActual) || 'el grado seleccionado').replace(/\s+/g, ' ');
+    const pidioManana = /turno\s+manana/.test(t);
+    const pidioTarde = /turno\s+tarde/.test(t);
+
+    let avisoTurno = '';
+    if ((esInicial || esEEB1) && pidioManana) {
+      const horarioReal = esInicial ? '13:00 a 16:30 hs' : '13:00 a 17:00 hs';
+      avisoTurno = ` Tené en cuenta que ${gradoWeb} funciona únicamente en el turno tarde (${horarioReal}).`;
+    } else if (esEEB2 && pidioTarde) {
+      avisoTurno = ` Tené en cuenta que ${gradoWeb} funciona únicamente en el turno mañana (07:00 a 11:00 hs).`;
+    }
+
+    const respWeb = nombre
+      ? obtenerRespuestaBanco('confirmacionWebConNombre', { conNombre, gradoWeb, avisoTurno }, estado.ultimaRespuesta)
+      : obtenerRespuestaBanco('confirmacionWebSinNombre', { gradoWeb, avisoTurno }, estado.ultimaRespuesta);
+
+    return {
+      texto: respWeb,
+      esperandoDatosCita: true,
+      esperandoNombre: !nombre,
+      ultimoTema: 'preinscripcion_web',
+      ultimoNivel: nivelActual,
+      temasInformados: [...temasInformados],
+      eventoReporte: {
+        titulo: '🌐 *PREINSCRIPCIÓN DESDE LA WEB*',
+        detalles: `${obtenerDatosContactoParaReporte(jid, nombre, nombrePush)}\n• *Mensaje:* ${textoOriginal}`
+      }
+    };
+  }
+
+  const contieneDiaOHora = /(lunes|martes|miercoles|jueves|viernes|sabado|domingo|hoy|manana|pasado|\d{1,2}\s*(hs|h|:00|:30|de la tarde|de la manana))/.test(t);
+
   // 1. Si estábamos esperando su nombre y responde con su nombre (sin otra consulta)
   if (estado.esperandoNombre && !tieneConsulta && !esDespedidaOGracias && !mencionoNivelEnEsteMensaje) {
     const nombreExtraido = extraerNombreDeRespuesta(textoOriginal);
-    if (nombreExtraido) {
+    if (nombreExtraido && !(estado.esperandoDatosCita && contieneDiaOHora)) {
       guardarClienteConocido(jid, nombreExtraido);
       const resp = estado.ultimoTema && estado.ultimoTema !== 'saludo'
         ? obtenerRespuestaBanco('nombreConTemaPrevio', { nombreExtraido }, estado.ultimaRespuesta)
@@ -567,6 +603,25 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
         ultimoTema: estado.ultimoTema || 'nombre_confirmado',
         ultimoNivel: nivelActual,
         temasInformados: [...temasInformados]
+      };
+    }
+    if (nombreExtraido && estado.esperandoDatosCita && contieneDiaOHora) {
+      guardarClienteConocido(jid, nombreExtraido);
+      registrarCitaEnArchivo(jid, nombreExtraido, textoOriginal);
+      const nivelDetalle = descripcionNivel(nivelActual) ? `\n• *Nivel:* ${descripcionNivel(nivelActual)}` : '';
+      const resp = `¡Mucho gusto, ${nombreExtraido}! Ya dejé registrada tu solicitud de cita y enseguida Dirección te confirma el horario por acá.\n\nSi después querés asegurar el lugar con la matrícula (100.000 Gs), avisame y te paso el alias.`;
+      return {
+        texto: resp,
+        nombreConfirmado: nombreExtraido,
+        esperandoNombre: false,
+        esperandoDatosCita: false,
+        ultimoTema: 'cita_recibida',
+        ultimoNivel: nivelActual,
+        temasInformados: [...temasInformados],
+        eventoReporte: {
+          titulo: '📅 *NUEVA RESERVA / CITA CONFIRMADA*',
+          detalles: `${obtenerDatosContactoParaReporte(jid, nombreExtraido, nombrePush)}${nivelDetalle}\n• *Datos:* ${textoOriginal}\n• *Estado:* Pendiente de confirmación`
+        }
       };
     }
   }
@@ -603,7 +658,6 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
   }
 
   // 3. Si estábamos esperando confirmación o datos de la cita
-  const contieneDiaOHora = /(lunes|martes|miercoles|jueves|viernes|sabado|domingo|hoy|manana|pasado|\d{1,2}\s*(hs|h|:00|:30|de la tarde|de la manana))/.test(t);
   const esPregunta = /\?/.test(textoOriginal) || /^(pero|y |o |cual|que|como|cuando|donde|tienen|hay)\b/.test(t);
 
   if (estado.esperandoDatosCita && !tieneConsulta && !mencionoNivelEnEsteMensaje) {
