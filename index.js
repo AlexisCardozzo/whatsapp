@@ -638,7 +638,7 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
   ) {
     registrarCitaEnArchivo(jid, nombre || nombrePush || 'Cliente', textoOriginal);
     const nivelDetalle = descripcionNivel(nivelActual) ? `\n• *Nivel:* ${descripcionNivel(nivelActual)}` : '';
-    const resp = `¡Listo${conNombre}, anotado! 🙌 Ya dejé registrada tu solicitud de cita y enseguida Dirección te confirma el horario por acá.\n\nSi después querés asegurar el lugar con la matrícula (100.000 Gs), avisame y te paso el alias.`;
+    const resp = `¡Listo${conNombre}, anotado! Ya dejé registrada tu solicitud de cita y enseguida Dirección te confirma el horario por acá.\n\nSi después querés asegurar el lugar con la matrícula (100.000 Gs), avisame y te paso el alias.`;
     return {
       texto: resp,
       esperandoDatosCita: false,
@@ -654,7 +654,7 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
 
   // 3b. Aviso explícito de pago / transferencia realizada
   if (/(ya transferi|ya pague|acabo de transferir|ahi te paso el comprobante|te mando el comprobante|comprobante de pago|ya hice la transferencia)/.test(t)) {
-    const resp = `¡Excelente${conNombre}, muchas gracias! 🙌 Ya recibimos tu aviso de pago; enseguida Dirección verifica la transferencia y te confirma la inscripción.`;
+    const resp = `¡Excelente${conNombre}, muchas gracias! Ya recibimos tu aviso de pago; enseguida Dirección verifica la transferencia y te confirma la inscripción.`;
     return {
       texto: resp,
       ultimoTema: 'pago_avisado',
@@ -676,8 +676,8 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
   // 5. Interés directo -> cierre inmediato
   if (esInteresPositivo && !preguntaCostos && !preguntaRequisitos && !preguntaCita && !preguntaPago) {
     const resp = nivelActual
-      ? `¡Perfecto${conNombre}, vamos a asegurar ese lugar para ${descripcionNivel(nivelActual)}! 🙌 ¿Qué día y horario te queda bien acercarte a Dirección?`
-      : `¡Perfecto${conNombre}, vamos a asegurar ese lugar! 🙌 Pasame por favor:\n1. Nivel o grado del alumno/a\n2. Día y horario en que podés acercarte a Dirección.`;
+      ? `¡Perfecto${conNombre}, vamos a asegurar ese lugar para ${descripcionNivel(nivelActual)}! ¿Qué día y horario te queda bien acercarte a Dirección?`
+      : `¡Perfecto${conNombre}, vamos a asegurar ese lugar! Pasame por favor:\n1. Nivel o grado del alumno/a\n2. Día y horario en que podés acercarte a Dirección.`;
     return { texto: resp, esperandoDatosCita: true, ultimoTema: 'interes_cierre', ultimoNivel: nivelActual, temasInformados: [...temasInformados] };
   }
 
@@ -1007,7 +1007,7 @@ async function preguntarOllama(historial, textoUsuario, nombre) {
   const timeout = setTimeout(() => controller.abort(), 25000);
 
   const saludoNombre = nombre ? `La persona se llama ${nombre}. ` : '';
-  const systemPrompt = `${saludoNombre}Eres asesora de admisiones de un colegio en Paraguay. Responde en español muy breve (máximo 2 líneas), objetivo, amable y directo a cerrar una cita o inscripción. No des información no pedida ni inventes precios.`;
+  const systemPrompt = `${saludoNombre}Eres asesora de admisiones de un colegio en Paraguay. Responde en español muy breve (máximo 2 líneas), objetivo, amable y directo a cerrar una cita o inscripción. No des información no pedida, no inventes precios y no uses emoticones ni emojis.`;
 
   try {
     const res = await fetch(config.ollama.url, {

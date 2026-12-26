@@ -109,67 +109,67 @@ export function detectarNivel(t, nivelPrevio = '') {
 export const BANCO_RESPUESTAS = {
   // 1-10: Saludos y bienvenida
   saludoInicialSinNombre: ({ saludoHora }) => [
-    `${saludoHora}! 😊 ¿Con quién tengo el gusto?`,
-    `${saludoHora}! Qué tal, ¿con quién hablo? 😊`,
-    `${saludoHora}! Bienvenido/a. ¿Me decís tu nombre así te atiendo mejor? 😊`
+    `${saludoHora}!  ¿Con quién tengo el gusto?`,
+    `${saludoHora}! Qué tal, ¿con quién hablo? `,
+    `${saludoHora}! Bienvenido/a. ¿Me decís tu nombre así te atiendo mejor? `
   ],
   saludoInicialConNombre: ({ saludoHora, nombre }) => [
-    `${saludoHora}, ${nombre}! Qué gusto saludarte 😊 ¿Para qué grado o nivel estás buscando lugar?`,
-    `${saludoHora}, ${nombre}! 😊 Contame, ¿en qué te puedo ayudar hoy?`,
-    `¡Hola, ${nombre}! Qué bueno saber de vos 😊 ¿Para qué grado estabas consultando?`
+    `${saludoHora}, ${nombre}! Qué gusto saludarte  ¿Para qué grado o nivel estás buscando lugar?`,
+    `${saludoHora}, ${nombre}!  Contame, ¿en qué te puedo ayudar hoy?`,
+    `¡Hola, ${nombre}! Qué bueno saber de vos  ¿Para qué grado estabas consultando?`
   ],
   saludoManana: ({ conNombre }) => [
-    `¡Buenos días${conNombre}! 😊 ¿En qué te puedo ayudar hoy?`,
+    `¡Buenos días${conNombre}!  ¿En qué te puedo ayudar hoy?`,
     `¡Buen día${conNombre}! Contame, ¿qué estabas necesitando consultar?`
   ],
   saludoTarde: ({ conNombre }) => [
-    `¡Buenas tardes${conNombre}! 😊 ¿En qué te puedo ayudar?`,
+    `¡Buenas tardes${conNombre}!  ¿En qué te puedo ayudar?`,
     `¡Hola, buenas tardes${conNombre}! Contame en qué te puedo asesorar.`
   ],
   saludoNoche: ({ conNombre }) => [
-    `¡Buenas noches${conNombre}! 😊 Decime qué consulta tenés y con gusto te respondo.`,
+    `¡Buenas noches${conNombre}!  Decime qué consulta tenés y con gusto te respondo.`,
     `¡Hola, buenas noches${conNombre}! ¿En qué te puedo ayudar?`
   ],
   saludoPosteriorNormal: ({ conNombre }) => [
-    `¡Hola de nuevo${conNombre}! 😊 ¿En qué más te puedo ayudar?`,
+    `¡Hola de nuevo${conNombre}!  ¿En qué más te puedo ayudar?`,
     `¡Hola${conNombre}! Contame, ¿tenés alguna otra consulta?`
   ],
   saludoPosteriorCita: ({ conNombre }) => [
-    `¡Hola de nuevo${conNombre}! 😊 ¿Pudiste ver qué día te queda bien para pasar por Dirección?`,
-    `¡Hola${conNombre}! Seguimos por acá 😊 ¿Querés coordinar un día para la cita?`
+    `¡Hola de nuevo${conNombre}!  ¿Pudiste ver qué día te queda bien para pasar por Dirección?`,
+    `¡Hola${conNombre}! Seguimos por acá  ¿Querés coordinar un día para la cita?`
   ],
   saludoInformal: ({ conNombre }) => [
-    `¡Hola${conNombre}! Todo bien por acá 😊 ¿En qué te puedo ayudar?`,
+    `¡Hola${conNombre}! Todo bien por acá  ¿En qué te puedo ayudar?`,
     `¡Holis${conNombre}! Contame, ¿qué estabas buscando?`
   ],
   comoEstas: ({ conNombre }) => [
-    `¡Todo súper bien por suerte${conNombre}, gracias por preguntar! 😊 ¿En qué te puedo ayudar hoy?`,
+    `¡Todo súper bien por suerte${conNombre}, gracias por preguntar!  ¿En qué te puedo ayudar hoy?`,
     `¡Muy bien${conNombre}, acá atendiendo con gusto! ¿Qué consulta tenés?`
   ],
   quienHabla: ({ conNombre }) => [
-    `Te habla la asesora de Secretaría y Admisiones del colegio${conNombre} 😊 ¿En qué te puedo ayudar?`,
-    `Soy de Secretaría del colegio${conNombre} 😊 Contame qué necesitás saber.`
+    `Te habla la asesora de Secretaría y Admisiones del colegio${conNombre}  ¿En qué te puedo ayudar?`,
+    `Soy de Secretaría del colegio${conNombre}  Contame qué necesitás saber.`
   ],
 
   // 11-20: Nombres y presentación
   pedirGradoTrasNombre: ({ nombreExtraido }) => [
-    `¡Mucho gusto, ${nombreExtraido}! 😊 ¿Para qué grado o nivel estás buscando lugar?`,
-    `¡Encantada, ${nombreExtraido}! 😊 Contame, ¿para qué nivel o grado sería?`,
-    `¡Un gusto, ${nombreExtraido}! 😊 ¿Para qué grado estabas consultando?`
+    `¡Mucho gusto, ${nombreExtraido}!  ¿Para qué grado o nivel estás buscando lugar?`,
+    `¡Encantada, ${nombreExtraido}!  Contame, ¿para qué nivel o grado sería?`,
+    `¡Un gusto, ${nombreExtraido}!  ¿Para qué grado estabas consultando?`
   ],
   nombreConTemaPrevio: ({ nombreExtraido }) => [
-    `¡Mucho gusto, ${nombreExtraido}! 😊 ¿Querés que coordinemos una cita en Dirección o tenés otra consulta?`,
+    `¡Mucho gusto, ${nombreExtraido}!  ¿Querés que coordinemos una cita en Dirección o tenés otra consulta?`,
     `¡Encantada, ${nombreExtraido}! ¿En qué más te puedo ayudar con la inscripción?`
   ],
   pedirNombreAmable: () => [
-    `¿Con quién tengo el gusto así te atiendo mejor? 😊`,
-    `¿Me decís tu nombre por favor? 😊`
+    `¿Con quién tengo el gusto así te atiendo mejor? `,
+    `¿Me decís tu nombre por favor? `
   ],
   noEntendiNombre: () => [
-    `Disculpame, ¿me repetís tu nombre así te agendo bien? 😊`
+    `Disculpame, ¿me repetís tu nombre así te agendo bien? `
   ],
   confirmarNombreEnChat: ({ nombre }) => [
-    `¡Perfecto, ${nombre}! Ya te tengo agendado/a por acá 😊`
+    `¡Perfecto, ${nombre}! Ya te tengo agendado/a por acá `
   ],
   agradecerPresentacion: ({ nombre }) => [
     `¡Gracias, ${nombre}! Contame en qué te puedo asesorar.`
@@ -191,56 +191,56 @@ export const BANCO_RESPUESTAS = {
 
   // 21-35: Confirmación de nivel solo (sin volcar datos no pedidos)
   nivelSoloConfirmacion: ({ conNombre, nivelTxt }) => [
-    `¡Perfecto${conNombre}! Tenemos lugar para ${nivelTxt} 😊 ¿Qué te gustaría saber primero: horarios, costos o requisitos?`,
-    `¡Excelente${conNombre}! Para ${nivelTxt} tenemos lugares disponibles 😊 ¿Querés que te pase los horarios, los costos o los requisitos?`,
-    `Anotado ${nivelTxt}${conNombre} 👍 ¿Qué dato necesitás consultar primero (horarios, cuotas, requisitos) o preferís agendar una visita?`,
+    `¡Perfecto${conNombre}! Tenemos lugar para ${nivelTxt}  ¿Qué te gustaría saber primero: horarios, costos o requisitos?`,
+    `¡Excelente${conNombre}! Para ${nivelTxt} tenemos lugares disponibles  ¿Querés que te pase los horarios, los costos o los requisitos?`,
+    `Anotado ${nivelTxt}${conNombre}  ¿Qué dato necesitás consultar primero (horarios, cuotas, requisitos) o preferís agendar una visita?`,
     `¡Qué bien${conNombre}! Contame qué te gustaría saber sobre ${nivelTxt}: ¿horarios, precios o cómo inscribir?`
   ],
   nivelPrejardinSolo: ({ conNombre }) => [
-    `¡Genial${conNombre}! Para Prejardín (Nivel Inicial) tenemos lugar 😊 ¿Querés saber horarios, costos o requisitos?`,
+    `¡Genial${conNombre}! Para Prejardín (Nivel Inicial) tenemos lugar  ¿Querés saber horarios, costos o requisitos?`,
     `¡Qué lindo Prejardín${conNombre}! Contame qué necesitás saber: ¿horarios, cuotas o requisitos?`
   ],
   nivelJardinSolo: ({ conNombre }) => [
-    `¡Perfecto${conNombre}! Tenemos lugar para Jardín (Nivel Inicial) 😊 ¿Te paso los horarios, los costos o los requisitos?`,
+    `¡Perfecto${conNombre}! Tenemos lugar para Jardín (Nivel Inicial)  ¿Te paso los horarios, los costos o los requisitos?`,
     `¡Anotado Jardín${conNombre}! ¿Qué te gustaría consultar primero: horarios, precios o inscripción?`
   ],
   nivelPreescolarSolo: ({ conNombre }) => [
-    `¡Excelente${conNombre}! Para Preescolar (Nivel Inicial) tenemos lugar 😊 ¿Querés que te pase horarios, costos o requisitos?`,
+    `¡Excelente${conNombre}! Para Preescolar (Nivel Inicial) tenemos lugar  ¿Querés que te pase horarios, costos o requisitos?`,
     `¡Perfecto, anotado Preescolar${conNombre}! ¿Qué dato te gustaría saber primero?`
   ],
   nivelPrimerGradoSolo: ({ conNombre }) => [
-    `¡Genial${conNombre}! Tenemos lugar para 1° grado (EEB) 😊 ¿Querés saber horarios, costos o requisitos?`
+    `¡Genial${conNombre}! Tenemos lugar para 1° grado (EEB)  ¿Querés saber horarios, costos o requisitos?`
   ],
   nivelSegundoGradoSolo: ({ conNombre }) => [
-    `¡Perfecto${conNombre}! Tenemos lugar para 2° grado (EEB) 😊 ¿Te paso horarios, costos o requisitos?`
+    `¡Perfecto${conNombre}! Tenemos lugar para 2° grado (EEB)  ¿Te paso horarios, costos o requisitos?`
   ],
   nivelTercerGradoSolo: ({ conNombre }) => [
-    `¡Excelente${conNombre}! Para 3° grado (EEB) tenemos lugar 😊 ¿Qué querés consultar primero: horarios, costos o requisitos?`
+    `¡Excelente${conNombre}! Para 3° grado (EEB) tenemos lugar  ¿Qué querés consultar primero: horarios, costos o requisitos?`
   ],
   nivelCuartoGradoSolo: ({ conNombre }) => [
-    `¡Perfecto${conNombre}! Tenemos lugar para 4° grado (EEB) 😊 ¿Querés saber horarios, costos o requisitos?`
+    `¡Perfecto${conNombre}! Tenemos lugar para 4° grado (EEB)  ¿Querés saber horarios, costos o requisitos?`
   ],
   nivelQuintoGradoSolo: ({ conNombre }) => [
-    `¡Genial${conNombre}! Para 5° grado (EEB) tenemos lugar 😊 ¿Qué te gustaría consultar primero?`
+    `¡Genial${conNombre}! Para 5° grado (EEB) tenemos lugar  ¿Qué te gustaría consultar primero?`
   ],
   nivelSextoGradoSolo: ({ conNombre }) => [
-    `¡Excelente${conNombre}! Tenemos lugar para 6° grado (EEB) 😊 ¿Te paso horarios, costos o requisitos?`
+    `¡Excelente${conNombre}! Tenemos lugar para 6° grado (EEB)  ¿Te paso horarios, costos o requisitos?`
   ],
   nivelPrimariaGeneralSolo: ({ conNombre }) => [
-    `¡Perfecto${conNombre}! En Educación Escolar Básica (1° a 6° grado) tenemos lugar 😊 ¿Para qué grado sería o qué dato necesitás (horarios, costos, requisitos)?`
+    `¡Perfecto${conNombre}! En Educación Escolar Básica (1° a 6° grado) tenemos lugar  ¿Para qué grado sería o qué dato necesitás (horarios, costos, requisitos)?`
   ],
   nivelInicialGeneralSolo: ({ conNombre }) => [
-    `¡Genial${conNombre}! En Nivel Inicial (Prejardín, Jardín y Preescolar) tenemos lugar 😊 ¿Qué querés saber primero: horarios, costos o requisitos?`
+    `¡Genial${conNombre}! En Nivel Inicial (Prejardín, Jardín y Preescolar) tenemos lugar  ¿Qué querés saber primero: horarios, costos o requisitos?`
   ],
   nivelYaAnotado: ({ conNombre, nivelTxt }) => [
-    `Ya tengo anotado ${nivelTxt}${conNombre} 😊 ¿Querés consultar horarios, costos, requisitos o coordinar una cita?`,
+    `Ya tengo anotado ${nivelTxt}${conNombre}  ¿Querés consultar horarios, costos, requisitos o coordinar una cita?`,
     `¡Sí${conNombre}, seguimos viendo lo de ${nivelTxt}! ¿Qué otro dato necesitás saber?`
   ],
   cambioDeNivel: ({ conNombre, nivelTxt }) => [
-    `¡Dale${conNombre}, cambiamos a ${nivelTxt}! 😊 ¿Qué te gustaría saber sobre este nivel?`
+    `¡Dale${conNombre}, cambiamos a ${nivelTxt}!  ¿Qué te gustaría saber sobre este nivel?`
   ],
   variosHijosNiveles: ({ conNombre }) => [
-    `¡Qué bien${conNombre}! Podemos ver lugar para ambos niveles 😊 ¿Querés que empecemos por horarios, costos o requisitos?`
+    `¡Qué bien${conNombre}! Podemos ver lugar para ambos niveles  ¿Querés que empecemos por horarios, costos o requisitos?`
   ],
 
   // 36-55: Horarios específicos
@@ -458,8 +458,8 @@ export const BANCO_RESPUESTAS = {
     `Por este medio manejamos transferencia por alias (Tu Financiera o Banco Familiar). Si querés consultar por tarjeta o QR presencial, Dirección te confirma por acá${conNombre}.`
   ],
   avisoPagoRealizado: ({ conNombre }) => [
-    `¡Excelente${conNombre}, muchas gracias! 🙌 Ya recibimos tu aviso de pago; enseguida Dirección verifica la transferencia y te confirma la inscripción.`,
-    `¡Genial${conNombre}! 🙌 Ya le paso el aviso a Dirección para que verifique tu transferencia y te confirme enseguida.`
+    `¡Excelente${conNombre}, muchas gracias!  Ya recibimos tu aviso de pago; enseguida Dirección verifica la transferencia y te confirma la inscripción.`,
+    `¡Genial${conNombre}!  Ya le paso el aviso a Dirección para que verifique tu transferencia y te confirme enseguida.`
   ],
   pagoEnCuotasMatricula: ({ conNombre }) => [
     `La matrícula es de 100.000 Gs; cualquier consulta sobre facilidades te la confirma Dirección por acá${conNombre}.`
@@ -468,16 +468,16 @@ export const BANCO_RESPUESTAS = {
     `Podés reservar transfiriendo la matrícula (100.000 Gs) y enviando el comprobante por acá, o coordinar primero tu cita en Dirección.`
   ],
   comprobanteEnviadoTexto: ({ conNombre }) => [
-    `¡Recibido${conNombre}! 🙌 Enseguida Dirección verifica el comprobante y te confirma.`
+    `¡Recibido${conNombre}!  Enseguida Dirección verifica el comprobante y te confirma.`
   ],
 
   // 136-155: Fechas, vacantes, citas y visitas
   vacantesConNivel: ({ conNombre, nivelTxt }) => [
-    `¡Sí, tenemos lugar para ${nivelTxt}${conNombre}! 😊 Las inscripciones arrancan el 1 de enero (con cita previa) y las clases el 2 de marzo.`,
-    `¡Claro que sí${conNombre}! Hay lugares disponibles para ${nivelTxt} 😊 Inscripciones desde el 1 de enero y clases el 2 de marzo.`
+    `¡Sí, tenemos lugar para ${nivelTxt}${conNombre}!  Las inscripciones arrancan el 1 de enero (con cita previa) y las clases el 2 de marzo.`,
+    `¡Claro que sí${conNombre}! Hay lugares disponibles para ${nivelTxt}  Inscripciones desde el 1 de enero y clases el 2 de marzo.`
   ],
   vacantesGeneral: ({ conNombre }) => [
-    `¡Sí, tenemos lugares disponibles${conNombre}! 😊 Las inscripciones arrancan el 1 de enero (con cita previa) y las clases el 2 de marzo.`
+    `¡Sí, tenemos lugares disponibles${conNombre}!  Las inscripciones arrancan el 1 de enero (con cita previa) y las clases el 2 de marzo.`
   ],
   fechaInicioInscripciones: ({ conNombre }) => [
     `Las inscripciones inician el 1 de enero (agendando cita previa)${conNombre}.`
@@ -492,15 +492,15 @@ export const BANCO_RESPUESTAS = {
     `Las inscripciones arrancan el 1 de enero y las clases el 2 de marzo; conviene agendar cita con tiempo para asegurar lugar${conNombre}.`
   ],
   citaConNivel: ({ conNombre, nivelTxt }) => [
-    `¡Perfecto${conNombre}, agendemos para ${nivelTxt}! 😊 ¿Qué día y horario te queda bien acercarte a Dirección?`,
+    `¡Perfecto${conNombre}, agendemos para ${nivelTxt}!  ¿Qué día y horario te queda bien acercarte a Dirección?`,
     `¡Dale${conNombre}, coordinemos la cita para ${nivelTxt}! ¿Qué día y hora te queda cómodo?`
   ],
   citaSinNivel: ({ conNombre, tieneNombre }) => [
-    `¡Perfecto${conNombre}, agendemos! Pasame por favor:\n1. ${tieneNombre ? 'Nivel o grado del alumno/a' : 'Tu nombre completo y el grado del alumno/a'}\n2. Qué día y horario te queda bien acercarte.`
+    `¡Perfecto${conNombre}, agendemos! Pasame por favor:\n1. ${tieneNombre? 'Nivel o grado del alumno/a' : 'Tu nombre completo y el grado del alumno/a'}\n2. Qué día y horario te queda bien acercarte.`
   ],
   citaConfirmada: ({ conNombre }) => [
-    `¡Listo${conNombre}, anotado! 🙌 Ya dejé registrada tu solicitud de cita y enseguida Dirección te confirma el horario por acá.\n\nSi después querés asegurar el lugar con la matrícula (100.000 Gs), avisame y te paso el alias.`,
-    `¡Anotado${conNombre}! 🙌 Le pasé tus datos a Dirección para que te confirme el horario por este mismo chat.`
+    `¡Listo${conNombre}, anotado!  Ya dejé registrada tu solicitud de cita y enseguida Dirección te confirma el horario por acá.\n\nSi después querés asegurar el lugar con la matrícula (100.000 Gs), avisame y te paso el alias.`,
+    `¡Anotado${conNombre}!  Le pasé tus datos a Dirección para que te confirme el horario por este mismo chat.`
   ],
   visitaSinCompromiso: ({ conNombre }) => [
     `¡Por supuesto${conNombre}! Podés acercarte a conocer el colegio agendando una cita con Dirección. ¿Qué día y horario te queda bien?`
@@ -524,7 +524,7 @@ export const BANCO_RESPUESTAS = {
           `¡Perfecto${conNombre}! Pasame para qué nivel buscás y qué día y hora te queda cómodo pasar.`
         ]
       : [
-          `¡Dale${conNombre}! 😊 ¿Qué día y en qué horario te queda más cómodo pasar por Dirección?`,
+          `¡Dale${conNombre}!  ¿Qué día y en qué horario te queda más cómodo pasar por Dirección?`,
           `¡Genial${conNombre}! Decime qué día y hora te queda bien así ya lo dejo anotado.`,
           `¡Perfecto${conNombre}! ¿Qué día de la semana te vendría bien acercarte?`
         ],
@@ -591,29 +591,29 @@ export const BANCO_RESPUESTAS = {
     `Te entiendo${conNombre}. Si querés, podés coordinar una visita sin compromiso para conocer el colegio y evaluar cómo te queda. ¿Te gustaría pasar algún día?`
   ],
   interesCierreConNivel: ({ conNombre, nivelTxt }) => [
-    `¡Perfecto${conNombre}, vamos a asegurar ese lugar para ${nivelTxt}! 🙌 ¿Qué día y horario te queda bien acercarte a Dirección?`
+    `¡Perfecto${conNombre}, vamos a asegurar ese lugar para ${nivelTxt}!  ¿Qué día y horario te queda bien acercarte a Dirección?`
   ],
   interesCierreSinNivel: ({ conNombre }) => [
-    `¡Perfecto${conNombre}, vamos a asegurar ese lugar! 🙌 Pasame por favor:\n1. Nivel o grado del alumno/a\n2. Día y horario en que podés acercarte a Dirección.`
+    `¡Perfecto${conNombre}, vamos a asegurar ese lugar!  Pasame por favor:\n1. Nivel o grado del alumno/a\n2. Día y horario en que podés acercarte a Dirección.`
   ],
   frustracionConNivel: ({ conNombre, nivelTxt }) => [
-    `¡Tenés razón, disculpame${conNombre}! 😅 Ya tengo anotado ${nivelTxt}. ¿Qué te gustaría saber ahora: horarios, costos, requisitos o agendar cita?`
+    `¡Tenés razón, disculpame${conNombre}!  Ya tengo anotado ${nivelTxt}. ¿Qué te gustaría saber ahora: horarios, costos, requisitos o agendar cita?`
   ],
   frustracionSinNivel: ({ conNombre }) => [
-    `¡Tenés toda la razón, disculpame${conNombre}! 😅 Contame directo qué dato necesitás saber.`
+    `¡Tenés toda la razón, disculpame${conNombre}!  Contame directo qué dato necesitás saber.`
   ],
   pausaEspera: ({ conNombre }) => [
-    `¡Tranquilo/a${conNombre}, tomate tu tiempo! 😊 Cuando quieras me avisás por acá.`,
+    `¡Tranquilo/a${conNombre}, tomate tu tiempo!  Cuando quieras me avisás por acá.`,
     `¡Dale${conNombre}, sin apuro! Acá quedo atenta cuando me escribas.`
   ],
   postergacion: ({ conNombre }) => [
-    `¡Sin problema${conNombre}! 😊 Cuando quieras coordinar o tengas otra duda, me escribís por acá.`,
+    `¡Sin problema${conNombre}!  Cuando quieras coordinar o tengas otra duda, me escribís por acá.`,
     `¡Está perfecto${conNombre}! Tómense su tiempo, acá quedamos a las órdenes.`
   ],
   despedida: ({ conNombre }) => [
-    `¡A las órdenes${conNombre}! 😊 Cualquier consulta que tengas, me escribís directo por acá.`,
-    `¡De nada${conNombre}! 😊 Acá estoy para lo que necesites.`,
-    `¡Un placer ayudarte${conNombre}! 😊 Que tengas excelente jornada.`,
+    `¡A las órdenes${conNombre}!  Cualquier consulta que tengas, me escribís directo por acá.`,
+    `¡De nada${conNombre}!  Acá estoy para lo que necesites.`,
+    `¡Un placer ayudarte${conNombre}!  Que tengas excelente jornada.`,
     `¡Dale, perfecto${conNombre}! Cualquier cosa me avisás.`
   ],
   cierrePreguntaCita: ({ conNombre }) => [
@@ -621,13 +621,13 @@ export const BANCO_RESPUESTAS = {
     `¿Te gustaría agendar una cita en Dirección${conNombre} para asegurar el lugar? Decime qué día te queda bien.`
   ],
   respaldoEsperandoCita: ({ conNombre }) => [
-    `Disculpame${conNombre}, no te terminé de entender 😅. ¿Qué día y horario te queda bien para acercarte a Dirección?`
+    `Disculpame${conNombre}, no te terminé de entender. ¿Qué día y horario te queda bien para acercarte a Dirección?`
   ],
   respaldoEsperandoNombre: ({ conNombre }) => [
-    `Disculpame${conNombre}, ¿me recordás tu nombre así te atiendo mejor? 😊`
+    `Disculpame${conNombre}, ¿me recordás tu nombre así te atiendo mejor? `
   ],
   respaldoConNivel: ({ conNombre }) => [
-    `Disculpame${conNombre}, no llegué a captar bien esa consulta 😅. ¿Querés saber sobre horarios, costos, requisitos o coordinar una cita con Dirección?`
+    `Disculpame${conNombre}, no llegué a captar bien esa consulta. ¿Querés saber sobre horarios, costos, requisitos o coordinar una cita con Dirección?`
   ],
   respaldoGeneral: ({ conNombre }) => [
     `Enseguida Dirección te confirma ese punto por acá${conNombre}. ¿Para qué grado o nivel estabas buscando lugar?`
@@ -800,12 +800,12 @@ export const BANCO_RESPUESTAS = {
     `Sobre el ingreso vehicular en horario de entrada/salida te confirma enseguida Dirección por acá${conNombre}.`
   ],
   saludoDespedidaDia: ({ conNombre }) => [
-    `¡Que tengas un excelente día${conNombre}! 😊 Acá estoy por cualquier consulta.`,
-    `¡Igualmente para vos${conNombre}! 😊 Saludos.`
+    `¡Que tengas un excelente día${conNombre}!  Acá estoy por cualquier consulta.`,
+    `¡Igualmente para vos${conNombre}!  Saludos.`
   ],
   agradecimientoCalido: ({ conNombre }) => [
-    `¡Con muchísimo gusto${conNombre}! 😊`,
-    `¡Para servirte${conNombre}! 😊`
+    `¡Con muchísimo gusto${conNombre}! `,
+    `¡Para servirte${conNombre}! `
   ]
 };
 

@@ -35,7 +35,7 @@ export default {
 
   // Respuesta amigable cuando envían notas de voz / audios (WhatsApp no transcribe solos):
   mensajeAudioNoSoportado:
-    '¡Hola! Disculpa, por ahora no puedo escuchar audios por este medio 😅. ¿Me podrías escribir tu consulta en un mensajito de texto para ayudarte mejor?',
+    '¡Hola! Disculpa, por ahora no puedo escuchar audios por este medio. ¿Me podrías escribir tu consulta en un mensajito de texto para ayudarte mejor?',
 
   // Respuesta amigable si envían una foto o documento sin texto (ej. comprobante o cédula):
   mensajeMediaSinTexto:
@@ -43,7 +43,7 @@ export default {
 
   // Respuesta de respaldo si falla la conexión con la IA:
   mensajeErrorTecnico:
-    'Disculpa, tuve un pequeño inconveniente técnico hace un instante 😅. ¿Me podrías repetir tu consulta por favor?',
+    'Disculpa, tuve un pequeño inconveniente técnico hace un instante. ¿Me podrías repetir tu consulta por favor?',
 
   // Instrucciones de personalidad (aplican tanto a Gemini como a Ollama)
   instruccionesPersonalidad: `Eres la asesora de Admisiones y Secretaría de nuestra Institución Educativa en Paraguay, atendiendo por WhatsApp.
