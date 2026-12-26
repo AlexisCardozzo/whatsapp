@@ -26,9 +26,10 @@ const contactosCompletos = new Map();
 let clientesConocidos = cargarClientesConocidos();
 
 // Memoria de conversación por usuario:
-// jid -> { mensajes, nombreConfirmado, esperandoNombre, ultimoTema, ultimoNivel, esperandoDatosCita, ultimaActividad }
+// jid -> { mensajes, nombreConfirmado, esperandoNombre, ultimoTema, ultimoNivel, esperandoDatosCita, temasInformados, ultimaRespuesta, ultimaActividad }
 const historialPorUsuario = new Map();
 const colaMensajes = new Map();
+const mensajesProcesados = new Set();
 
 let ultimoQRDataUrl = '';
 let estadoConexion = 'esperando_config'; // 'esperando_config' | 'esperando_qr' | 'conectado'
@@ -361,6 +362,8 @@ function obtenerEstadoUsuario(jid) {
       ultimoTema: '',
       ultimoNivel: '',
       esperandoDatosCita: false,
+      temasInformados: [],
+      ultimaRespuesta: '',
       ultimaActividad: Date.now()
     };
   }
@@ -375,6 +378,8 @@ function obtenerEstadoUsuario(jid) {
       ultimoTema: '',
       ultimoNivel: '',
       esperandoDatosCita: false,
+      temasInformados: [],
+      ultimaRespuesta: '',
       ultimaActividad: Date.now()
     };
   }
@@ -399,6 +404,8 @@ function guardarEnHistorial(jid, textoUsuario, respuestaBot, extras = {}) {
     ultimoTema: extras.ultimoTema ?? estado.ultimoTema,
     ultimoNivel: extras.ultimoNivel ?? estado.ultimoNivel,
     esperandoDatosCita: extras.esperandoDatosCita ?? estado.esperandoDatosCita,
+    temasInformados: extras.temasInformados ?? estado.temasInformados ?? [],
+    ultimaRespuesta: respuestaBot,
     ultimaActividad: Date.now()
   });
 }
@@ -431,6 +438,40 @@ function extraerNombreDeRespuesta(textoOriginal) {
   return primerNombre.charAt(0).toUpperCase() + primerNombre.slice(1).toLowerCase();
 }
 
+function elegirVariante(opciones, ultimaRespuesta = '') {
+  const filtradas = opciones.filter((op) => op !== ultimaRespuesta);
+  const pool = filtradas.length > 0 ? filtradas : opciones;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function obtenerNombreOcasional(nombre, historial = []) {
+  if (!nombre) return '';
+  if (config.usarNombreOcasional === false) return `, ${nombre}`;
+  // No repetir el nombre en cada mensaje seguido para que suene natural
+  const ultimoBot = [...historial].reverse().find((m) => m.role === 'assistant')?.content || '';
+  if (ultimoBot.includes(nombre)) return '';
+  return `, ${nombre}`;
+}
+
+function esSoloEmojisAgradecimiento(texto) {
+  return /^[\s👍👌🙏❤️💙😊🙌✨]+$/.test(texto);
+}
+function descripcionNivel(nivel) {
+  if (nivel === 'inicial') return 'Nivel Inicial (Prejardín, Jardín y Preescolar)';
+  if (nivel === 'eeb1') return 'EEB (1° y 2° grado)';
+  if (nivel === 'eeb2') return 'EEB (3° a 6° grado)';
+  if (nivel === 'eeb') return 'Educación Escolar Básica (1° a 6° grado)';
+  return '';
+}
+
+function esRespuestaAfirmativa(t) {
+  return /^(si|sip|sii+|si por favor|dale|bueno|claro|por supuesto|ok|okay|de una|esta bien|perfecto|genial|me parece bien|quiero|va|acepto|hagamoslo)[!.,\s]*$/.test(t);
+}
+
+function esRespuestaNegativa(t) {
+  return /^(no|nop|todavia no|ahora no|despues|mas adelante|solo queria saber|solo averiguo|por ahora no|gracias nomas|no gracias)[!.,\s]*$/.test(t);
+}
+
 // ============================================================
 // MOTOR CONVERSACIONAL OBJETIVO Y DE CIERRE DE VENTAS
 // ============================================================
@@ -438,13 +479,24 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
   const t = normalizarTexto(textoOriginal);
   const estado = obtenerEstadoUsuario(jid);
   const nombre = estado.nombreConfirmado;
-  const conNombre = nombre ? `, ${nombre}` : '';
+  const conNombre = obtenerNombreOcasional(nombre, estado.mensajes);
+  const temasInformados = new Set(estado.temasInformados || []);
+
+  if (config.responderSoloEmojis !== false && esSoloEmojisAgradecimiento(textoOriginal)) {
+    return {
+      texto: elegirVariante(['¡A las órdenes! 😊', '¡Cualquier cosa me escribís por acá! 😊'], estado.ultimaRespuesta),
+      ultimoTema: 'despedida',
+      ultimoNivel: estado.ultimoNivel,
+      temasInformados: [...temasInformados]
+    };
+  }
 
   // Detección de nivel específico (actual o recordado)
   const mencionaInicial = /(inicial|pre\s*-?\s*jardin|jardin|pre\s*-?\s*e?scolar)/.test(t);
-  const mencionaPrimerCiclo = /(1er|1°|primer|2do|2°|segundo)\s*(grado)?/.test(t);
-  const mencionaSegundoCiclo = /(3er|3°|tercer|4to|4°|cuarto|5to|5°|quinto|6to|6°|sexto)\s*(grado)?/.test(t);
+  const mencionaPrimerCiclo = /(1er|1°|1ro|primer|2do|2°|segundo)\s*(grado)?/.test(t);
+  const mencionaSegundoCiclo = /(3er|3°|3ro|tercer|4to|4°|cuarto|5to|5°|quinto|6to|6°|sexto)\s*(grado)?/.test(t);
   const mencionaEEB = /(eeb|basica|grado|primaria)/.test(t) || mencionaPrimerCiclo || mencionaSegundoCiclo;
+  const mencionoNivelEnEsteMensaje = mencionaInicial || mencionaEEB;
 
   let nivelActual = estado.ultimoNivel;
   if (mencionaInicial && !mencionaEEB) nivelActual = 'inicial';
@@ -459,27 +511,31 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
   const esEEB = esEEB1 || esEEB2 || nivelActual === 'eeb';
 
   // Detección de intenciones
-  const esSaludo = /^(hola|holi|buenas|buen dia|buenos dias|buenas tardes|buenas noches|que tal|como estas|saludos)\b/.test(t);
+  const esSaludo = /^(hola+|holi|buenas|buen dia|buenos dias|buenas tardes|buenas noches|que tal|como estas|saludos)\b/.test(t);
   const esDespedidaOGracias = /^(gracias|muchas gracias|mil gracias|ok|dale|genial|perfecto|listo|entendido|excelente|buenisimo|chau|hasta luego|nos vemos)\b/.test(t);
+  const esFrustracionRepeticion = /(ya te dije|te acabo de decir|ya dije|otra vez|ya me dijiste|lo mismo|no lees|ya te pase)/.test(t);
   const esObjecionODuda = /(caro|muy alto|no se|voy a pensar|despues te aviso|lo veo|consultar con|presupuesto|no me alcanza|mas adelante|me queda lejos)/.test(t);
   const esInteresPositivo = /(me interesa|quiero inscribir|quiero anotar|como hago para inscribir|quiero el lugar|quiero asegurar|me parece bien|perfecto quiero|si quiero|dale agendar|pasame el alias|quiero transferir)/.test(t);
 
   const textoSinSaludos = t.replace(/\b(buenas?\s+tardes?|buenos?\s+dias?|buenas?\s+noches?)\b/g, '');
-  const preguntaFechas = /(inscrip|fecha|cuando inicia|cuando empieza|empiezan las clases|inicio de clases|enero|marzo|matricular|cupo|lugar)/.test(t);
+  const preguntaVacantes = /(hay lugar|tienen lugar|vacante|cupo|disponibilidad|queda lugar)/.test(t);
+  const preguntaFechas = /(inscrip|fecha|cuando inicia|cuando empieza|empiezan las clases|inicio de clases|enero|marzo|matricular)/.test(t);
   const preguntaRequisitos = /(requisit|papel|document|cedula|nacimiento|formulario|que necesito|que piden|que hay que llevar)/.test(t);
   const preguntaSoloMatricula = /matric/.test(t) && !/(cuota|mensual|por dia|arancel)/.test(t);
   const preguntaCostos = /(matric|cuota|precio|costo|cuanto sale|cuanto cuesta|cuanto vale|cuanto es|mensual|por dia|arancel|monto|gs|guarani)/.test(t);
   const preguntaPago = /(transfer|alias|banco|financiera|familiar|cuenta|donde pago|como pago|pagar)/.test(t);
-  const preguntaHorarios = /(hora|horario|turno|a que hora|manana|tarde|entrada|salida|disponible)/.test(textoSinSaludos);
-  const preguntaCualEsNivel = /(cual es|que es|que incluye|donde entra|prejardin|jardin|pre\s*-?\s*e?scolar)/.test(t) && !preguntaCostos && !preguntaRequisitos && !preguntaPago;
+  const preguntaHorarios = /(hora|horario|turno|a que hora|manana|tarde|entrada|salida)/.test(textoSinSaludos);
+  const preguntaCualEsNivel = /(cual es|que es|que incluye|donde entra|que niveles)/.test(t) && !preguntaCostos && !preguntaRequisitos && !preguntaPago;
   const preguntaNuevoSistema = /(ingles|tecnolog|nuevo sistema|sistema tradicional|diferencia|beneficio|beca)/.test(t);
   const preguntaUniforme = /(uniforme|remera|pantalon|ropa|medida|vestimenta)/.test(t);
   const preguntaCita = /(cita|agendar|reservar|acercar|ir a inscribir|visitar|hablar con direccion)/.test(t);
-  const preguntaDesconocida = /(direccion|donde quedan|ubicacion|mapa|telefono|numero de telefono|foto|imagen|descuento|hermano)/.test(t);
+  const preguntaDesconocida = /(direccion|donde quedan|ubicacion|mapa|telefono|numero de telefono|foto|imagen|descuento|hermano|edad|anos|atienden|abren|sabado)/.test(t);
 
   const tieneConsulta =
+    esFrustracionRepeticion ||
     esObjecionODuda ||
     esInteresPositivo ||
+    preguntaVacantes ||
     preguntaFechas ||
     preguntaRequisitos ||
     preguntaCostos ||
@@ -491,45 +547,110 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
     preguntaCita ||
     preguntaDesconocida;
 
-  // 1. Si estábamos esperando su nombre y responde con su nombre (sin hacer otra consulta)
-  if (estado.esperandoNombre && !tieneConsulta && !esDespedidaOGracias) {
+  // 0. Si la persona expresa molestia porque repetimos algo ("ya te dije prescolar")
+  if (esFrustracionRepeticion) {
+    const nivelTxt = descripcionNivel(nivelActual);
+    const resp = nivelTxt
+      ? `¡Tenés razón, disculpame${conNombre}! 😅 Ya dejé anotado que buscás lugar para *${nivelTxt}*.\n\n¿Qué día y en qué horario te queda bien pasar por Dirección para confirmar la inscripción?`
+      : `¡Tenés toda la razón, disculpame${conNombre}! 😅 Contame directo qué necesitás saber o qué día te queda bien acercarte a Dirección.`;
+    return {
+      texto: resp,
+      esperandoDatosCita: true,
+      esperandoNombre: false,
+      ultimoTema: 'disculpa_contexto',
+      ultimoNivel: nivelActual,
+      temasInformados: [...temasInformados]
+    };
+  }
+
+  // 1. Si estábamos esperando su nombre y responde con su nombre (sin otra consulta)
+  if (estado.esperandoNombre && !tieneConsulta && !esDespedidaOGracias && !mencionoNivelEnEsteMensaje) {
     const nombreExtraido = extraerNombreDeRespuesta(textoOriginal);
     if (nombreExtraido) {
       guardarClienteConocido(jid, nombreExtraido);
       const resp = estado.ultimoTema && estado.ultimoTema !== 'saludo'
-        ? `¡Mucho gusto, ${nombreExtraido}! 😊 ¿Querés que ya aseguremos el lugar agendando una cita o te paso el alias para la matrícula?`
-        : `¡Mucho gusto, ${nombreExtraido}! 😊 Decime, ¿para qué grado o nivel estás buscando lugar así te doy el dato exacto?`;
+        ? `¡Mucho gusto, ${nombreExtraido}! 😊 ¿Querés que coordinemos una cita en Dirección o te paso el alias para la matrícula?`
+        : elegirVariante([
+            `¡Mucho gusto, ${nombreExtraido}! 😊 Contame, ¿para qué grado o nivel estás buscando lugar?`,
+            `¡Encantada, ${nombreExtraido}! 😊 ¿Para qué grado o nivel estarías buscando lugar?`
+          ], estado.ultimaRespuesta);
       return {
         texto: resp,
         nombreConfirmado: nombreExtraido,
         esperandoNombre: false,
         ultimoTema: estado.ultimoTema || 'nombre_confirmado',
-        ultimoNivel: nivelActual
+        ultimoNivel: nivelActual,
+        temasInformados: [...temasInformados]
       };
     }
   }
 
-  // 2. Primer contacto: si ya es un contacto conocido, saludar con cordialidad; si es nuevo, preguntar quién es
-  if (estado.mensajes.length === 0 && !tieneConsulta) {
-    if (nombre) {
+  // 2. Saludos (tanto al inicio como si vuelve a saludar más adelante)
+  if (esSaludo && !tieneConsulta && !mencionoNivelEnEsteMensaje) {
+    if (estado.mensajes.length === 0) {
+      if (nombre) {
+        return {
+          texto: `${saludoSegunHora()}, ${nombre}! Qué gusto saludarte 😊 Soy de Secretaría del colegio. ¿Para qué grado o nivel estás buscando lugar?`,
+          esperandoNombre: false,
+          ultimoTema: 'saludo',
+          ultimoNivel: nivelActual,
+          temasInformados: [...temasInformados]
+        };
+      }
       return {
-        texto: `${saludoSegunHora()}, ${nombre}! Qué gusto saludarte 😊 Soy de Secretaría del colegio. Contame, ¿para qué grado o nivel estás buscando lugar así te asesoro enseguida?`,
-        esperandoNombre: false,
+        texto: `${saludoSegunHora()}! 😊 ¿Con quién tengo el gusto?`,
+        esperandoNombre: true,
         ultimoTema: 'saludo',
-        ultimoNivel: nivelActual
+        ultimoNivel: nivelActual,
+        temasInformados: [...temasInformados]
       };
     }
+
+    const respSaludo = estado.esperandoDatosCita
+      ? `¡Hola de nuevo${conNombre}! 😊 ¿Pudiste ver qué día te queda bien para acercarte a Dirección?`
+      : `¡Hola de nuevo${conNombre}! 😊 ¿En qué más te puedo ayudar?`;
     return {
-      texto: `${saludoSegunHora()}! ¿Con quién tengo el gusto? 😊`,
-      esperandoNombre: true,
+      texto: respSaludo,
+      esperandoNombre: false,
       ultimoTema: 'saludo',
-      ultimoNivel: nivelActual
+      ultimoNivel: nivelActual,
+      temasInformados: [...temasInformados]
     };
   }
 
-  // 3. Si estábamos esperando datos de la cita y la persona realmente envía día/horario (no una pregunta)
+  // 3. Si estábamos esperando confirmación o datos de la cita
   const contieneDiaOHora = /(lunes|martes|miercoles|jueves|viernes|sabado|domingo|hoy|manana|pasado|\d{1,2}\s*(hs|h|:00|:30|de la tarde|de la manana))/.test(t);
   const esPregunta = /\?/.test(textoOriginal) || /^(pero|y |o |cual|que|como|cuando|donde|tienen|hay)\b/.test(t);
+
+  if (estado.esperandoDatosCita && !tieneConsulta && !mencionoNivelEnEsteMensaje) {
+    if (esRespuestaAfirmativa(t)) {
+      const faltaNivel = !nivelActual;
+      const resp = faltaNivel
+        ? `¡Perfecto${conNombre}! 🙌 Decime para qué grado o nivel sería, y qué día y horario te queda bien acercarte a Dirección.`
+        : elegirVariante([
+            `¡Genial${conNombre}! 😊 ¿Qué día y en qué horario te queda más cómodo pasar por Dirección?`,
+            `¡Dale${conNombre}! Decime qué día y hora te queda bien así ya lo dejo anotado para Dirección.`
+          ], estado.ultimaRespuesta);
+      return {
+        texto: resp,
+        esperandoDatosCita: true,
+        ultimoTema: 'pidiendo_dia_cita',
+        ultimoNivel: nivelActual,
+        temasInformados: [...temasInformados]
+      };
+    }
+
+    if (esRespuestaNegativa(t)) {
+      return {
+        texto: `¡Sin problema${conNombre}! 😊 Quedo a las órdenes por acá cuando quieras consultar algo más o coordinar la visita.`,
+        esperandoDatosCita: false,
+        ultimoTema: 'cita_postergada',
+        ultimoNivel: nivelActual,
+        temasInformados: [...temasInformados]
+      };
+    }
+  }
+
   if (
     estado.esperandoDatosCita &&
     contieneDiaOHora &&
@@ -539,15 +660,17 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
     !/(cuanto|precio|costo|horario|a que hora|disponible|uniforme|requisito|transfer|alias)/.test(t)
   ) {
     registrarCitaEnArchivo(jid, nombre || nombrePush || 'Cliente', textoOriginal);
-    const resp = `¡Confirmado${conNombre}! Ya dejé registrada tu cita y enseguida Dirección te valida el horario por acá.\n\nSi querés dejar asegurado el lugar hoy mismo con la matrícula (*100.000 Gs*), ¿te paso el alias para transferir?`;
+    const nivelDetalle = descripcionNivel(nivelActual) ? `\n• *Nivel:* ${descripcionNivel(nivelActual)}` : '';
+    const resp = `¡Listo${conNombre}, anotado! 🙌 Ya dejé registrada tu solicitud de cita y enseguida Dirección te confirma el horario por acá.\n\nSi también querés ir asegurando el lugar con la matrícula (*100.000 Gs*), avisame y te paso el alias.`;
     return {
       texto: resp,
       esperandoDatosCita: false,
       ultimoTema: 'cita_recibida',
       ultimoNivel: nivelActual,
+      temasInformados: [...temasInformados],
       eventoReporte: {
         titulo: '📅 *NUEVA RESERVA / CITA CONFIRMADA*',
-        detalles: `${obtenerDatosContactoParaReporte(jid, nombre, nombrePush)}\n• *Datos:* ${textoOriginal}\n• *Estado:* Pendiente de confirmación`
+        detalles: `${obtenerDatosContactoParaReporte(jid, nombre, nombrePush)}${nivelDetalle}\n• *Datos:* ${textoOriginal}\n• *Estado:* Pendiente de confirmación`
       }
     };
   }
@@ -559,6 +682,7 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
       texto: resp,
       ultimoTema: 'pago_avisado',
       ultimoNivel: nivelActual,
+      temasInformados: [...temasInformados],
       eventoReporte: {
         titulo: '💰 *AVISO DE PAGO / TRANSFERENCIA*',
         detalles: `${obtenerDatosContactoParaReporte(jid, nombre, nombrePush)}\n• *Mensaje:* ${textoOriginal}\n• *Estado:* Verificar acreditación`
@@ -568,20 +692,73 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
 
   // 4. Objeción de precio / duda -> directo, empático y cierre a visita
   if (esObjecionODuda && !preguntaCostos) {
-    const resp = `Te entiendo${conNombre}. Justamente tenemos opciones accesibles desde *150.000 Gs/mes* (EEB Tradicional) o *12.500 Gs por día* en Inicial.\n\nTe propongo algo práctico: pasá por Dirección sin compromiso para conocer el colegio y ahí decidís tranquilo/a. ¿Qué día y hora te queda bien?`;
-    return { texto: resp, esperandoDatosCita: true, ultimoTema: 'objecion', ultimoNivel: nivelActual };
+    const resp = `Te entiendo${conNombre}. Justamente tenemos opciones accesibles desde *150.000 Gs/mes* (EEB Tradicional) o *12.500 Gs por día* en Inicial.\n\nSi querés, podés pasar por Dirección sin compromiso para conocer el colegio y ahí decidís tranquilo/a. ¿Qué día te queda bien?`;
+    return { texto: resp, esperandoDatosCita: true, ultimoTema: 'objecion', ultimoNivel: nivelActual, temasInformados: [...temasInformados] };
   }
 
   // 5. Interés directo -> cierre inmediato
   if (esInteresPositivo && !preguntaCostos && !preguntaRequisitos && !preguntaCita && !preguntaPago) {
-    const resp = `¡Perfecto${conNombre}, vamos a asegurar ese lugar! 🙌 Para confirmar tu cita de inscripción, pasame por favor:\n1. Nivel o grado del alumno/a\n2. Día y horario en que podés acercarte a Dirección.`;
-    return { texto: resp, esperandoDatosCita: true, ultimoTema: 'interes_cierre', ultimoNivel: nivelActual };
+    const resp = nivelActual
+      ? `¡Perfecto${conNombre}, vamos a asegurar ese lugar para *${descripcionNivel(nivelActual)}*! 🙌 ¿Qué día y horario te queda bien acercarte a Dirección?`
+      : `¡Perfecto${conNombre}, vamos a asegurar ese lugar! 🙌 Pasame por favor:\n1. Nivel o grado del alumno/a\n2. Día y horario en que podés acercarte a Dirección.`;
+    return { texto: resp, esperandoDatosCita: true, ultimoTema: 'interes_cierre', ultimoNivel: nivelActual, temasInformados: [...temasInformados] };
   }
 
   // 6. Despedida o agradecimiento
-  if (esDespedidaOGracias && !tieneConsulta) {
-    const resp = `¡A las órdenes${conNombre}! 😊 Cuando quieras confirmar tu cita o reservar el lugar, me escribís directo por acá.`;
-    return { texto: resp, ultimoTema: 'despedida', ultimoNivel: nivelActual };
+  if (esDespedidaOGracias && !tieneConsulta && !mencionoNivelEnEsteMensaje) {
+    const resp = elegirVariante([
+      `¡A las órdenes${conNombre}! 😊 Cuando quieras coordinar la cita o consultar algo más, me escribís directo por acá.`,
+      `¡De nada${conNombre}! 😊 Cualquier otra consulta que tengas, acá estoy para ayudarte.`
+    ], estado.ultimaRespuesta);
+    return { texto: resp, ultimoTema: 'despedida', ultimoNivel: nivelActual, temasInformados: [...temasInformados] };
+  }
+
+  // 6b. La persona solo indicó el nivel/grado (ej: "prescolar", "1er grado") sin hacer una pregunta específica
+  if (mencionoNivelEnEsteMensaje && !tieneConsulta) {
+    const claveResumen = `resumen_${nivelActual}`;
+    if (temasInformados.has(claveResumen) || temasInformados.has(`horarios_${nivelActual}`)) {
+      const respRepetido = `Ya tengo anotado *${descripcionNivel(nivelActual)}*${conNombre} 😊. ¿Querés que te pase los costos, los requisitos o coordinamos una cita con Dirección?`;
+      return {
+        texto: respRepetido,
+        esperandoNombre: false,
+        esperandoDatosCita: false,
+        ultimoTema: 'nivel_confirmado',
+        ultimoNivel: nivelActual,
+        temasInformados: [...temasInformados]
+      };
+    }
+
+    temasInformados.add(claveResumen);
+    temasInformados.add(`horarios_${nivelActual}`);
+    let resumenNivel = '';
+    if (esInicial) {
+      resumenNivel = elegirVariante([
+        `¡Dale${conNombre}! Te cuento sobre Nivel Inicial (Prejardín, Jardín y Preescolar): el horario es de lunes a viernes de 13:00 a 16:30 hs.\n\nLa matrícula está en 100.000 Gs, y la cuota podés abonarla por día (12.500 Gs) o de forma mensual (250.000 Gs).`,
+        `Con gusto${conNombre}. En Nivel Inicial (Prejardín, Jardín y Preescolar) las clases son a la tarde, de lunes a viernes de 13:00 a 16:30 hs.\n\nLa matrícula es de 100.000 Gs y tenés opción de cuota por día (12.500 Gs) o mensual (250.000 Gs).`
+      ], estado.ultimaRespuesta);
+    } else if (esEEB1) {
+      resumenNivel = `Te cuento${conNombre}: 1° y 2° grado son en el turno tarde, de lunes a viernes de 13:00 a 17:00 hs.\n\nLa matrícula es de 100.000 Gs y podés elegir entre Sistema Tradicional (150.000 Gs/mes) o el Nuevo Sistema con Inglés y Tecnologías (200.000 Gs/mes).`;
+    } else if (esEEB2) {
+      resumenNivel = `Te cuento${conNombre}: 3° a 6° grado son en el turno mañana, de lunes a viernes de 07:00 a 11:00 hs.\n\nLa matrícula es de 100.000 Gs y podés elegir entre Sistema Tradicional (150.000 Gs/mes) o el Nuevo Sistema con Inglés y Tecnologías (200.000 Gs/mes).`;
+    } else if (esEEB) {
+      resumenNivel = `En EEB (1° a 6° grado) tenemos turno tarde para 1° y 2° (13:00 a 17:00 hs) y turno mañana para 3° a 6° (07:00 a 11:00 hs).\n\nLa matrícula es de 100.000 Gs y la cuota es 150.000 Gs/mes (Tradicional) o 200.000 Gs/mes (Nuevo Sistema con Inglés y Tecnologías).`;
+    } else {
+      resumenNivel = `Tenemos Nivel Inicial (13:00 a 16:30 hs) y EEB 1° a 6° (tarde para 1°-2° y mañana para 3°-6°). La matrícula es de 100.000 Gs.`;
+    }
+
+    const cierreNivel = elegirVariante([
+      `¿Querés que coordinemos una cita con Dirección para asegurar el lugar o te paso los requisitos?`,
+      `¿Te gustaría agendar una cita en Dirección o preferís que te cuente los requisitos?`
+    ], estado.ultimaRespuesta);
+
+    return {
+      texto: `${resumenNivel}\n\n${cierreNivel}`,
+      esperandoNombre: false,
+      esperandoDatosCita: true,
+      ultimoTema: 'resumen_nivel',
+      ultimoNivel: nivelActual,
+      temasInformados: [...temasInformados]
+    };
   }
 
   // 7. Respuestas objetivas: SOLO lo que la persona preguntó + cierre directo
@@ -590,10 +767,20 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
   let tema = estado.ultimoTema;
   let incluyeCierre = false;
 
-  if (preguntaFechas) {
+  if (preguntaVacantes) {
+    tema = 'vacantes';
+    const nivelTxt = descripcionNivel(nivelActual);
+    partes.push(
+      nivelTxt
+        ? `¡Sí, tenemos lugar para ${nivelTxt}${conNombre}! 😊 Las inscripciones arrancan el 1 de enero (con cita previa) y las clases el 2 de marzo.`
+        : `¡Sí, tenemos lugares disponibles${conNombre}! 😊 Las inscripciones arrancan el 1 de enero (con cita previa) y las clases el 2 de marzo.`
+    );
+  }
+
+  if (preguntaFechas && !preguntaVacantes) {
     tema = 'fechas';
     partes.push(
-      `Confirmado${conNombre}: las inscripciones arrancan el *1 de enero* (con cita previa) y las clases inician el *2 de marzo*.`
+      `Las inscripciones arrancan el 1 de enero (con cita previa) y las clases inician el 2 de marzo${conNombre}.`
     );
   }
 
@@ -615,7 +802,7 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
       );
     }
     if (!preguntaCita && !preguntaPago) {
-      partes.push(`¿Querés que ya agendemos tu cita para inscribir o te paso el alias para asegurar el lugar?`);
+      partes.push(`¿Querés que agendemos una cita para inscribir o te paso el alias para asegurar el lugar?`);
       esperandoCita = true;
       incluyeCierre = true;
     }
@@ -638,14 +825,15 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
 
   if (preguntaHorarios || preguntaCualEsNivel) {
     tema = 'horarios';
+    temasInformados.add(`horarios_${nivelActual}`);
     if (esInicial) {
       if (/\bmanana\b/.test(textoSinSaludos)) {
         partes.push(
-          `Preescolar forma parte de *Nivel Inicial* (junto con Prejardín y Jardín) y por la mañana no tenemos ese nivel; funciona únicamente en el turno tarde, de lunes a viernes de *13:00 a 16:30 hs*.`
+          `Nivel Inicial (Prejardín, Jardín y Preescolar) funciona únicamente en el turno tarde, de lunes a viernes de *13:00 a 16:30 hs* (no tenemos turno mañana para ese nivel).`
         );
       } else {
         partes.push(
-          `Preescolar forma parte de *Nivel Inicial* (Prejardín, Jardín y Preescolar) y su horario es de lunes a viernes de *13:00 a 16:30 hs* (turno tarde).`
+          `El horario de *Nivel Inicial* (Prejardín, Jardín y Preescolar) es de lunes a viernes de *13:00 a 16:30 hs* (turno tarde).`
         );
       }
     } else if (esEEB1) {
@@ -688,15 +876,18 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
     esperandoCita = true;
     incluyeCierre = true;
     partes.push(
-      `¡Perfecto${conNombre}, agendemos ahora! Pasame por favor:\n1. ${nombre ? 'Nivel o grado del alumno/a' : 'Tu nombre completo y el grado del alumno/a'}\n2. Qué día y horario te queda bien acercarte.`
+      nivelActual
+        ? `¡Perfecto${conNombre}, agendemos para *${descripcionNivel(nivelActual)}*! 😊 ¿Qué día y horario te queda bien acercarte a Dirección?`
+        : `¡Perfecto${conNombre}, agendemos ahora! Pasame por favor:\n1. ${nombre ? 'Nivel o grado del alumno/a' : 'Tu nombre completo y el grado del alumno/a'}\n2. Qué día y horario te queda bien acercarte.`
     );
   }
 
   if (preguntaDesconocida && partes.length === 0) {
     return {
-      texto: `Enseguida Dirección te confirma ese dato exacto por acá${conNombre}. ¿Querés que mientras tanto te reserve lugar o coordinemos una visita?`,
+      texto: `Enseguida Dirección te confirma ese dato exacto por acá${conNombre}. ¿Querés que mientras tanto te ayude con alguna otra consulta?`,
       ultimoTema: 'derivado_direccion',
-      ultimoNivel: nivelActual
+      ultimoNivel: nivelActual,
+      temasInformados: [...temasInformados]
     };
   }
 
@@ -715,17 +906,23 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
     }
 
     if (!nombre && !incluyeCierre) {
-      partes.push(`¿Con quién tengo el gusto para agendarte o confirmar tu lugar?`);
+      partes.push(`¿Con quién tengo el gusto así te atiendo mejor? 😊`);
       return {
         texto: partes.join('\n\n'),
         esperandoNombre: true,
         ultimoTema: tema,
         ultimoNivel: nivelActual,
+        temasInformados: [...temasInformados],
         eventoReporte
       };
     }
     if (!incluyeCierre) {
-      partes.push(`¿Confirmamos una cita con Dirección para asegurar el lugar${conNombre}? Decime qué día te queda bien.`);
+      partes.push(
+        elegirVariante([
+          `¿Querés que coordinemos una cita con Dirección${conNombre} o tenés alguna otra consulta?`,
+          `¿Te gustaría agendar una cita en Dirección${conNombre} para asegurar el lugar? Decime qué día te queda bien.`
+        ], estado.ultimaRespuesta)
+      );
       esperandoCita = true;
     }
     return {
@@ -733,6 +930,7 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
       esperandoDatosCita: esperandoCita,
       ultimoTema: tema,
       ultimoNivel: nivelActual,
+      temasInformados: [...temasInformados],
       eventoReporte
     };
   }
@@ -854,7 +1052,8 @@ export async function generarRespuestaIA(jid, textoUsuario, sock = null, nombreP
       esperandoNombre: respuestaLocal.esperandoNombre,
       ultimoTema: respuestaLocal.ultimoTema,
       ultimoNivel: respuestaLocal.ultimoNivel,
-      esperandoDatosCita: respuestaLocal.esperandoDatosCita
+      esperandoDatosCita: respuestaLocal.esperandoDatosCita,
+      temasInformados: respuestaLocal.temasInformados
     });
     if (respuestaLocal.eventoReporte) {
       await enviarReporte(sock, respuestaLocal.eventoReporte.titulo, respuestaLocal.eventoReporte.detalles);
@@ -869,7 +1068,16 @@ export async function generarRespuestaIA(jid, textoUsuario, sock = null, nombreP
   } catch (err) {
     console.log('ℹ️ Ollama demoró o no estuvo disponible, respondiendo con cortesía:', err.message);
     const conNombre = estado.nombreConfirmado ? `, ${estado.nombreConfirmado}` : '';
-    const respaldoAmable = `Enseguida Dirección te confirma ese punto por acá${conNombre}. Decime, ¿para qué grado estabas buscando lugar así ya te lo vamos reservando?`;
+    let respaldoAmable;
+    if (estado.esperandoDatosCita) {
+      respaldoAmable = `Disculpame${conNombre}, no te terminé de entender 😅. ¿Qué día y horario te queda bien para acercarte a Dirección?`;
+    } else if (estado.esperandoNombre) {
+      respaldoAmable = `Disculpame${conNombre}, ¿me recordás tu nombre así te atiendo mejor? 😊`;
+    } else if (estado.ultimoNivel) {
+      respaldoAmable = `Disculpame${conNombre}, no llegué a captar bien esa consulta 😅. ¿Querés saber sobre costos, requisitos o coordinar una cita con Dirección? (Si es algo puntual, enseguida Dirección te responde por acá).`;
+    } else {
+      respaldoAmable = `Enseguida Dirección te confirma ese punto por acá${conNombre}. ¿Para qué grado o nivel estabas buscando lugar?`;
+    }
     guardarEnHistorial(jid, textoUsuario, respaldoAmable);
     return respaldoAmable;
   }
@@ -962,7 +1170,11 @@ async function procesarColaUsuario(sock, jid) {
     }
 
     if (respuesta) {
-      await new Promise((r) => setTimeout(r, 900));
+      const minTipeo = config.tiempoTipeoMinMs ?? 1100;
+      const maxTipeo = config.tiempoTipeoMaxMs ?? 3200;
+      const msPorChar = config.msPorCaracterTipeo ?? 14;
+      const esperaTipeo = Math.min(maxTipeo, Math.max(minTipeo, respuesta.length * msPorChar));
+      await new Promise((r) => setTimeout(r, esperaTipeo));
       await sock.sendMessage(jid, { text: respuesta });
       console.log(`📤 Respuesta enviada a ${nombreContacto || jid}`);
     }
@@ -1080,6 +1292,22 @@ async function iniciarConexionWhatsApp() {
     for (const msg of messages) {
       if (!msg.message) continue;
 
+      const msgId = msg.key?.id;
+      if (msgId) {
+        if (mensajesProcesados.has(msgId)) continue;
+        mensajesProcesados.add(msgId);
+        if (mensajesProcesados.size > 500) {
+          const primero = mensajesProcesados.values().next().value;
+          mensajesProcesados.delete(primero);
+        }
+      }
+
+      const maxAntiguedad = config.maxAntiguedadMensajeSeg ?? 120;
+      const timestampSeg = Number(msg.messageTimestamp || 0);
+      if (timestampSeg > 0 && Date.now() / 1000 - timestampSeg > maxAntiguedad) {
+        continue;
+      }
+
       const jid = msg.key.remoteJid;
       if (!jid || jid === 'status@broadcast') continue;
 
@@ -1105,6 +1333,9 @@ async function iniciarConexionWhatsApp() {
       const resumenLog = analisis.tipo === 'texto' ? analisis.texto : `[${analisis.tipo}]`;
       console.log(`📩 Mensaje de ${nombreContacto || jid}: ${resumenLog}`);
 
+      if (config.marcarLeidoAntesDeResponder !== false) {
+        sock.readMessages([msg.key]).catch(() => {});
+      }
       encolarMensaje(sock, jid, nombreContacto, analisis);
     }
   });

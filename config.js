@@ -22,9 +22,16 @@ export default {
   },
 
   // Comportamiento humano en WhatsApp:
-  tiempoEsperaMensajesMs: 2800, // Espera 2.8s por si la persona envía varios mensajes seguidos
-  maxHistorialMensajes: 16,     // Cantidad de mensajes que recuerda por persona
-  expiracionHistorialMin: 120,  // Olvida el historial tras 2 horas de inactividad
+  tiempoEsperaMensajesMs: 2800,     // Espera 2.8s por si la persona envía varios mensajes seguidos
+  maxHistorialMensajes: 16,         // Cantidad de mensajes que recuerda por persona
+  expiracionHistorialMin: 120,      // Olvida el historial tras 2 horas de inactividad
+  marcarLeidoAntesDeResponder: true, // Marca como leído (doble check azul) antes de responder
+  tiempoTipeoMinMs: 1100,           // Tiempo mínimo simulando "escribiendo..."
+  tiempoTipeoMaxMs: 3200,           // Tiempo máximo simulando "escribiendo..."
+  msPorCaracterTipeo: 14,           // Velocidad de tipeo simulada por carácter
+  usarNombreOcasional: true,        // No repite el nombre en mensajes seguidos para sonar natural
+  responderSoloEmojis: true,        // Responde amablemente si envían solo emojis (👍, 🙏, etc.)
+  maxAntiguedadMensajeSeg: 120,     // Ignora mensajes viejos al reconectar (en segundos)
 
   // Respuesta amigable cuando envían notas de voz / audios (WhatsApp no transcribe solos):
   mensajeAudioNoSoportado:
