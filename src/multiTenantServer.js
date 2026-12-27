@@ -67,7 +67,8 @@ const ROUTE_ALIASES = {
   '/': '/index.html',
   '/panel': '/panel.html',
   '/admin': '/admin.html',
-  '/conectar': '/conectar.html'
+  '/conectar': '/conectar.html',
+  '/neggo': '/neggo.html'
 };
 
 function servirArchivoEstatico(pathname, res) {
