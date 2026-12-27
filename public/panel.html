@@ -74,14 +74,20 @@
 
         <div id="onboardPaywall" class="hidden" style="margin-top:14px;">
           <div class="paywall-grid">
-            <div class="paywall-plan">
-              <strong>50.000 Gs / mes</strong>
-              <small>Suscripción mensual. Activo 24/7.</small>
-            </div>
-            <div class="paywall-plan">
-              <strong>1.000.000 Gs</strong>
-              <small>Pago único. Sin cuotas mensuales.</small>
-            </div>
+            <label class="plan-opcion">
+              <input type="radio" name="planPago" value="mensual" checked />
+              <div class="paywall-plan">
+                <strong>50.000 Gs / mes</strong>
+                <small>Suscripción mensual. Activo 24/7.</small>
+              </div>
+            </label>
+            <label class="plan-opcion">
+              <input type="radio" name="planPago" value="unico" />
+              <div class="paywall-plan">
+                <strong>1.000.000 Gs</strong>
+                <small>Pago único. Sin cuotas mensuales.</small>
+              </div>
+            </label>
           </div>
           <p class="small" style="margin:10px 0 0;">Tu prueba gratuita de 30 minutos finalizó y el asistente se pausó automáticamente. Elige un plan y realiza la transferencia para volver a activarlo sin perder tu configuración.</p>
           <button type="button" class="btn btn-full" id="btnMostrarPago" style="margin-top:12px;">Pagar y activar mi plan</button>
@@ -162,10 +168,21 @@
             </div>
             <strong style="font-size:15px;color:#111827;">Prueba finalizada</strong>
             <p class="small" style="margin:0;color:#526074;">Tus 30 min gratis terminaron y el bot se apagó automáticamente.</p>
-            <div style="width:100%;background:#ffffff;border:1px solid rgba(15,23,42,0.08);border-radius:14px;padding:10px;font-size:12px;color:#111827;font-weight:600;">
-              <div>50.000 Gs / mes</div>
-              <div style="color:#64748b;font-weight:500;margin:3px 0;">o</div>
-              <div>1.000.000 Gs pago único</div>
+            <div style="width:100%;display:grid;gap:6px;">
+              <label class="plan-opcion">
+                <input type="radio" name="planPago" value="mensual" checked />
+                <span class="paywall-plan" style="padding:8px 10px;display:block;">
+                  <strong style="font-size:12px;">50.000 Gs / mes</strong>
+                  <small>Suscripción mensual</small>
+                </span>
+              </label>
+              <label class="plan-opcion">
+                <input type="radio" name="planPago" value="unico" />
+                <span class="paywall-plan" style="padding:8px 10px;display:block;">
+                  <strong style="font-size:12px;">1.000.000 Gs</strong>
+                  <small>Pago único</small>
+                </span>
+              </label>
             </div>
             <button type="button" class="btn btn-full btn-sm" id="phoneBtnPagar" style="margin-top:2px;">Pagar y activar plan</button>
             <div id="phonePagoDatos" class="hidden" style="width:100%;text-align:left;background:#ffffff;border:1px solid rgba(15,23,42,0.08);border-radius:14px;padding:10px;font-size:12px;color:#334155;">
@@ -2012,9 +2029,17 @@
     }
 
     const WA_ADMIN_NUMERO = "595987195152";
+    const PLANES_PAGO = {
+      mensual: "50.000 Gs/mes (suscripción mensual)",
+      unico: "1.000.000 Gs (pago único)"
+    };
+    let ultimoNombrePago = "";
 
     function actualizarLinksPago(nombreNegocio) {
-      const texto = `Hola, ya pagué mi plan para activar mi asistente de WhatsApp. Mi negocio: ${nombreNegocio || "sin nombre"}. Quiero que habiliten mi cuenta.`;
+      ultimoNombrePago = nombreNegocio || "";
+      const planKey = document.querySelector('input[name="planPago"]:checked')?.value || "mensual";
+      const planTexto = PLANES_PAGO[planKey] || PLANES_PAGO.mensual;
+      const texto = `Hola, ya pagué mi plan para activar mi asistente de WhatsApp. Mi negocio: ${ultimoNombrePago || "sin nombre"}. Plan elegido: ${planTexto}. Quiero que habiliten mi cuenta.`;
       const href = `https://wa.me/${WA_ADMIN_NUMERO}?text=${encodeURIComponent(texto)}`;
       document.querySelectorAll(".btn-ya-pague").forEach((el) => { el.href = href; });
     }
@@ -2054,6 +2079,7 @@
         paywall.classList.remove("hidden");
         document.getElementById("paywallPagoDatos")?.classList.add("hidden");
         document.getElementById("phonePagoDatos")?.classList.add("hidden");
+        document.querySelectorAll('input[name="planPago"]').forEach((r) => { r.checked = r.value === "mensual"; });
         mostrarEstadoCelular("phoneStateExpired");
         actualizarLinksPago(data.nombre);
         escucharQrEnVivoGuia("");
@@ -2497,6 +2523,9 @@
     });
     document.getElementById("phoneBtnPagar")?.addEventListener("click", () => {
       document.getElementById("phonePagoDatos")?.classList.toggle("hidden");
+    });
+    document.querySelectorAll('input[name="planPago"]').forEach((r) => {
+      r.addEventListener("change", () => actualizarLinksPago(ultimoNombrePago));
     });
     document.getElementById("btnCopiarAlias")?.addEventListener("click", (e) => copiarAliasPago(e.currentTarget));
     document.getElementById("phoneBtnCopiar")?.addEventListener("click", (e) => copiarAliasPago(e.currentTarget));

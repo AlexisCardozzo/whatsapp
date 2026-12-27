@@ -2759,6 +2759,31 @@ body.lg-page {
   font-size: 12.5px;
 }
 
+.plan-opcion {
+  display: block;
+  cursor: pointer;
+}
+
+.plan-opcion input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.plan-opcion .paywall-plan {
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.plan-opcion input:checked + .paywall-plan {
+  border-color: #25d366;
+  box-shadow: 0 0 0 2px rgba(37, 211, 102, 0.25);
+}
+
+.plan-opcion input:focus-visible + .paywall-plan {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
 /* Responsive */
 @media (max-width: 980px) {
   .lg-hero {
