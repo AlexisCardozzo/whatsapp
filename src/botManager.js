@@ -372,15 +372,19 @@ export class BotManager {
       const prevCtx = session.contextos.get(jid) || {};
       const resultado = responderPorNegocio(negocio, textoCombinado, {
         ...prevCtx,
-        nombreCliente: nombre
+        nombreCliente: prevCtx.nombreCliente || nombre
       });
 
       if (!resultado?.texto) return;
 
+      const nombreGuardar = resultado.nombreExtraido || prevCtx.nombreCliente || '';
       session.contextos.set(jid, {
         ultimoTema: resultado.tema,
         ultimaRespuesta: resultado.texto,
         categoria: resultado.categoria,
+        nombreCliente: nombreGuardar,
+        esperandoNombre: Boolean(resultado.esperandoNombre),
+        pasoFlujo: resultado.pasoFlujo || '',
         ultimaActividad: Date.now()
       });
 
@@ -412,7 +416,7 @@ export class BotManager {
         await leadRef.set(
           {
             jid,
-            nombre: nombre || 'Sin nombre',
+            nombre: nombreGuardar || nombre || 'Sin nombre',
             telefono: extraerTelefono(jid),
             categoria: resultado.categoria || 'Interesado',
             ultimoMensaje: textoCombinado.slice(0, 160),
