@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /panel
+Disallow: /admin
+Disallow: /conectar
+
+Sitemap: https://whatsapp-ammf.onrender.com/sitemap.xml
