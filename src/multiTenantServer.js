@@ -1,12 +1,52 @@
+import crypto from 'crypto';
 import fs from 'fs';
 import http from 'http';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import {
   asegurarUsuarioAdmin,
   inicializarFirebaseAdmin
 } from './firebaseAdmin.js';
 import { BotManager } from './botManager.js';
+
+const DURACION_PRUEBA_MS = 30 * 60 * 1000;
+const MAX_SESIONES_ACTIVAS = Math.max(1, Number(process.env.MAX_SESIONES_ACTIVAS) || 6);
+
+function enviarJson(res, status, payload) {
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
+    'X-Content-Type-Options': 'nosniff'
+  });
+  res.end(JSON.stringify(payload));
+}
+
+function leerJsonBody(req, maxBytes = 8192) {
+  return new Promise((resolve, reject) => {
+    let raw = '';
+    let size = 0;
+    req.on('data', (chunk) => {
+      size += chunk.length;
+      if (size > maxBytes) {
+        reject(new Error('Body demasiado grande'));
+        req.destroy();
+        return;
+      }
+      raw += chunk.toString('utf8');
+    });
+    req.on('end', () => {
+      try {
+        resolve(raw ? JSON.parse(raw) : {});
+      } catch {
+        reject(new Error('JSON inválido'));
+      }
+    });
+    req.on('error', reject);
+  });
+}
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.resolve(__dirname, '..', 'public');
@@ -80,18 +120,145 @@ export async function iniciarModoMultiTenant() {
     // Endpoint liviano para monitor keep-alive (cada 10-12 min en Render gratis)
     if (pathname === '/health') {
       const resumen = manager.obtenerResumen();
-      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(
-        JSON.stringify({
-          ok: true,
-          modo: 'multi-tenant',
-          uptimeSeg: Math.round(process.uptime()),
-          sesionesActivas: resumen.sesionesActivas,
-          maxSesiones: resumen.maxSesiones,
-          totalNegocios: resumen.totalNegocios,
-          memoriaMB: resumen.memoriaMB
-        })
-      );
+      enviarJson(res, 200, {
+        ok: true,
+        modo: 'multi-tenant',
+        uptimeSeg: Math.round(process.uptime()),
+        sesionesActivas: resumen.sesionesActivas,
+        maxSesiones: resumen.maxSesiones,
+        totalNegocios: resumen.totalNegocios,
+        memoriaMB: resumen.memoriaMB
+      });
+      return;
+    }
+
+    // Preflight CORS para API
+    if (req.method === 'OPTIONS' && pathname.startsWith('/api/')) {
+      enviarJson(res, 204, {});
+      return;
+    }
+
+    // Activar prueba gratis de 30 minutos y habilitar QR en vivo (autenticado)
+    if (req.method === 'POST' && pathname === '/api/iniciar-prueba') {
+      (async () => {
+        try {
+          const authHeader = req.headers.authorization || '';
+          const match = authHeader.match(/^Bearer\s+(.+)$/i);
+          if (!match) {
+            enviarJson(res, 401, { ok: false, error: 'Sesión no válida. Inicia sesión nuevamente.' });
+            return;
+          }
+
+          const decoded = await auth.verifyIdToken(match[1]);
+          const body = await leerJsonBody(req);
+          const businessId = String(body?.businessId || '').trim();
+          if (!businessId) {
+            enviarJson(res, 400, { ok: false, error: 'Falta el identificador del negocio.' });
+            return;
+          }
+
+          const bizRef = db.collection('businesses').doc(businessId);
+          const bizSnap = await bizRef.get();
+          if (!bizSnap.exists) {
+            enviarJson(res, 404, { ok: false, error: 'No encontramos tu negocio. Guarda el formulario primero.' });
+            return;
+          }
+
+          const data = bizSnap.data() || {};
+          const esAdmin =
+            decoded.admin === true ||
+            (decoded.email || '').toLowerCase() === adminEmail.toLowerCase();
+
+          if (!esAdmin && data.ownerUid !== decoded.uid) {
+            enviarJson(res, 403, { ok: false, error: 'No tienes permisos para activar este negocio.' });
+            return;
+          }
+
+          if (['mensual', 'pago_unico', 'activo'].includes(data.plan)) {
+            enviarJson(res, 400, { ok: false, error: 'Este negocio ya cuenta con un plan activo.' });
+            return;
+          }
+
+          if (data.pruebaUsada && !esAdmin) {
+            enviarJson(res, 409, {
+              ok: false,
+              error: 'Ya utilizaste tu prueba gratuita de 30 minutos. Elige el plan mensual (50.000 Gs/mes) o pago único (1.000.000 Gs) para reactivar.'
+            });
+            return;
+          }
+
+          if (!(data.nombre || '').trim()) {
+            enviarJson(res, 400, {
+              ok: false,
+              error: 'Primero completa el nombre y los datos de tu negocio en el formulario.'
+            });
+            return;
+          }
+
+          if (!manager.sesiones.has(businessId) && manager.sesiones.size >= MAX_SESIONES_ACTIVAS) {
+            enviarJson(res, 503, {
+              ok: false,
+              error: 'En este momento hay muchos asistentes activos simultáneamente. Intenta de nuevo en unos minutos.'
+            });
+            return;
+          }
+
+          if (data.qrToken) {
+            await db.collection('qr_links').doc(data.qrToken).set(
+              {
+                habilitado: false,
+                estado: 'deshabilitado',
+                qrDataUrl: '',
+                updatedAt: FieldValue.serverTimestamp()
+              },
+              { merge: true }
+            ).catch(() => {});
+          }
+
+          const ahoraMs = Date.now();
+          const pruebaExpiraMs = ahoraMs + DURACION_PRUEBA_MS;
+          const qrExpiraMs = ahoraMs + 35 * 60 * 1000;
+          const qrToken = crypto.randomBytes(24).toString('hex');
+
+          await db.collection('qr_links').doc(qrToken).set({
+            businessId,
+            nombreNegocio: data.nombre || 'Negocio',
+            habilitado: true,
+            estado: 'esperando_qr',
+            qrDataUrl: '',
+            expiresAt: Timestamp.fromMillis(qrExpiraMs),
+            updatedAt: FieldValue.serverTimestamp()
+          });
+
+          await bizRef.set(
+            {
+              activo: true,
+              plan: 'prueba',
+              pruebaUsada: true,
+              pruebaIniciadaAt: Timestamp.fromMillis(ahoraMs),
+              pruebaExpiraAt: Timestamp.fromMillis(pruebaExpiraMs),
+              qrHabilitado: true,
+              qrToken,
+              whatsappEstado: 'esperando_qr',
+              updatedAt: FieldValue.serverTimestamp()
+            },
+            { merge: true }
+          );
+
+          enviarJson(res, 200, {
+            ok: true,
+            qrToken,
+            qrUrl: `/conectar.html?t=${qrToken}`,
+            pruebaExpiraAt: pruebaExpiraMs
+          });
+        } catch (err) {
+          console.error('Error en /api/iniciar-prueba:', err.message);
+          enviarJson(res, 500, {
+            ok: false,
+            error: 'No se pudo activar la prueba en este momento. Intenta nuevamente.'
+          });
+        }
+      })();
       return;
     }
 

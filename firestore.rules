@@ -35,10 +35,12 @@ service cloud.firestore {
         request.resource.data.activo == false &&
         request.resource.data.qrHabilitado == false &&
         request.resource.data.plan == 'prueba' &&
+        (!('pruebaUsada' in request.resource.data) || request.resource.data.pruebaUsada == false) &&
+        (!('pruebaExpiraAt' in request.resource.data)) &&
         (!('qrToken' in request.resource.data) || request.resource.data.qrToken == '')
       );
 
-      // El dueño solo puede editar el contexto/cuestionario; campos de control son exclusivos del admin
+      // El dueño solo puede editar el contexto/cuestionario; campos de control son exclusivos del admin/backend
       allow update: if isAdmin() || (
         isSignedIn() &&
         resource.data.ownerUid == request.auth.uid &&
@@ -48,6 +50,9 @@ service cloud.firestore {
           'activo',
           'plan',
           'fechaVencimiento',
+          'pruebaUsada',
+          'pruebaIniciadaAt',
+          'pruebaExpiraAt',
           'qrHabilitado',
           'qrToken',
           'whatsappEstado',

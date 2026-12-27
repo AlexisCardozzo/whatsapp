@@ -307,7 +307,15 @@
       title.textContent = data.nombre || "Sin nombre";
       const meta = document.createElement("div");
       meta.className = "small";
-      meta.textContent = `${data.rubro || "Sin rubro"} • ${data.ownerEmail || "Creado por admin"} • Msj: ${data.stats?.mensajesRespondidos || 0} • Leads: ${data.stats?.leadsTotales || 0}`;
+      const expMs = data.pruebaExpiraAt?.toMillis ? data.pruebaExpiraAt.toMillis() : 0;
+      let trialTxt = "";
+      if (data.plan === "prueba" && expMs > 0) {
+        const minRest = Math.max(0, Math.ceil((expMs - Date.now()) / 60000));
+        trialTxt = minRest > 0 ? ` • Prueba: ${minRest} min rest.` : " • Prueba vencida";
+      } else if (data.plan === "prueba_vencida") {
+        trialTxt = " • Prueba vencida";
+      }
+      meta.textContent = `${data.rubro || "Sin rubro"} • ${data.ownerEmail || "Creado por admin"} • Msj: ${data.stats?.mensajesRespondidos || 0} • Leads: ${data.stats?.leadsTotales || 0}${trialTxt}`;
       info.appendChild(title);
       info.appendChild(meta);
 
@@ -354,11 +362,19 @@
       const selPlan = document.createElement("select");
       selPlan.style.width = "auto";
       selPlan.style.padding = "6px 10px";
-      ["prueba", "activo", "pausado", "vencido"].forEach((p) => {
+      [
+        { v: "prueba", label: "Plan: Prueba 30 min" },
+        { v: "prueba_vencida", label: "Plan: Prueba vencida" },
+        { v: "mensual", label: "Plan: Mensual (50.000 Gs)" },
+        { v: "pago_unico", label: "Plan: Pago único (1.000.000 Gs)" },
+        { v: "activo", label: "Plan: Activo" },
+        { v: "pausado", label: "Plan: Pausado" },
+        { v: "vencido", label: "Plan: Vencido" }
+      ].forEach(({ v, label }) => {
         const opt = document.createElement("option");
-        opt.value = p;
-        opt.textContent = `Plan: ${p}`;
-        if ((data.plan || "prueba") === p) opt.selected = true;
+        opt.value = v;
+        opt.textContent = label;
+        if ((data.plan || "prueba") === v) opt.selected = true;
         selPlan.appendChild(opt);
       });
       selPlan.addEventListener("change", () => {
@@ -368,6 +384,28 @@
         });
       });
       controls.appendChild(selPlan);
+
+      const btnDarPrueba = document.createElement("button");
+      btnDarPrueba.type = "button";
+      btnDarPrueba.className = "btn btn-secondary btn-sm";
+      btnDarPrueba.textContent = "+30 min prueba";
+      btnDarPrueba.addEventListener("click", async () => {
+        try {
+          const expira = Timestamp.fromDate(new Date(Date.now() + 30 * 60 * 1000));
+          await updateDoc(doc(db, "businesses", businessId), {
+            plan: "prueba",
+            activo: true,
+            pruebaUsada: true,
+            pruebaIniciadaAt: serverTimestamp(),
+            pruebaExpiraAt: expira,
+            updatedAt: serverTimestamp()
+          });
+          mostrarAlerta(`Se otorgaron 30 minutos de prueba a "${data.nombre}".`, "ok");
+        } catch (err) {
+          mostrarAlerta("Error al otorgar prueba: " + (err.message || err.code), "err");
+        }
+      });
+      controls.appendChild(btnDarPrueba);
 
       const inputVence = document.createElement("input");
       inputVence.type = "date";

@@ -4,6 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Mi Negocio — Panel Asistente WhatsApp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
@@ -27,6 +30,134 @@
 
   <main class="container">
     <div id="alerta" class="alert hidden"></div>
+
+    <!-- Guía interactiva en celular: Formulario -> 30 min gratis -> QR -> Plan -->
+    <section id="onboardGuia" class="onboard-glass" aria-label="Guía rápida de activación">
+      <div>
+        <div class="row" style="margin-bottom:6px;">
+          <span class="badge badge-info" id="onboardBadge">Guía de inicio</span>
+          <span class="onboard-timer hidden" id="onboardTimer">30:00</span>
+        </div>
+        <h2 id="onboardTitle" style="font-size:21px;margin:0 0 4px;">Activa tu asistente paso a paso</h2>
+        <p class="muted" id="onboardDesc" style="margin:0;">Primero completa el formulario para darle contexto a tu IA. Luego se genera tu código QR y tienes 30 minutos gratis para probarlo con WhatsApp.</p>
+
+        <div class="onboard-steps" id="onboardStepsList">
+          <div class="onboard-step-item active" id="oStep1">
+            <span class="onboard-dot">1</span>
+            <div>
+              <strong>Completa el formulario del negocio</strong>
+              <span>Rubro, nombre, turnos, precios y requisitos para que la IA responda bien.</span>
+            </div>
+          </div>
+          <div class="onboard-step-item" id="oStep2">
+            <span class="onboard-dot">2</span>
+            <div>
+              <strong>Activa 30 min gratis y escanea el QR</strong>
+              <span>Vincula WhatsApp Web con el código QR en vivo desde tu teléfono.</span>
+            </div>
+          </div>
+          <div class="onboard-step-item" id="oStep3">
+            <span class="onboard-dot">3</span>
+            <div>
+              <strong>Prueba la IA y elige tu plan</strong>
+              <span>Al finalizar los 30 min se apaga solo: 50.000 Gs/mes o 1.000.000 Gs pago único.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="row" id="onboardActions">
+          <button type="button" class="btn" id="btnIrFormulario">Completar formulario</button>
+          <button type="button" class="btn hidden" id="btnActivarPrueba">Activar 30 min gratis y ver QR</button>
+          <a class="btn btn-secondary hidden" id="btnAbrirQRGuia" target="_blank" rel="noopener">Abrir QR en grande</a>
+          <button type="button" class="btn btn-secondary hidden" id="btnIrSimuladorGuia">Probar en simulador</button>
+        </div>
+
+        <div id="onboardPaywall" class="hidden" style="margin-top:14px;">
+          <div class="paywall-grid">
+            <div class="paywall-plan">
+              <strong>50.000 Gs / mes</strong>
+              <small>Suscripción mensual. Activo 24/7.</small>
+            </div>
+            <div class="paywall-plan">
+              <strong>1.000.000 Gs</strong>
+              <small>Pago único. Sin cuotas mensuales.</small>
+            </div>
+          </div>
+          <p class="small" style="margin:10px 0 0;">Tu prueba gratuita de 30 minutos finalizó y el asistente se pausó automáticamente. Solicita la activación de tu plan al administrador para volver a encenderlo.</p>
+        </div>
+      </div>
+
+      <div class="onboard-phone-frame" aria-label="Vista previa en celular">
+        <div class="onboard-phone-screen">
+          <div class="iphone-statusbar" style="width:100%;padding:0 4px 10px;">
+            <span style="font-size:11px;font-weight:600;">9:41</span>
+            <span class="iphone-island" style="width:68px;height:18px;" aria-hidden="true"></span>
+            <span style="font-size:10px;font-weight:600;">5G</span>
+          </div>
+
+          <!-- Estado celular: Paso 1 / Formulario -->
+          <div id="phoneStateForm" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:16px;">
+            <div class="app-icon" style="width:46px;height:46px;border-radius:14px;background:linear-gradient(145deg,#0a84ff,#5856d6);color:#fff;margin:0 auto;" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+            </div>
+            <strong style="font-size:15px;color:#111827;" id="phoneFormTitle">Paso 1: Tu negocio</strong>
+            <p class="small" style="margin:0;color:#526074;" id="phoneFormDesc">Completa y guarda tus datos abajo para darle contexto real a tu asistente IA.</p>
+            <div style="width:100%;background:#ffffff;border:1px solid rgba(15,23,42,0.08);border-radius:14px;padding:12px;text-align:left;font-size:12px;color:#334155;">
+              <div style="font-weight:600;margin-bottom:4px;">Qué necesita tu IA:</div>
+              <div>- Rubro y nombre</div>
+              <div>- Turnos y horarios</div>
+              <div>- Precios o servicios</div>
+              <div>- Requisitos y ubicación</div>
+            </div>
+          </div>
+
+          <!-- Estado celular: Listo para activar prueba -->
+          <div id="phoneStateReady" class="hidden" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:26px;">
+            <div class="app-icon" style="width:48px;height:48px;border-radius:14px;background:linear-gradient(145deg,#34d399,#059669);color:#fff;margin:0 auto;" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3h-3M14 20h6"/></svg>
+            </div>
+            <strong style="font-size:15px;color:#111827;">Todo listo</strong>
+            <p class="small" style="margin:0;color:#526074;">Ya guardaste tu negocio. Pulsa el botón de activar para recibir tu QR y empezar tus 30 minutos gratis.</p>
+          </div>
+
+          <!-- Estado celular: QR en vivo -->
+          <div id="phoneStateQR" class="hidden" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:4px;">
+            <strong style="font-size:14px;color:#111827;">Escanea con WhatsApp</strong>
+            <img id="phoneQrImg" class="onboard-qr-img hidden" alt="Código QR de WhatsApp en vivo" />
+            <div id="phoneQrWait" style="width:196px;height:196px;border-radius:16px;background:#ffffff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;box-shadow:0 6px 18px rgba(15,23,42,0.08);">
+              <div class="spinner"></div>
+              <span class="small">Generando QR en vivo...</span>
+            </div>
+            <div class="small" style="font-size:11px;color:#526074;line-height:1.35;">WhatsApp &rarr; Dispositivos vinculados &rarr; Vincular dispositivo</div>
+          </div>
+
+          <!-- Estado celular: Conectado -->
+          <div id="phoneStateConnected" class="hidden" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:28px;">
+            <div style="width:52px;height:52px;border-radius:999px;background:rgba(52,199,89,0.16);color:#177832;display:inline-flex;align-items:center;justify-content:center;">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <strong style="font-size:15px;color:#111827;">WhatsApp conectado</strong>
+            <p class="small" id="phoneConnectedDesc" style="margin:0;color:#526074;">Tu asistente ya está respondiendo mensajes automáticamente.</p>
+          </div>
+
+          <!-- Estado celular: Prueba vencida / Paywall -->
+          <div id="phoneStateExpired" class="hidden" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:22px;">
+            <div style="width:50px;height:50px;border-radius:999px;background:rgba(255,149,0,0.16);color:#a65c00;display:inline-flex;align-items:center;justify-content:center;">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <strong style="font-size:15px;color:#111827;">Prueba finalizada</strong>
+            <p class="small" style="margin:0;color:#526074;">Tus 30 min gratis terminaron y el bot se apagó automáticamente.</p>
+            <div style="width:100%;background:#ffffff;border:1px solid rgba(15,23,42,0.08);border-radius:14px;padding:10px;font-size:12px;color:#111827;font-weight:600;">
+              <div>50.000 Gs / mes</div>
+              <div style="color:#64748b;font-weight:500;margin:3px 0;">o</div>
+              <div>1.000.000 Gs pago único</div>
+            </div>
+          </div>
+
+          <div class="iphone-homebar" style="margin-top:auto;" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
 
     <!-- Estado general -->
     <section class="card">
@@ -388,9 +519,13 @@
 
     let currentUser = null;
     let businessId = null;
+    let negocioActualData = null;
     let unsubBusiness = null;
     let unsubLeads = null;
     let unsubPendientes = null;
+    let unsubQrLive = null;
+    let qrLiveToken = "";
+    let trialCountdownTimer = null;
 
     // Estado reactivo del formulario
     let rubroSeleccionado = "";
@@ -1763,7 +1898,206 @@
       };
     }
 
+    function planLabelLegible(plan) {
+      const map = {
+        prueba: "Prueba 30 min",
+        prueba_vencida: "Prueba vencida",
+        mensual: "Mensual (50.000 Gs)",
+        pago_unico: "Pago único (1.000.000 Gs)",
+        activo: "Activo",
+        pausado: "Pausado",
+        vencido: "Vencido"
+      };
+      return map[plan] || plan || "Prueba";
+    }
+
+    function millisDeTimestamp(val) {
+      if (!val) return 0;
+      if (typeof val.toMillis === "function") return val.toMillis();
+      if (typeof val === "number") return val;
+      if (val instanceof Date) return val.getTime();
+      const parsed = Date.parse(val);
+      return Number.isNaN(parsed) ? 0 : parsed;
+    }
+
+    function mostrarEstadoCelular(estado) {
+      ["phoneStateForm", "phoneStateReady", "phoneStateQR", "phoneStateConnected", "phoneStateExpired"].forEach((id) => {
+        document.getElementById(id)?.classList.toggle("hidden", id !== estado);
+      });
+    }
+
+    function escucharQrEnVivoGuia(token) {
+      if (qrLiveToken === token) return;
+      if (unsubQrLive) {
+        unsubQrLive();
+        unsubQrLive = null;
+      }
+      qrLiveToken = token || "";
+      if (!qrLiveToken) return;
+
+      unsubQrLive = onSnapshot(doc(db, "qr_links", qrLiveToken), (snap) => {
+        const img = document.getElementById("phoneQrImg");
+        const wait = document.getElementById("phoneQrWait");
+        if (!snap.exists()) {
+          img.classList.add("hidden");
+          wait.classList.remove("hidden");
+          return;
+        }
+        const qd = snap.data();
+        if (qd.qrDataUrl) {
+          img.src = qd.qrDataUrl;
+          img.classList.remove("hidden");
+          wait.classList.add("hidden");
+        } else {
+          img.classList.add("hidden");
+          wait.classList.remove("hidden");
+        }
+      });
+    }
+
+    function actualizarTimerGuia(data) {
+      if (trialCountdownTimer) {
+        clearInterval(trialCountdownTimer);
+        trialCountdownTimer = null;
+      }
+      const timerEl = document.getElementById("onboardTimer");
+      const expMs = millisDeTimestamp(data?.pruebaExpiraAt);
+      if (data?.plan !== "prueba" || !expMs) {
+        timerEl.classList.add("hidden");
+        return;
+      }
+
+      const pintarTick = () => {
+        const diffSeg = Math.max(0, Math.floor((expMs - Date.now()) / 1000));
+        const mm = String(Math.floor(diffSeg / 60)).padStart(2, "0");
+        const ss = String(diffSeg % 60).padStart(2, "0");
+        timerEl.textContent = `${mm}:${ss} restantes`;
+        timerEl.classList.remove("hidden");
+        if (diffSeg === 0) {
+          clearInterval(trialCountdownTimer);
+          trialCountdownTimer = null;
+          actualizarGuiaCelular({ ...data, plan: "prueba_vencida", activo: false, qrHabilitado: false });
+        }
+      };
+
+      pintarTick();
+      trialCountdownTimer = setInterval(pintarTick, 1000);
+    }
+
+    function actualizarGuiaCelular(data = {}) {
+      const oBadge = document.getElementById("onboardBadge");
+      const oTitle = document.getElementById("onboardTitle");
+      const oDesc = document.getElementById("onboardDesc");
+      const s1 = document.getElementById("oStep1");
+      const s2 = document.getElementById("oStep2");
+      const s3 = document.getElementById("oStep3");
+      const btnIrForm = document.getElementById("btnIrFormulario");
+      const btnActivar = document.getElementById("btnActivarPrueba");
+      const btnAbrirQR = document.getElementById("btnAbrirQRGuia");
+      const btnSim = document.getElementById("btnIrSimuladorGuia");
+      const paywall = document.getElementById("onboardPaywall");
+
+      [s1, s2, s3].forEach((el) => el.classList.remove("done", "active"));
+      [btnIrForm, btnActivar, btnAbrirQR, btnSim, paywall].forEach((el) => el.classList.add("hidden"));
+
+      const plan = data.plan || "prueba";
+      const planPagado = ["mensual", "pago_unico", "activo"].includes(plan);
+      const formGuardado = Boolean(businessId && (data.nombre || "").trim());
+      const expMs = millisDeTimestamp(data.pruebaExpiraAt);
+      const pruebaVencida = plan === "prueba_vencida" || plan === "vencido" || (plan === "prueba" && expMs > 0 && Date.now() >= expMs);
+
+      actualizarTimerGuia(data);
+
+      if (pruebaVencida && !data.activo) {
+        s1.classList.add("done");
+        s2.classList.add("done");
+        s3.classList.add("active");
+        oBadge.textContent = "Prueba finalizada";
+        oBadge.className = "badge badge-warn";
+        oTitle.textContent = "Tus 30 minutos gratis terminaron";
+        oDesc.textContent = "El asistente se apagó automáticamente. Elige un plan para volver a activarlo sin perder tu configuración.";
+        paywall.classList.remove("hidden");
+        mostrarEstadoCelular("phoneStateExpired");
+        escucharQrEnVivoGuia("");
+        return;
+      }
+
+      if (planPagado && data.whatsappEstado === "conectado") {
+        s1.classList.add("done");
+        s2.classList.add("done");
+        s3.classList.add("done");
+        oBadge.textContent = data.activo ? "Asistente activo" : "Pausado por admin";
+        oBadge.className = data.activo ? "badge badge-ok" : "badge badge-warn";
+        oTitle.textContent = data.activo ? "Tu asistente está atendiendo 24/7" : "Bot pausado temporalmente";
+        oDesc.textContent = `Plan actual: ${planLabelLegible(plan)}. Puedes actualizar datos y probar respuestas en el simulador.`;
+        btnSim.classList.remove("hidden");
+        document.getElementById("phoneConnectedDesc").textContent = data.whatsappNumero
+          ? `Vinculado al ${data.whatsappNumero} (${planLabelLegible(plan)}).`
+          : `Plan ${planLabelLegible(plan)} listo para atender.`;
+        mostrarEstadoCelular("phoneStateConnected");
+        escucharQrEnVivoGuia("");
+        return;
+      }
+
+      if (data.qrHabilitado && data.qrToken) {
+        s1.classList.add("done");
+        s2.classList.add("active");
+        oBadge.textContent = "Esperando escaneo QR";
+        oBadge.className = "badge badge-info";
+        oTitle.textContent = "Escanea el código QR en tu celular";
+        oDesc.textContent = "Abre WhatsApp en tu teléfono, ve a Dispositivos vinculados y apunta tu cámara al código QR que aparece aquí.";
+        btnAbrirQR.href = `${window.location.origin}/conectar.html?t=${encodeURIComponent(data.qrToken)}`;
+        btnAbrirQR.classList.remove("hidden");
+        btnSim.classList.remove("hidden");
+        mostrarEstadoCelular("phoneStateQR");
+        escucharQrEnVivoGuia(data.qrToken);
+        return;
+      }
+
+      if (data.whatsappEstado === "conectado" && plan === "prueba" && data.activo) {
+        s1.classList.add("done");
+        s2.classList.add("done");
+        s3.classList.add("active");
+        oBadge.textContent = "Prueba gratis activa";
+        oBadge.className = "badge badge-ok";
+        oTitle.textContent = "¡WhatsApp vinculado y respondiendo!";
+        oDesc.textContent = "Tu prueba gratuita de 30 minutos está corriendo. Al terminar se apagará automáticamente.";
+        btnSim.classList.remove("hidden");
+        document.getElementById("phoneConnectedDesc").textContent = data.whatsappNumero
+          ? `Vinculado al ${data.whatsappNumero}. Disfruta tus 30 min gratis.`
+          : "Vinculado y respondiendo durante tus 30 min gratis.";
+        mostrarEstadoCelular("phoneStateConnected");
+        escucharQrEnVivoGuia("");
+        return;
+      }
+
+      if (formGuardado && !data.pruebaUsada && !planPagado) {
+        s1.classList.add("done");
+        s2.classList.add("active");
+        oBadge.textContent = "Paso 2 de 3";
+        oBadge.className = "badge badge-info";
+        oTitle.textContent = "Ahora activa tus 30 minutos gratis";
+        oDesc.textContent = "Tu formulario ya está guardado. Genera tu código QR en vivo y vincula WhatsApp Web al instante.";
+        btnActivar.classList.remove("hidden");
+        btnSim.classList.remove("hidden");
+        mostrarEstadoCelular("phoneStateReady");
+        escucharQrEnVivoGuia("");
+        return;
+      }
+
+      // Estado inicial: falta completar y guardar el formulario
+      s1.classList.add("active");
+      oBadge.textContent = "Paso 1 de 3";
+      oBadge.className = "badge badge-info";
+      oTitle.textContent = "Primero dale contexto a tu IA";
+      oDesc.textContent = "Completa y guarda el formulario de abajo (rubro, turnos, precios y requisitos). Luego te entregamos el QR para tus 30 min gratis.";
+      btnIrForm.classList.remove("hidden");
+      mostrarEstadoCelular("phoneStateForm");
+      escucharQrEnVivoGuia("");
+    }
+
     function actualizarResumenEstado(data) {
+      negocioActualData = data;
       const nombreNegocio = data.nombre || "Configura tu negocio";
       document.getElementById("tituloNegocio").textContent = nombreNegocio;
       const simTitulo = document.getElementById("simTituloNegocio");
@@ -1778,9 +2112,15 @@
       if (data.activo) {
         badgeActivo.textContent = "Bot encendido";
         badgeActivo.className = "badge badge-ok";
-      } else {
-        badgeActivo.textContent = "Esperando activación admin";
+      } else if (data.plan === "prueba_vencida" || data.plan === "vencido") {
+        badgeActivo.textContent = "Prueba finalizada";
         badgeActivo.className = "badge badge-warn";
+      } else if (!data.pruebaUsada) {
+        badgeActivo.textContent = "Listo para probar";
+        badgeActivo.className = "badge badge-info";
+      } else {
+        badgeActivo.textContent = "Bot apagado";
+        badgeActivo.className = "badge badge-neutral";
       }
 
       const badgeWA = document.getElementById("badgeWA");
@@ -1791,12 +2131,15 @@
       } else if (estado === "esperando_qr") {
         badgeWA.textContent = "Esperando escaneo QR";
         badgeWA.className = "badge badge-info";
+      } else if (estado === "pausado_prueba") {
+        badgeWA.textContent = "Pausado (fin prueba)";
+        badgeWA.className = "badge badge-warn";
       } else {
         badgeWA.textContent = "WhatsApp desconectado";
         badgeWA.className = "badge badge-neutral";
       }
 
-      document.getElementById("statPlan").textContent = data.plan || "prueba";
+      document.getElementById("statPlan").textContent = planLabelLegible(data.plan);
       document.getElementById("statRecibidos").textContent = data.stats?.mensajesRecibidos || 0;
       document.getElementById("statRespondidos").textContent = data.stats?.mensajesRespondidos || 0;
       document.getElementById("statLeads").textContent = data.stats?.leadsTotales || 0;
@@ -1810,6 +2153,8 @@
       } else {
         cajaQR.classList.add("hidden");
       }
+
+      actualizarGuiaCelular(data);
     }
 
     function renderLeads(snap) {
@@ -2049,6 +2394,47 @@
       mostrarAlerta("Enlace QR copiado al portapapeles.", "ok");
     });
 
+    document.getElementById("btnIrFormulario").addEventListener("click", () => {
+      document.querySelector('.tab[data-tab="cuestionario"]')?.click();
+      document.getElementById("formNegocio")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    document.getElementById("btnIrSimuladorGuia").addEventListener("click", () => {
+      document.querySelector('.tab[data-tab="simulador"]')?.click();
+    });
+
+    document.getElementById("btnActivarPrueba").addEventListener("click", async () => {
+      if (!currentUser || !businessId) {
+        mostrarAlerta("Primero completa y guarda el formulario de tu negocio.", "warn");
+        return;
+      }
+      const btn = document.getElementById("btnActivarPrueba");
+      btn.disabled = true;
+      const textoOrig = btn.textContent;
+      btn.textContent = "Generando QR...";
+      try {
+        const idToken = await currentUser.getIdToken();
+        const resp = await fetch("/api/iniciar-prueba", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${idToken}`
+          },
+          body: JSON.stringify({ businessId })
+        });
+        const resData = await resp.json().catch(() => ({}));
+        if (!resp.ok || !resData.ok) {
+          throw new Error(resData.error || "No se pudo iniciar la prueba gratuita.");
+        }
+        mostrarAlerta("Prueba de 30 minutos activada. Escanea el código QR en tu celular para vincular WhatsApp.", "ok");
+      } catch (err) {
+        mostrarAlerta(err.message || "Error al activar prueba gratuita.", "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = textoOrig;
+      }
+    });
+
     document.getElementById("formNegocio").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!currentUser) return;
@@ -2075,7 +2461,8 @@
           });
           businessId = ref.id;
           escucharNegocio(businessId);
-          mostrarAlerta("¡Negocio guardado! Ahora el administrador puede activar tu asistente y habilitarte el enlace QR.", "ok");
+          mostrarAlerta("Negocio guardado. Ahora pulsa 'Activar 30 min gratis y ver QR' en la guía de arriba para vincular tu WhatsApp.", "ok");
+          document.getElementById("onboardGuia")?.scrollIntoView({ behavior: "smooth", block: "start" });
         } else {
           await updateDoc(doc(db, "businesses", businessId), payload);
           mostrarAlerta("Cambios guardados. Tu asistente ya responde con la nueva configuración.", "ok");

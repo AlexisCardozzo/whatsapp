@@ -50,6 +50,24 @@ function extraerTelefono(jid) {
   return (jid || '').split('@')[0].split(':')[0];
 }
 
+function toMillis(val) {
+  if (!val) return 0;
+  if (typeof val.toMillis === 'function') return val.toMillis();
+  if (val instanceof Date) return val.getTime();
+  if (typeof val === 'number') return val;
+  if (typeof val === 'string') {
+    const parsed = Date.parse(val);
+    return Number.isNaN(parsed) ? 0 : parsed;
+  }
+  return 0;
+}
+
+export function esPruebaExpirada(data) {
+  if (!data || data.plan !== 'prueba') return false;
+  const expMs = toMillis(data.pruebaExpiraAt);
+  return expMs > 0 && Date.now() >= expMs;
+}
+
 export class BotManager {
   constructor(db) {
     this.db = db;
@@ -59,6 +77,8 @@ export class BotManager {
     this.baileysVersion = null;
     this.statsTimer = null;
     this.limpiezaTimer = null;
+    this.trialTimer = null;
+    this.expirandoIds = new Set();
   }
 
   async start() {
@@ -90,6 +110,7 @@ export class BotManager {
 
     this.statsTimer = setInterval(() => this.flushStats(), STATS_FLUSH_MS);
     this.limpiezaTimer = setInterval(() => this.limpiarMemoria(), 10 * 60 * 1000);
+    this.trialTimer = setInterval(() => this.verificarPruebasExpiradas(), 15 * 1000);
     console.log(`🤖 BotManager multi-tenant iniciado (máx. ${MAX_SESIONES_ACTIVAS} sesiones simultáneas).`);
   }
 
@@ -116,6 +137,11 @@ export class BotManager {
   }
 
   reconciliarSesion(businessId, data) {
+    if (esPruebaExpirada(data)) {
+      this.expirarPrueba(businessId, data).catch(() => {});
+      return;
+    }
+
     const quiereQR = Boolean(data.qrHabilitado && data.qrToken);
     const debeCorrer = Boolean(data.activo) || quiereQR;
     const existente = this.sesiones.get(businessId);
@@ -311,7 +337,7 @@ export class BotManager {
     sock.ev.on('messages.upsert', ({ messages, type }) => {
       if (type !== 'notify' || session.detenidaManualmente) return;
       const negocio = this.negocios.get(businessId);
-      if (!negocio?.activo) return;
+      if (!negocio?.activo || esPruebaExpirada(negocio)) return;
 
       for (const msg of messages) {
         if (!msg.message) continue;
@@ -384,7 +410,7 @@ export class BotManager {
 
     try {
       const negocio = this.negocios.get(session.businessId);
-      if (!negocio?.activo) return;
+      if (!negocio?.activo || esPruebaExpirada(negocio)) return;
 
       const textoCombinado = textos.join('\n');
       const prevCtx = session.contextos.get(jid) || {};
@@ -553,10 +579,65 @@ export class BotManager {
     }
   }
 
+  async expirarPrueba(businessId, data = {}) {
+    if (this.expirandoIds.has(businessId)) return;
+    this.expirandoIds.add(businessId);
+    try {
+      const token = data.qrToken || '';
+      const nuevoEstadoWA = data.whatsappEstado === 'conectado' ? 'pausado_prueba' : 'desconectado';
+
+      this.negocios.set(businessId, {
+        ...data,
+        activo: false,
+        qrHabilitado: false,
+        plan: 'prueba_vencida',
+        whatsappEstado: nuevoEstadoWA
+      });
+
+      await this.detenerSesion(businessId, 'prueba_expirada');
+
+      if (token) {
+        await this.db.collection('qr_links').doc(token).set(
+          {
+            habilitado: false,
+            estado: 'deshabilitado',
+            qrDataUrl: '',
+            updatedAt: FieldValue.serverTimestamp()
+          },
+          { merge: true }
+        ).catch(() => {});
+      }
+
+      await this.db.collection('businesses').doc(businessId).set(
+        {
+          activo: false,
+          qrHabilitado: false,
+          plan: 'prueba_vencida',
+          whatsappEstado: nuevoEstadoWA,
+          updatedAt: FieldValue.serverTimestamp()
+        },
+        { merge: true }
+      ).catch(() => {});
+
+      console.log(`⏱ [${data.nombre || businessId}] Prueba gratis de 30 min finalizada. Bot apagado automáticamente.`);
+    } finally {
+      this.expirandoIds.delete(businessId);
+    }
+  }
+
+  verificarPruebasExpiradas() {
+    for (const [id, data] of this.negocios.entries()) {
+      if (esPruebaExpirada(data) && (data.activo || data.qrHabilitado || this.sesiones.has(id))) {
+        this.expirarPrueba(id, data).catch(() => {});
+      }
+    }
+  }
+
   async shutdown() {
     if (this.unsubNegocios) this.unsubNegocios();
     if (this.statsTimer) clearInterval(this.statsTimer);
     if (this.limpiezaTimer) clearInterval(this.limpiezaTimer);
+    if (this.trialTimer) clearInterval(this.trialTimer);
     await this.flushStats();
     const ids = [...this.sesiones.keys()];
     await Promise.all(ids.map((id) => this.detenerSesion(id, 'shutdown')));
