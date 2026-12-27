@@ -185,7 +185,7 @@ export async function iniciarModoMultiTenant() {
           if (data.pruebaUsada && !esAdmin) {
             enviarJson(res, 409, {
               ok: false,
-              error: 'Ya utilizaste tu prueba gratuita de 30 minutos. Elige el plan mensual (50.000 Gs/mes) o pago único (1.000.000 Gs) para reactivar.'
+              error: 'Ya utilizaste tu prueba gratuita de 30 minutos. Elige el plan mensual (150.000 Gs/mes) o pago único (1.000.000 Gs) para reactivar.'
             });
             return;
           }
