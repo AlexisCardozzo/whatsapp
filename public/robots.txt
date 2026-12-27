@@ -4,4 +4,4 @@ Disallow: /panel
 Disallow: /admin
 Disallow: /conectar
 
-Sitemap: https://whatsapp-ammf.onrender.com/sitemap.xml
+Sitemap: https://giopy.life/sitemap.xml
