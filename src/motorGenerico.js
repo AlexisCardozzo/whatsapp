@@ -4,7 +4,7 @@ import {
   esSoloEmojis,
   normalizarTexto
 } from '../respuestas.js';
-import { formatearGs, RUBROS } from '../public/rubros.js';
+import { formatearGs, formatearTurnoHorario, obtenerRubro } from '../public/rubros.js';
 
 function saludoPorHora() {
   const hora = new Date().getHours();
@@ -101,8 +101,10 @@ function formatearProductos(productos = []) {
   return validos
     .map((p) => {
       const precioFmt = formatearGs(p.precio);
-      const partes = [p.nombre, precioFmt].filter(Boolean).join(': ');
-      return p.descripcion ? `- ${partes} (${p.descripcion})` : `- ${partes}`;
+      const turnoHor = formatearTurnoHorario(p);
+      const meta = [turnoHor, p.descripcion].filter(Boolean).join(' • ');
+      const base = [p.nombre, precioFmt].filter(Boolean).join(': ');
+      return meta ? `- ${base} (${meta})` : `- ${base}`;
     })
     .join('\n');
 }
@@ -121,29 +123,52 @@ function moduloActivo(negocio, modId) {
   return mods.includes(modId);
 }
 
+function normalizarOrdinales(texto) {
+  return (texto || '')
+    .replace(/\b(?:primer|primero|1er|1ro)\b|\b1\s*[°º]/g, '1')
+    .replace(/\b(?:segundo|2do)\b|\b2\s*[°º]/g, '2')
+    .replace(/\b(?:tercer|tercero|3er|3ro)\b|\b3\s*[°º]/g, '3')
+    .replace(/\b(?:cuarto|4to)\b|\b4\s*[°º]/g, '4')
+    .replace(/\b(?:quinto|5to)\b|\b5\s*[°º]/g, '5')
+    .replace(/\b(?:sexto|6to)\b|\b6\s*[°º]/g, '6')
+    .replace(/\b(?:septimo|7mo)\b|\b7\s*[°º]/g, '7')
+    .replace(/\b(?:octavo|8vo)\b|\b8\s*[°º]/g, '8')
+    .replace(/\b(?:noveno|9no)\b|\b9\s*[°º]/g, '9');
+}
+
 function buscarProductoEspecifico(t, productos = []) {
+  const tNorm = normalizarOrdinales(t);
   let mejor = null;
   let mejorScore = 0;
 
   for (const p of productos) {
-    const nombreNorm = normalizarTexto(p?.nombre || '');
+    const nombreNorm = normalizarOrdinales(normalizarTexto(p?.nombre || ''));
     if (!nombreNorm) continue;
     const palabras = nombreNorm
       .replace(/[^a-z0-9\s]/g, ' ')
       .split(/\s+/)
-      .filter((w) => w.length >= 3 && !['del', 'los', 'las', 'por', 'con', 'para', 'turno'].includes(w));
+      .filter((w) => (w.length >= 3 || /^\d+$/.test(w)) && !['del', 'los', 'las', 'por', 'con', 'para', 'turno'].includes(w));
 
     if (palabras.length === 0) continue;
 
+    // Si el producto tiene número de grado/curso, exigir que coincida el número
+    const numerosProd = palabras.filter((w) => /^\d+$/.test(w));
+    if (numerosProd.length > 0) {
+      const coincideNum = numerosProd.some((n) => new RegExp(`\\b${n}\\b`).test(tNorm));
+      if (!coincideNum) continue;
+    }
+
     let hits = 0;
     for (const w of palabras) {
-      if (t.includes(w) || (w.length >= 5 && contienePalabraAproximada(t, [w], 1))) {
+      if (/^\d+$/.test(w)) {
+        if (new RegExp(`\\b${w}\\b`).test(tNorm)) hits += 2;
+      } else if (tNorm.includes(w) || (w.length >= 5 && contienePalabraAproximada(tNorm, [w], 1))) {
         hits++;
       }
     }
 
-    const score = hits / palabras.length;
-    if (hits >= 1 && score > mejorScore && (hits >= 2 || score >= 0.5 || t.includes(nombreNorm))) {
+    const score = hits / (palabras.length + numerosProd.length);
+    if (hits >= 1 && score > mejorScore && (hits >= 2 || score >= 0.5 || tNorm.includes(nombreNorm))) {
       mejor = p;
       mejorScore = score;
     }
@@ -213,7 +238,7 @@ function esAperturaConsulta(t) {
 }
 
 function construirSugerenciaTemas(negocio) {
-  const rubroInfo = RUBROS[negocio?.rubroId || ''];
+  const rubroInfo = obtenerRubro(negocio?.rubroId || '');
   if (rubroInfo?.respuestas?.temas) {
     return rubroInfo.respuestas.temas;
   }
@@ -353,7 +378,7 @@ function responderSegunRubro(negocio, t, formal, conNombre) {
     }
   }
 
-  if (rubroId === 'educacion') {
+  if (rubroId === 'escuela' || rubroId === 'educacion') {
     if (/(uniforme|remera|pantalon|ropa|medidas)/.test(t) && moduloActivo(negocio, 'uniformes')) {
       return {
         texto: formal
@@ -388,7 +413,7 @@ export function responderPorNegocio(negocio, textoOriginal, contexto = {}) {
   const breve = esBreve(negocio);
   const ultimaRespuesta = contexto.ultimaRespuesta || '';
   const esperandoNombre = Boolean(contexto.esperandoNombre || botPidioNombre(ultimaRespuesta));
-  const rubroInfo = RUBROS[negocio?.rubroId || ''] || null;
+  const rubroInfo = obtenerRubro(negocio?.rubroId || '');
 
   if (!t) return null;
 
@@ -600,11 +625,23 @@ export function responderPorNegocio(negocio, textoOriginal, contexto = {}) {
     }
   }
 
-  // 13. Horarios y días hábiles
+  // 13. Horarios y días hábiles (prioriza horario específico del grado/curso/servicio si lo mencionan!)
   if (
-    /(horario|hora|abren|cierran|atienden|dias habiles|que dias|de que hora|hasta que hora|fin de semana|sabado|domingo|turno manana|turno tarde)/.test(t) ||
+    /(horario|hora|abren|cierran|atienden|dias habiles|que dias|de que hora|hasta que hora|a que hora|entra|sale|fin de semana|sabado|domingo|turno manana|turno tarde|turno noche)/.test(t) ||
     contienePalabraAproximada(t, ['horario', 'horarios', 'atienden'], 1)
   ) {
+    const prodHor = buscarProductoEspecifico(t, negocio?.productos || []);
+    if (prodHor) {
+      const th = formatearTurnoHorario(prodHor);
+      if (th) {
+        return {
+          texto: `${prodHor.nombre}: ${th}.`,
+          tema: 'horarios',
+          categoria: 'Interesado',
+          nombreExtraido
+        };
+      }
+    }
     const infoHorarios = formatearHorarios(negocio);
     if (infoHorarios) {
       return {
@@ -703,13 +740,15 @@ export function responderPorNegocio(negocio, textoOriginal, contexto = {}) {
     }
   }
 
-  // 18. Producto específico antes de listar todo el catálogo
+  // 18. Producto específico antes de listar todo el catálogo (incluye turno y horario!)
   const productoMatch = buscarProductoEspecifico(t, negocio?.productos || []);
   if (productoMatch) {
     const precioFmt = formatearGs(productoMatch.precio) || 'consultar precio';
-    const detalle = productoMatch.descripcion ? ` (${productoMatch.descripcion})` : '';
+    const th = formatearTurnoHorario(productoMatch);
+    const meta = [th, productoMatch.descripcion].filter(Boolean).join(' • ');
+    const detalle = meta ? ` (${meta})` : '';
     return {
-      texto: `${productoMatch.nombre}: ${precioFmt}${detalle}.`,
+      texto: `${productoMatch.nombre}${detalle}: ${precioFmt}.`,
       tema: 'producto',
       categoria: 'Muy interesado',
       nombreExtraido

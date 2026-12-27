@@ -27,7 +27,7 @@
       <div class="row-between">
         <div>
           <h1 id="tituloNegocio">Configura tu negocio</h1>
-          <p class="muted" id="subtituloEstado" style="margin:0;">Elige tu rubro, activa las opciones que necesitas y ajusta tus precios en Gs.</p>
+          <p class="muted" id="subtituloEstado" style="margin:0;">Elige tu rubro, toca lo que ofreces y ajusta turno, horario y precio en Gs.</p>
         </div>
         <div class="row">
           <span class="badge badge-neutral" id="badgeActivo">Pendiente</span>
@@ -72,19 +72,14 @@
     <!-- Tab: Cuestionario -->
     <section id="vistaCuestionario" class="card">
       <form id="formNegocio">
-        <!-- PASO 1: Rubro -->
+        <!-- PASO 1: Rubro (sin mezclar escuelas/institutos/universidades) -->
         <h2 style="margin-bottom:4px;">1. Elige tu rubro</h2>
-        <p class="small" style="margin-top:0;">Al elegir un rubro te mostramos las funciones justas para activar con un clic.</p>
+        <p class="small" style="margin-top:0;">Cada rubro tiene sus propias opciones listas para activar con un clic.</p>
         <div class="rubro-grid" id="rubroGrid"></div>
 
         <!-- Módulos multi-select del rubro -->
         <div id="bloqueModulos" class="hidden" style="margin-top:12px;">
-          <div class="row-between" style="margin-bottom:8px;">
-            <label style="margin:0;">¿Qué quieres automatizar? (Selección múltiple)</label>
-            <button type="button" class="btn btn-secondary btn-sm" id="btnAplicarSugeridos">
-              + Cargar ejemplos de este rubro
-            </button>
-          </div>
+          <label style="margin-bottom:8px;">¿Qué quieres activar en tu asistente? (Selección múltiple)</label>
           <div class="pill-list" id="modulosChips"></div>
         </div>
 
@@ -124,14 +119,22 @@
           </div>
         </div>
 
-        <!-- PASO 3: Precios con control deslizante Gs -->
-        <div class="section-title">3. Precios y servicios (Gs)</div>
-        <p class="small" style="margin-top:0;">Ajusta cada precio deslizando la barra o escribiendo el monto exacto en <strong>Gs</strong>.</p>
-        <div id="listaProductos"></div>
-        <button class="btn btn-secondary btn-sm" id="btnAddProducto" type="button">+ Agregar ítem</button>
+        <!-- PASO 3: Catálogo click-only + turno/horario + barra Gs -->
+        <div class="section-title">3. ¿Qué ofreces? (Toca para agregar sin escribir)</div>
+        <p class="small" style="margin-top:0;">Toca cada opción que ofrece tu negocio y ajusta su <strong>turno</strong>, <strong>horario</strong> y <strong>precio en Gs</strong>.</p>
 
-        <!-- PASO 4: Horarios -->
-        <div class="section-title">4. Días hábiles y horarios</div>
+        <div id="bloqueCatalogo" class="hidden" style="margin-bottom:14px;">
+          <div class="pill-list" id="catalogoChips"></div>
+        </div>
+
+        <div id="listaProductos"></div>
+
+        <div class="row" style="margin-top:8px;">
+          <button class="btn btn-secondary btn-sm" id="btnAddProductoManual" type="button">+ Agregar otro ítem manual</button>
+        </div>
+
+        <!-- PASO 4: Días y horario general de atención con selectores de hora -->
+        <div class="section-title">4. Días hábiles y horario general de atención</div>
         <div class="field">
           <div class="pill-list" id="diasCheckboxes">
             <label class="day-check"><input type="checkbox" value="Lunes" /> Lun</label>
@@ -143,12 +146,21 @@
             <label class="day-check"><input type="checkbox" value="Domingo" /> Dom</label>
           </div>
         </div>
-        <div class="field">
-          <label for="horarios">Horario de atención</label>
-          <input id="horarios" placeholder="Ej: 08:00 a 18:00 hs (Sábados 09:00 a 13:00 hs)" />
+        <div class="time-row" style="margin-bottom:10px;">
+          <button type="button" class="catalog-chip" data-preset="07:00-11:00">Mañana (07:00 a 11:00)</button>
+          <button type="button" class="catalog-chip" data-preset="13:00-17:00">Tarde (13:00 a 17:00)</button>
+          <button type="button" class="catalog-chip" data-preset="08:00-18:00">Todo el día (08:00 a 18:00)</button>
+          <button type="button" class="catalog-chip" data-preset="18:00-22:00">Noche (18:00 a 22:00)</button>
+        </div>
+        <div class="time-row">
+          <span class="small">Desde:</span>
+          <input type="time" id="horaGeneralInicio" value="07:00" />
+          <span class="small">Hasta:</span>
+          <input type="time" id="horaGeneralFin" value="17:00" />
+          <span class="small" id="previewHorarioGeneral" style="color:#6ee7b7;font-weight:600;"></span>
         </div>
 
-        <!-- PASO 5: Secciones opcionales plegables (para no abrumar) -->
+        <!-- PASO 5: Secciones opcionales plegables -->
         <details class="extra-box" id="secPagos">
           <summary>Pagos, envíos y requisitos (opcional)</summary>
           <div class="grid-2">
@@ -162,8 +174,8 @@
             </div>
           </div>
           <div class="field" style="margin-bottom:0;">
-            <label for="requisitos">Requisitos para turno, pedido o inscripción</label>
-            <textarea id="requisitos" placeholder="Ej: Nombre completo, servicio/producto y día deseado."></textarea>
+            <label for="requisitos">Requisitos para cupo, turno, pedido o inscripción</label>
+            <textarea id="requisitos" placeholder="Ej: CI, comprobante de pago, etc."></textarea>
           </div>
         </details>
 
@@ -186,7 +198,7 @@
             </div>
             <div class="field">
               <label for="mensajeBienvenida">Saludo de bienvenida personalizado</label>
-              <input id="mensajeBienvenida" placeholder="Vacío = saludo automático natural" />
+              <input id="mensajeBienvenida" placeholder="Vacío = saludo automático según tu rubro" />
             </div>
           </div>
           <div class="grid-2">
@@ -253,7 +265,14 @@
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
     import { firebaseConfig, ADMIN_EMAIL } from "/firebase-config.js";
-    import { RUBROS, LISTA_RUBROS, formatearGs } from "/rubros.js";
+    import {
+      RUBROS,
+      LISTA_RUBROS,
+      TURNOS_HORARIO,
+      LISTA_TURNOS,
+      obtenerRubro,
+      formatearGs
+    } from "/rubros.js";
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -271,13 +290,35 @@
     const rubroGrid = document.getElementById("rubroGrid");
     const bloqueModulos = document.getElementById("bloqueModulos");
     const modulosChips = document.getElementById("modulosChips");
+    const bloqueCatalogo = document.getElementById("bloqueCatalogo");
+    const catalogoChips = document.getElementById("catalogoChips");
     const listaProductos = document.getElementById("listaProductos");
     const listaFaqs = document.getElementById("listaFaqs");
+    const horaGeneralInicio = document.getElementById("horaGeneralInicio");
+    const horaGeneralFin = document.getElementById("horaGeneralFin");
+    const previewHorarioGeneral = document.getElementById("previewHorarioGeneral");
 
     function mostrarAlerta(msg, tipo = "info") {
       alerta.textContent = msg;
       alerta.className = `alert alert-${tipo}`;
     }
+
+    function actualizarPreviewHorario() {
+      const ini = horaGeneralInicio.value;
+      const fin = horaGeneralFin.value;
+      previewHorarioGeneral.textContent = ini && fin ? `${ini} a ${fin} hs` : "";
+    }
+
+    horaGeneralInicio.addEventListener("input", actualizarPreviewHorario);
+    horaGeneralFin.addEventListener("input", actualizarPreviewHorario);
+    document.querySelectorAll("[data-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const [ini, fin] = btn.dataset.preset.split("-");
+        horaGeneralInicio.value = ini;
+        horaGeneralFin.value = fin;
+        actualizarPreviewHorario();
+      });
+    });
 
     function parsePrecioNumerico(valor) {
       if (typeof valor === "number" && Number.isFinite(valor)) return valor;
@@ -290,6 +331,14 @@
       if (num > 2000000) return { max: 10000000, step: 100000 };
       if (num > 500000) return { max: 2000000, step: 25000 };
       return { max: 500000, step: 5000 };
+    }
+
+    function obtenerNombresProductosActuales() {
+      return new Set(
+        [...document.querySelectorAll(".prod-row")]
+          .map((r) => (r.dataset.nombre || r.querySelector(".p-nombre")?.value || "").trim().toLowerCase())
+          .filter(Boolean)
+      );
     }
 
     function renderRubrosGrid() {
@@ -310,7 +359,7 @@
     }
 
     function renderModulos(rubroId) {
-      const rubro = RUBROS[rubroId];
+      const rubro = obtenerRubro(rubroId);
       if (!rubro) {
         bloqueModulos.classList.add("hidden");
         return;
@@ -341,71 +390,180 @@
       });
     }
 
+    function renderCatalogoChips(rubroId) {
+      const rubro = obtenerRubro(rubroId);
+      if (!rubro || !Array.isArray(rubro.catalogoPredefinido)) {
+        bloqueCatalogo.classList.add("hidden");
+        return;
+      }
+      bloqueCatalogo.classList.remove("hidden");
+      catalogoChips.innerHTML = "";
+      const existentes = obtenerNombresProductosActuales();
+
+      rubro.catalogoPredefinido.forEach((item) => {
+        const yaEsta = existentes.has(item.nombre.toLowerCase());
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "catalog-chip" + (yaEsta ? " added" : "");
+        btn.textContent = yaEsta ? `✓ ${item.nombre}` : `+ ${item.nombre}`;
+        btn.addEventListener("click", () => {
+          if (yaEsta) {
+            // Permitir agregar otro turno del mismo grado/curso con un clic
+            crearFilaProducto({ ...item }, false);
+          } else {
+            crearFilaProducto({ ...item }, false);
+          }
+          renderCatalogoChips(rubroSeleccionado);
+        });
+        catalogoChips.appendChild(btn);
+      });
+    }
+
     function seleccionarRubro(rubroId, aplicarDefaults = false) {
       rubroSeleccionado = rubroId;
-      const rubro = RUBROS[rubroId];
+      const rubro = obtenerRubro(rubroId);
       if (aplicarDefaults && rubro) {
         modulosActivos = rubro.modulos.filter((m) => m.default).map((m) => m.id);
+        // Cargar FAQs sugeridas si aún no hay ninguna
+        if (document.querySelectorAll(".faq-row").length === 0 && rubro.faqsSugeridas?.length) {
+          rubro.faqsSugeridas.forEach((f) => crearFilaFaq(f));
+        }
+        // Rellenar requisitos si estaba vacío
+        const reqEl = document.getElementById("requisitos");
+        if (!reqEl.value.trim() && rubro.requisitosDefault) {
+          reqEl.value = rubro.requisitosDefault;
+        }
       }
       renderRubrosGrid();
       renderModulos(rubroId);
+      renderCatalogoChips(rubroId);
     }
 
-    document.getElementById("btnAplicarSugeridos").addEventListener("click", () => {
-      const rubro = RUBROS[rubroSeleccionado];
-      if (!rubro) return;
-
-      // Agregar productos sugeridos si la lista está vacía o solo tiene filas vacías
-      const existentes = [...document.querySelectorAll(".prod-row")]
-        .filter((r) => r.querySelector(".p-nombre").value.trim());
-      if (existentes.length === 0) {
-        listaProductos.innerHTML = "";
-        rubro.productosSugeridos.forEach((p) => crearFilaProducto(p));
-      } else {
-        rubro.productosSugeridos.forEach((p) => crearFilaProducto(p));
-      }
-
-      // Agregar FAQs sugeridas si aún no existen
-      if (document.querySelectorAll(".faq-row").length === 0 && rubro.faqsSugeridas?.length) {
-        rubro.faqsSugeridas.forEach((f) => crearFilaFaq(f));
-      }
-
-      // Rellenar requisitos si estaba vacío
-      const reqEl = document.getElementById("requisitos");
-      if (!reqEl.value.trim() && rubro.requisitosDefault) {
-        reqEl.value = rubro.requisitosDefault;
-      }
-
-      mostrarAlerta(`Se cargaron ejemplos para "${rubro.nombre}". Ajusta los precios en Gs y guarda.`, "ok");
-    });
-
-    function crearFilaProducto(item = { nombre: "", precio: 50000, descripcion: "" }) {
-      const numInicial = parsePrecioNumerico(item.precio);
+    function crearFilaProducto(item = {}, esManual = false) {
+      const numInicial = parsePrecioNumerico(item.precio ?? 50000);
       const escala = escalaParaMonto(numInicial);
+      const turnoInicial = item.turno && TURNOS_HORARIO[item.turno]
+        ? item.turno
+        : (obtenerRubro(rubroSeleccionado)?.usaTurnoHorario ? "manana" : "unico");
+      const turnoDef = TURNOS_HORARIO[turnoInicial];
+      const horaIni = item.horaInicio ?? turnoDef.horaInicio;
+      const horaFin = item.horaFin ?? turnoDef.horaFin;
 
       const div = document.createElement("div");
       div.className = "list-item prod-row";
+      div.dataset.nombre = item.nombre || "";
 
-      const grid = document.createElement("div");
-      grid.className = "grid-2";
+      // Cabecera: si viene del catálogo, muestra etiqueta limpia sin obligar a escribir
+      const topRow = document.createElement("div");
+      topRow.className = "row-between";
+      topRow.style.marginBottom = "10px";
 
-      const fNombre = document.createElement("div");
-      fNombre.className = "field";
-      fNombre.style.marginBottom = "8px";
-      fNombre.innerHTML = `<label>Producto o servicio</label><input type="text" class="p-nombre" placeholder="Ej: Matrícula / Corte / Menú" />`;
-      fNombre.querySelector("input").value = item.nombre || "";
+      if (esManual || !item.nombre) {
+        const inputWrap = document.createElement("div");
+        inputWrap.className = "grid-2";
+        inputWrap.style.flex = "1";
+        inputWrap.innerHTML = `
+          <div><input type="text" class="p-nombre" placeholder="Nombre del ítem" /></div>
+          <div><input type="text" class="p-desc" placeholder="Detalle corto (opcional)" /></div>
+        `;
+        inputWrap.querySelector(".p-nombre").value = item.nombre || "";
+        inputWrap.querySelector(".p-desc").value = item.descripcion || "";
+        inputWrap.querySelector(".p-nombre").addEventListener("input", (e) => {
+          div.dataset.nombre = e.target.value.trim();
+        });
+        topRow.appendChild(inputWrap);
+      } else {
+        const titleWrap = document.createElement("div");
+        const title = document.createElement("div");
+        title.className = "item-title-pill";
+        title.textContent = item.nombre;
+        const hiddenDesc = document.createElement("input");
+        hiddenDesc.type = "hidden";
+        hiddenDesc.className = "p-desc";
+        hiddenDesc.value = item.descripcion || "";
+        const hiddenNombre = document.createElement("input");
+        hiddenNombre.type = "hidden";
+        hiddenNombre.className = "p-nombre";
+        hiddenNombre.value = item.nombre;
+        titleWrap.appendChild(title);
+        if (item.descripcion) {
+          const sub = document.createElement("span");
+          sub.className = "small";
+          sub.textContent = item.descripcion;
+          titleWrap.appendChild(sub);
+        }
+        titleWrap.appendChild(hiddenNombre);
+        titleWrap.appendChild(hiddenDesc);
+        topRow.appendChild(titleWrap);
+      }
 
-      const fDesc = document.createElement("div");
-      fDesc.className = "field";
-      fDesc.style.marginBottom = "8px";
-      fDesc.innerHTML = `<label>Detalle corto</label><input type="text" class="p-desc" placeholder="Ej: Turno tarde / Mensual" />`;
-      fDesc.querySelector("input").value = item.descripcion || "";
+      const btnDel = document.createElement("button");
+      btnDel.type = "button";
+      btnDel.className = "btn btn-danger btn-sm";
+      btnDel.textContent = "Quitar";
+      btnDel.addEventListener("click", () => {
+        div.remove();
+        renderCatalogoChips(rubroSeleccionado);
+      });
+      topRow.appendChild(btnDel);
+      div.appendChild(topRow);
 
-      grid.appendChild(fNombre);
-      grid.appendChild(fDesc);
-      div.appendChild(grid);
+      // Selector de Turno + Horario desde/hasta (auto-rellenado y ajustable)
+      const timeRow = document.createElement("div");
+      timeRow.className = "time-row";
+      timeRow.style.marginBottom = "10px";
 
-      // Control deslizante de precio en Gs (tipo volumen)
+      const selTurno = document.createElement("select");
+      selTurno.className = "p-turno";
+      LISTA_TURNOS.forEach((tObj) => {
+        const op = document.createElement("option");
+        op.value = tObj.id;
+        op.textContent = tObj.label;
+        if (tObj.id === turnoInicial) op.selected = true;
+        selTurno.appendChild(op);
+      });
+
+      const hoursWrap = document.createElement("div");
+      hoursWrap.className = "time-row";
+      if (turnoInicial === "unico") hoursWrap.classList.add("hidden");
+
+      const lblDesde = document.createElement("span");
+      lblDesde.className = "small";
+      lblDesde.textContent = "de";
+      const inpIni = document.createElement("input");
+      inpIni.type = "time";
+      inpIni.className = "p-hora-ini";
+      inpIni.value = horaIni;
+      const lblHasta = document.createElement("span");
+      lblHasta.className = "small";
+      lblHasta.textContent = "a";
+      const inpFin = document.createElement("input");
+      inpFin.type = "time";
+      inpFin.className = "p-hora-fin";
+      inpFin.value = horaFin;
+      hoursWrap.appendChild(lblDesde);
+      hoursWrap.appendChild(inpIni);
+      hoursWrap.appendChild(lblHasta);
+      hoursWrap.appendChild(inpFin);
+
+      selTurno.addEventListener("change", () => {
+        const t = TURNOS_HORARIO[selTurno.value];
+        if (!t || t.id === "unico") {
+          hoursWrap.classList.add("hidden");
+          inpIni.value = "";
+          inpFin.value = "";
+        } else {
+          hoursWrap.classList.remove("hidden");
+          inpIni.value = t.horaInicio;
+          inpFin.value = t.horaFin;
+        }
+      });
+
+      timeRow.appendChild(selTurno);
+      timeRow.appendChild(hoursWrap);
+      div.appendChild(timeRow);
+
+      // Barra deslizante Gs (tipo volumen)
       const gsBox = document.createElement("div");
       gsBox.className = "gs-box";
 
@@ -413,7 +571,7 @@
       gsTop.className = "gs-top";
       const lblGs = document.createElement("span");
       lblGs.className = "small";
-      lblGs.textContent = "Precio (Gs)";
+      lblGs.textContent = "Gs";
       const badgeGs = document.createElement("span");
       badgeGs.className = "gs-badge";
       badgeGs.textContent = numInicial > 0 ? formatearGs(numInicial) : "0 Gs";
@@ -453,13 +611,6 @@
         selEscala.appendChild(option);
       });
 
-      const btnDel = document.createElement("button");
-      btnDel.type = "button";
-      btnDel.className = "btn btn-danger btn-sm";
-      btnDel.style.marginLeft = "auto";
-      btnDel.textContent = "Quitar";
-      btnDel.addEventListener("click", () => div.remove());
-
       const actualizarTexto = (n) => {
         badgeGs.textContent = n > 0 ? formatearGs(n) : "0 Gs";
       };
@@ -492,7 +643,6 @@
 
       controls.appendChild(numInput);
       controls.appendChild(selEscala);
-      controls.appendChild(btnDel);
 
       gsBox.appendChild(gsTop);
       gsBox.appendChild(slider);
@@ -529,7 +679,9 @@
       listaFaqs.appendChild(div);
     }
 
-    document.getElementById("btnAddProducto").addEventListener("click", () => crearFilaProducto());
+    document.getElementById("btnAddProductoManual").addEventListener("click", () => {
+      crearFilaProducto({ nombre: "", precio: 50000, turno: "unico" }, true);
+    });
     document.getElementById("btnAddFaq").addEventListener("click", () => crearFilaFaq());
 
     document.querySelectorAll(".tab[data-tab]").forEach((btn) => {
@@ -554,25 +706,22 @@
     });
 
     function rellenarFormulario(data) {
-      if (data.rubroId && RUBROS[data.rubroId]) {
-        rubroSeleccionado = data.rubroId;
+      if (data.rubroId && obtenerRubro(data.rubroId)) {
+        rubroSeleccionado = data.rubroId === "educacion" ? "escuela" : data.rubroId;
+        const r = obtenerRubro(rubroSeleccionado);
         modulosActivos = Array.isArray(data.modulosActivos)
           ? [...data.modulosActivos]
-          : RUBROS[data.rubroId].modulos.filter((m) => m.default).map((m) => m.id);
+          : r.modulos.filter((m) => m.default).map((m) => m.id);
       } else {
-        // Intentar deducir rubro desde texto antiguo
-        const r = (data.rubro || "").toLowerCase();
-        if (/(escuela|colegio|instituto|universidad|educat)/.test(r)) {
-          rubroSeleccionado = "educacion";
-        } else if (/(clinica|consultorio|odonto|lab)/.test(r)) {
-          rubroSeleccionado = "clinica";
-        }
+        const rTxt = (data.rubro || "").toLowerCase();
+        if (/(universidad)/.test(rTxt)) rubroSeleccionado = "universidad";
+        else if (/(instituto|curso)/.test(rTxt)) rubroSeleccionado = "instituto";
+        else if (/(escuela|colegio|educat)/.test(rTxt)) rubroSeleccionado = "escuela";
+        else if (/(clinica|consultorio|odonto|lab)/.test(rTxt)) rubroSeleccionado = "clinica";
         if (rubroSeleccionado && RUBROS[rubroSeleccionado]) {
           modulosActivos = RUBROS[rubroSeleccionado].modulos.filter((m) => m.default).map((m) => m.id);
         }
       }
-      renderRubrosGrid();
-      renderModulos(rubroSeleccionado);
 
       document.getElementById("nombre").value = data.nombre || "";
       document.getElementById("ciudad").value = data.ciudad || "";
@@ -580,7 +729,6 @@
       document.getElementById("direccion").value = data.direccion || "";
       document.getElementById("mapsUrl").value = data.mapsUrl || "";
       document.getElementById("descripcion").value = data.descripcion || "";
-      document.getElementById("horarios").value = data.horarios || "";
       document.getElementById("mediosPago").value = data.mediosPago || "";
       document.getElementById("envios").value = data.envios || "";
       document.getElementById("requisitos").value = data.requisitos || "";
@@ -590,6 +738,18 @@
       document.getElementById("mensajeBienvenida").value = data.mensajeBienvenida || "";
       document.getElementById("mensajeFallback").value = data.mensajeFallback || "";
 
+      // Horario general con selectores de hora
+      if (data.horaGeneralInicio) horaGeneralInicio.value = data.horaGeneralInicio;
+      if (data.horaGeneralFin) horaGeneralFin.value = data.horaGeneralFin;
+      if (!data.horaGeneralInicio && data.horarios) {
+        const match = data.horarios.match(/(\d{2}:\d{2})\s*a\s*(\d{2}:\d{2})/);
+        if (match) {
+          horaGeneralInicio.value = match[1];
+          horaGeneralFin.value = match[2];
+        }
+      }
+      actualizarPreviewHorario();
+
       const dias = Array.isArray(data.diasHabiles) ? data.diasHabiles : [];
       document.querySelectorAll("#diasCheckboxes input[type=checkbox]").forEach((cb) => {
         cb.checked = dias.includes(cb.value);
@@ -597,15 +757,17 @@
 
       listaProductos.innerHTML = "";
       if (Array.isArray(data.productos) && data.productos.length > 0) {
-        data.productos.forEach((p) => crearFilaProducto(p));
-      } else {
-        crearFilaProducto();
+        data.productos.forEach((p) => crearFilaProducto(p, false));
       }
 
       listaFaqs.innerHTML = "";
       if (Array.isArray(data.faqs) && data.faqs.length > 0) {
         data.faqs.forEach((f) => crearFilaFaq(f));
       }
+
+      renderRubrosGrid();
+      renderModulos(rubroSeleccionado);
+      renderCatalogoChips(rubroSeleccionado);
     }
 
     function actualizarResumenEstado(data) {
@@ -653,13 +815,19 @@
       const productos = [...document.querySelectorAll(".prod-row")]
         .map((row) => {
           const num = parsePrecioNumerico(row.querySelector(".p-precio").value);
+          const turno = row.querySelector(".p-turno")?.value || "unico";
+          const horaInicio = turno !== "unico" ? (row.querySelector(".p-hora-ini")?.value || "") : "";
+          const horaFin = turno !== "unico" ? (row.querySelector(".p-hora-fin")?.value || "") : "";
           return {
-            nombre: row.querySelector(".p-nombre").value.trim(),
+            nombre: (row.querySelector(".p-nombre")?.value || row.dataset.nombre || "").trim(),
             precio: num > 0 ? formatearGs(num) : "",
-            descripcion: row.querySelector(".p-desc").value.trim()
+            descripcion: (row.querySelector(".p-desc")?.value || "").trim(),
+            turno,
+            horaInicio,
+            horaFin
           };
         })
-        .filter((p) => p.nombre || p.precio);
+        .filter((p) => p.nombre);
 
       const faqs = [...document.querySelectorAll(".faq-row")]
         .map((row) => ({
@@ -672,7 +840,11 @@
       const diasHabiles = [...document.querySelectorAll("#diasCheckboxes input[type=checkbox]:checked")]
         .map((cb) => cb.value);
 
-      const rubroNombre = RUBROS[rubroSeleccionado]?.nombre || "Comercio general";
+      const ini = horaGeneralInicio.value;
+      const fin = horaGeneralFin.value;
+      const horarios = ini && fin ? `${ini} a ${fin} hs` : "";
+
+      const rubroNombre = obtenerRubro(rubroSeleccionado)?.nombre || "Comercio general";
 
       return {
         rubroId: rubroSeleccionado,
@@ -686,7 +858,9 @@
         descripcion: document.getElementById("descripcion").value.trim(),
         productos,
         diasHabiles,
-        horarios: document.getElementById("horarios").value.trim(),
+        horaGeneralInicio: ini,
+        horaGeneralFin: fin,
+        horarios,
         mediosPago: document.getElementById("mediosPago").value.trim(),
         envios: document.getElementById("envios").value.trim(),
         requisitos: document.getElementById("requisitos").value.trim(),
@@ -807,6 +981,7 @@
       }
 
       renderRubrosGrid();
+      actualizarPreviewHorario();
 
       const params = new URLSearchParams(window.location.search);
       const idParam = params.get("id");
@@ -822,11 +997,8 @@
         if (!snap.empty) {
           businessId = snap.docs[0].id;
           escucharNegocio(businessId);
-        } else {
-          crearFilaProducto();
         }
       } catch (err) {
-        crearFilaProducto();
         mostrarAlerta("No se pudo cargar tu negocio todavía: " + (err.message || err.code), "warn");
       }
     });

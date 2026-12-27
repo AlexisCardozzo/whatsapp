@@ -420,8 +420,8 @@
         ownerUid: currentUser.uid,
         ownerEmail: currentUser.email || "",
         nombre: "NSL School",
-        rubroId: "educacion",
-        rubro: "Colegios, escuelas, institutos y universidades",
+        rubroId: "escuela",
+        rubro: "Escuelas y Colegios",
         modulosActivos: ["inscripciones", "aranceles", "horarios", "requisitos", "uniformes", "visitas", "pagos"],
         ciudad: "Capiatá, Paraguay",
         direccion: "Capiatá, Paraguay",
@@ -429,10 +429,13 @@
         telefonoContacto: "0994841328",
         descripcion: "Educación con Sistema Tradicional y Nuevo Sistema (Inglés + Nuevas Tecnologías) para Nivel Inicial (Prejardín, Jardín y Preescolar) y EEB (1° a 6° grado).",
         productos: [
-          { nombre: "Matrícula (todos los niveles)", precio: "100.000 Gs", descripcion: "Pago único de inscripción" },
-          { nombre: "Nivel Inicial (Prejardín, Jardín y Preescolar)", precio: "250.000 Gs/mes", descripcion: "Referencia promocional 12.500 Gs/día (no adicional)" },
-          { nombre: "EEB Tradicional (1° a 6° grado)", precio: "150.000 Gs/mes", descripcion: "Según disponibilidad de vacantes" },
-          { nombre: "EEB Nuevo Sistema (Inglés + Nuevas Tecnologías)", precio: "200.000 Gs/mes", descripcion: "1° a 6° grado según disponibilidad" }
+          { nombre: "Matrícula", precio: "100.000 Gs", turno: "unico", horaInicio: "", horaFin: "", descripcion: "Pago único anual" },
+          { nombre: "Prejardín", precio: "250.000 Gs", turno: "tarde", horaInicio: "13:00", horaFin: "16:30", descripcion: "Nivel Inicial" },
+          { nombre: "Jardín", precio: "250.000 Gs", turno: "tarde", horaInicio: "13:00", horaFin: "16:30", descripcion: "Nivel Inicial" },
+          { nombre: "Preescolar", precio: "250.000 Gs", turno: "tarde", horaInicio: "13:00", horaFin: "16:30", descripcion: "Nivel Inicial" },
+          { nombre: "1° grado", precio: "200.000 Gs", turno: "tarde", horaInicio: "13:00", horaFin: "17:00", descripcion: "Nuevo Sistema" },
+          { nombre: "2° grado", precio: "200.000 Gs", turno: "tarde", horaInicio: "13:00", horaFin: "17:00", descripcion: "Nuevo Sistema" },
+          { nombre: "3° a 6° grado", precio: "200.000 Gs", turno: "manana", horaInicio: "07:00", horaFin: "11:00", descripcion: "Nuevo Sistema" }
         ],
         diasHabiles: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes"],
         horarios: "Nivel Inicial: 13:00 a 16:30 hs | EEB 1° y 2°: 13:00 a 17:00 hs | EEB 3° a 6°: 07:00 a 11:00 hs.",

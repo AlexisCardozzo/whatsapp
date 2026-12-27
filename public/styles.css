@@ -595,3 +595,54 @@ details.extra-box summary {
 details.extra-box[open] summary {
   margin-bottom: 12px;
 }
+
+.catalog-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid #334155;
+  background: var(--bg-elevated);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color .15s, background .15s, transform .05s;
+}
+
+.catalog-chip:hover {
+  border-color: var(--primary);
+  background: rgba(16, 185, 129, 0.14);
+}
+
+.catalog-chip.added {
+  border-color: var(--primary);
+  background: rgba(16, 185, 129, 0.22);
+  color: #6ee7b7;
+}
+
+.time-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.time-row input[type="time"] {
+  width: auto;
+  padding: 7px 10px;
+  font-size: 13px;
+}
+
+.time-row select {
+  width: auto;
+  padding: 7px 10px;
+  font-size: 13px;
+}
+
+.item-title-pill {
+  font-size: 15px;
+  font-weight: 700;
+  color: #f8fafc;
+}
