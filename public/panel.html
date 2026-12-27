@@ -84,6 +84,7 @@
             </div>
           </div>
           <p class="small" style="margin:10px 0 0;">Tu prueba gratuita de 30 minutos finalizó y el asistente se pausó automáticamente. Solicita la activación de tu plan al administrador para volver a encenderlo.</p>
+          <a class="btn btn-whatsapp btn-full btn-ya-pague" style="margin-top:12px;" target="_blank" rel="noopener" href="#">Ya pagué — avisar por WhatsApp</a>
         </div>
       </div>
 
@@ -152,6 +153,7 @@
               <div style="color:#64748b;font-weight:500;margin:3px 0;">o</div>
               <div>1.000.000 Gs pago único</div>
             </div>
+            <a class="btn btn-whatsapp btn-full btn-sm btn-ya-pague" target="_blank" rel="noopener" href="#" style="margin-top:2px;">Ya pagué — avisar por WhatsApp</a>
           </div>
 
           <div class="iphone-homebar" style="margin-top:auto;" aria-hidden="true"></div>
@@ -1984,6 +1986,14 @@
       trialCountdownTimer = setInterval(pintarTick, 1000);
     }
 
+    const WA_ADMIN_NUMERO = "595987195152";
+
+    function actualizarLinksPago(nombreNegocio) {
+      const texto = `Hola, ya pagué mi plan para activar mi asistente de WhatsApp. Mi negocio: ${nombreNegocio || "sin nombre"}. Quiero que habiliten mi cuenta.`;
+      const href = `https://wa.me/${WA_ADMIN_NUMERO}?text=${encodeURIComponent(texto)}`;
+      document.querySelectorAll(".btn-ya-pague").forEach((el) => { el.href = href; });
+    }
+
     function actualizarGuiaCelular(data = {}) {
       const oBadge = document.getElementById("onboardBadge");
       const oTitle = document.getElementById("onboardTitle");
@@ -2018,6 +2028,7 @@
         oDesc.textContent = "El asistente se apagó automáticamente. Elige un plan para volver a activarlo sin perder tu configuración.";
         paywall.classList.remove("hidden");
         mostrarEstadoCelular("phoneStateExpired");
+        actualizarLinksPago(data.nombre);
         escucharQrEnVivoGuia("");
         return;
       }
