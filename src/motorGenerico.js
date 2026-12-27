@@ -17,7 +17,7 @@ function espejarSaludo(t) {
   if (/buenos dias|buen dia/.test(t)) return 'Buenos días';
   if (/buenas tardes/.test(t)) return 'Buenas tardes';
   if (/buenas noches/.test(t)) return 'Buenas noches';
-  if (/que tal/.test(t)) return '¡Hola! Todo bien';
+  if (/que tal/.test(t)) return 'Hola, todo bien';
   if (/^hola|^holis|^hey/.test(t)) return 'Hola';
   if (/^buenas/.test(t)) return 'Buenas';
   return saludoPorHora();
