@@ -37,7 +37,26 @@ export const RUBROS = {
       }
     ],
     requisitosDefault: '1) Fotocopia de CI del alumno/a. 2) Partida de nacimiento. 3) CI de los tutores. 4) Formulario de inscripción. 5) Abono de matrícula.',
-    flujoReserva: 'visita'
+    flujoReserva: 'visita',
+    respuestas: {
+      saludoSinNombre: [
+        '¡{saludo}! Gracias por escribir a {negocio}. ¿Con quién tengo el gusto?',
+        '¡{saludo}! Bienvenido/a a {negocio}. ¿Para qué grado, nivel o curso estás consultando?'
+      ],
+      saludoConNombre: [
+        '¡{saludo}{conNombre}! ¿En qué te ayudamos hoy en {negocio}?',
+        '¡{saludo}{conNombre}! ¿Consultás por inscripciones, aranceles o turnos?'
+      ],
+      trasNombre: [
+        '¡Mucho gusto, {nombre}! ¿Para qué grado, nivel o curso estás buscando lugar?',
+        '¡Qué bueno conocerte, {nombre}! ¿Querés info de inscripciones, aranceles u horarios?'
+      ],
+      aperturaConsulta: [
+        '¡Claro{conNombre}! Contame, ¿para qué nivel o curso necesitás información?',
+        '¡Con gusto{conNombre}! Decime qué duda tenés sobre {negocio}.'
+      ],
+      temas: 'inscripciones, aranceles, horarios o requisitos'
+    }
   },
 
   clinica: {
@@ -72,7 +91,26 @@ export const RUBROS = {
       }
     ],
     requisitosDefault: 'Nombre completo del paciente, número de CI, especialidad o estudio y día/turno preferido.',
-    flujoReserva: 'turno'
+    flujoReserva: 'turno',
+    respuestas: {
+      saludoSinNombre: [
+        '{saludo}. Bienvenido/a a {negocio}. ¿Con quién tengo el gusto?',
+        '{saludo}. En {negocio} estamos para atenderle. ¿Busca agendar un turno o consultar por un estudio?'
+      ],
+      saludoConNombre: [
+        '{saludo}{conNombre}. ¿Necesita agendar un turno, consultar estudios o aranceles?',
+        '{saludo}{conNombre}. ¿En qué especialidad le podemos ayudar hoy?'
+      ],
+      trasNombre: [
+        'Mucho gusto, {nombre}. ¿Buscás agendar un turno, consultar estudios o aranceles?',
+        'Un gusto, {nombre}. Contanos para qué especialidad o estudio necesitás atención.'
+      ],
+      aperturaConsulta: [
+        'Por supuesto{conNombre}. ¿Su consulta es sobre turnos, preparación para estudios o aranceles?',
+        'Con gusto{conNombre}. Decinos qué especialidad o estudio necesitás consultar.'
+      ],
+      temas: 'turnos, estudios, especialidades o aranceles'
+    }
   },
 
   restaurante: {
@@ -107,7 +145,26 @@ export const RUBROS = {
       }
     ],
     requisitosDefault: 'Detalle del pedido, dirección o ubicación de Maps, nombre y medio de pago (si pagás con efectivo indicá si necesitás vuelto).',
-    flujoReserva: 'pedido'
+    flujoReserva: 'pedido',
+    respuestas: {
+      saludoSinNombre: [
+        '¡{saludo}! Qué bueno saludarte en {negocio}. ¿Con quién tengo el gusto?',
+        '¡{saludo}! Bienvenido/a a {negocio}. ¿Te paso el menú o ya sabés qué querés pedir?'
+      ],
+      saludoConNombre: [
+        '¡{saludo}{conNombre}! ¿Qué te gustaría pedir hoy?',
+        '¡{saludo}{conNombre}! ¿Querés ver el menú, consultar delivery o ver tu pedido?'
+      ],
+      trasNombre: [
+        '¡Qué tal, {nombre}! ¿Te paso el menú o ya sabés qué querés pedir?',
+        '¡Un gusto, {nombre}! ¿Querés hacer un pedido o consultar una promo?'
+      ],
+      aperturaConsulta: [
+        '¡Decime{conNombre}! ¿Querés consultar el menú, zonas de delivery o tu pedido?',
+        '¡Claro{conNombre}! ¿Qué te gustaría saber o pedir hoy?'
+      ],
+      temas: 'menú, promos, delivery o estado de tu pedido'
+    }
   },
 
   inmobiliaria: {
@@ -136,7 +193,26 @@ export const RUBROS = {
       }
     ],
     requisitosDefault: 'CI vigente, comprobante de ingresos o referencia laboral, y reserva según la propiedad elegida.',
-    flujoReserva: 'visita'
+    flujoReserva: 'visita',
+    respuestas: {
+      saludoSinNombre: [
+        '{saludo}. Bienvenido/a a {negocio}. ¿Con quién tengo el gusto?',
+        '{saludo}. Gracias por contactar a {negocio}. ¿Buscás comprar, alquilar o ver lotes en cuotas?'
+      ],
+      saludoConNombre: [
+        '{saludo}{conNombre}. ¿Buscás alguna zona o propiedad en particular?',
+        '{saludo}{conNombre}. ¿Te interesa compra, alquiler o financiación de lotes?'
+      ],
+      trasNombre: [
+        'Mucho gusto, {nombre}. ¿Buscás comprar, alquilar o ver lotes en cuotas?',
+        'Un gusto, {nombre}. Decime qué zona o tipo de propiedad te interesa.'
+      ],
+      aperturaConsulta: [
+        '¡Claro{conNombre}! ¿Consultás por una propiedad, lote en cuotas o querés agendar visita?',
+        'Por supuesto{conNombre}. Contame qué tipo de inmueble o zona estás buscando.'
+      ],
+      temas: 'propiedades, cuotas, fichas o agendar visita'
+    }
   },
 
   automotor: {
@@ -165,7 +241,26 @@ export const RUBROS = {
       }
     ],
     requisitosDefault: 'Marca, modelo, año del vehículo/moto y el servicio o repuesto que necesitás.',
-    flujoReserva: 'turno'
+    flujoReserva: 'turno',
+    respuestas: {
+      saludoSinNombre: [
+        '¡{saludo}! Gracias por escribir a {negocio}. ¿Con quién tengo el gusto?',
+        '¡{saludo}! En {negocio} estamos listos. ¿Buscás turno de taller, service o repuesto?'
+      ],
+      saludoConNombre: [
+        '¡{saludo}{conNombre}! ¿Qué vehículo o moto necesitás revisar o cotizar?',
+        '¡{saludo}{conNombre}! ¿Consultás por service, repuesto o cotización?'
+      ],
+      trasNombre: [
+        '¡Un gusto, {nombre}! ¿Buscás turno de taller, service o algún repuesto?',
+        '¡Mucho gusto, {nombre}! Pasame marca, modelo y año o decime qué necesitás cotizar.'
+      ],
+      aperturaConsulta: [
+        '¡Claro{conNombre}! Decime qué vehículo/moto tenés y qué servicio o repuesto buscás.',
+        '¡Con gusto{conNombre}! ¿Es por cotización, repuesto o turno de taller?'
+      ],
+      temas: 'cotizaciones, repuestos o turnos de taller'
+    }
   },
 
   financiera: {
@@ -198,7 +293,26 @@ export const RUBROS = {
       }
     ],
     requisitosDefault: 'CI vigente, comprobante de ingresos (IPS, factura o recibo) y factura de servicio (ANDE/ESSAP). No pedimos contraseñas ni PIN.',
-    flujoReserva: 'consulta'
+    flujoReserva: 'consulta',
+    respuestas: {
+      saludoSinNombre: [
+        '{saludo}. Bienvenido/a a {negocio}. ¿Con quién tengo el gusto?',
+        '{saludo}. En {negocio} estamos para ayudarle. ¿Consulta por requisitos de crédito, vencimiento o pagos?'
+      ],
+      saludoConNombre: [
+        '{saludo}{conNombre}. ¿Desea consultar requisitos, vencimiento o canales de pago?',
+        '{saludo}{conNombre}. ¿En qué gestión le podemos asistir hoy?'
+      ],
+      trasNombre: [
+        'Mucho gusto, {nombre}. ¿Desea consultar requisitos de crédito, su vencimiento o medios de pago?',
+        'Encantado/a, {nombre}. Indíquenos si busca información de préstamos, cuotas o pagos.'
+      ],
+      aperturaConsulta: [
+        'Por supuesto{conNombre}. ¿Su consulta es sobre créditos, vencimientos o dónde abonar?',
+        'Con mucho gusto{conNombre}. Dígame qué gestión necesita realizar.'
+      ],
+      temas: 'requisitos de crédito, vencimientos o canales de pago'
+    }
   },
 
   comercio: {
@@ -232,7 +346,26 @@ export const RUBROS = {
       }
     ],
     requisitosDefault: 'Producto, cantidad/talle, dirección o ciudad de envío y comprobante de pago.',
-    flujoReserva: 'pedido'
+    flujoReserva: 'pedido',
+    respuestas: {
+      saludoSinNombre: [
+        '¡{saludo}! Bienvenido/a a {negocio}. ¿Con quién tengo el gusto?',
+        '¡{saludo}! Qué bueno que nos escribas en {negocio}. ¿Qué producto estás buscando?'
+      ],
+      saludoConNombre: [
+        '¡{saludo}{conNombre}! ¿Buscás algún producto en especial o querés ver precios?',
+        '¡{saludo}{conNombre}! ¿En qué te ayudamos hoy? Stock, precios o envíos.'
+      ],
+      trasNombre: [
+        '¡Hola, {nombre}! Qué gusto saludarte. ¿Qué producto estás buscando hoy?',
+        '¡Mucho gusto, {nombre}! ¿Querés consultar stock, precios o envíos?'
+      ],
+      aperturaConsulta: [
+        '¡Claro{conNombre}! Decime qué producto buscás o si querés consultar tu envío.',
+        '¡Con gusto{conNombre}! Contame qué necesitás saber.'
+      ],
+      temas: 'stock, precios, envíos o seguimiento'
+    }
   },
 
   servicios_tecnicos: {
@@ -266,7 +399,26 @@ export const RUBROS = {
       }
     ],
     requisitosDefault: 'Nombre del titular, dirección exacta o ubicación Maps, teléfono y detalle de la falla o servicio solicitado.',
-    flujoReserva: 'reclamo'
+    flujoReserva: 'reclamo',
+    respuestas: {
+      saludoSinNombre: [
+        '¡{saludo}! Bienvenido/a al soporte de {negocio}. ¿Con quién tengo el gusto?',
+        '¡{saludo}! Gracias por contactar a {negocio}. ¿Tenés una falla técnica, consulta de planes o pago?'
+      ],
+      saludoConNombre: [
+        '¡{saludo}{conNombre}! ¿Tenés algún inconveniente con el servicio, consulta de pago o planes?',
+        '¡{saludo}{conNombre}! ¿En qué te ayudamos hoy desde soporte?'
+      ],
+      trasNombre: [
+        '¡Un gusto, {nombre}! ¿Tenés un inconveniente técnico, querés ver planes o informar un pago?',
+        '¡Mucho gusto, {nombre}! Contanos si necesitás soporte técnico, visita o ver tu factura.'
+      ],
+      aperturaConsulta: [
+        '¡Claro{conNombre}! ¿Tu consulta es por una falla, planes disponibles o pago/reconexión?',
+        '¡Decime{conNombre}! Contanos si se trata de soporte técnico o facturación.'
+      ],
+      temas: 'soporte técnico, visitas, planes o pagos'
+    }
   },
 
   belleza_fitness: {
@@ -295,7 +447,26 @@ export const RUBROS = {
       }
     ],
     requisitosDefault: 'Nombre completo, servicio o plan elegido y día/hora preferida.',
-    flujoReserva: 'turno'
+    flujoReserva: 'turno',
+    respuestas: {
+      saludoSinNombre: [
+        '¡{saludo}! Bienvenido/a a {negocio}. ¿Con quién tengo el gusto?',
+        '¡{saludo}! Qué bueno saludarte en {negocio}. ¿Querés reservar turno o consultar planes?'
+      ],
+      saludoConNombre: [
+        '¡{saludo}{conNombre}! ¿Querés agendar un turno o renovar tu plan?',
+        '¡{saludo}{conNombre}! ¿En qué te ayudamos hoy en {negocio}?'
+      ],
+      trasNombre: [
+        '¡Qué gusto, {nombre}! ¿Querés reservar un turno o consultar planes y renovaciones?',
+        '¡Un gusto, {nombre}! Contanos qué servicio o horario estás buscando.'
+      ],
+      aperturaConsulta: [
+        '¡Claro{conNombre}! ¿Querés reservar turno, ver precios o renovar tu mensualidad?',
+        '¡Con gusto{conNombre}! Decime qué servicio te interesa.'
+      ],
+      temas: 'reservas, precios, horarios o renovaciones'
+    }
   }
 };
 

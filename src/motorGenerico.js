@@ -13,6 +13,24 @@ function saludoPorHora() {
   return 'Buenas noches';
 }
 
+function espejarSaludo(t) {
+  if (/buenos dias|buen dia/.test(t)) return 'Buenos días';
+  if (/buenas tardes/.test(t)) return 'Buenas tardes';
+  if (/buenas noches/.test(t)) return 'Buenas noches';
+  if (/que tal/.test(t)) return '¡Hola! Todo bien';
+  if (/^hola|^holis|^hey/.test(t)) return 'Hola';
+  if (/^buenas/.test(t)) return 'Buenas';
+  return saludoPorHora();
+}
+
+function aplicarPlantilla(texto, vars) {
+  return String(texto || '')
+    .replace(/\{saludo\}/g, vars.saludo || '')
+    .replace(/\{negocio\}/g, vars.negocio || '')
+    .replace(/\{nombre\}/g, vars.nombre || '')
+    .replace(/\{conNombre\}/g, vars.conNombre || '');
+}
+
 function esFormal(negocio) {
   return negocio?.tono === 'formal';
 }
@@ -195,6 +213,10 @@ function esAperturaConsulta(t) {
 }
 
 function construirSugerenciaTemas(negocio) {
+  const rubroInfo = RUBROS[negocio?.rubroId || ''];
+  if (rubroInfo?.respuestas?.temas) {
+    return rubroInfo.respuestas.temas;
+  }
   const temas = [];
   if (Array.isArray(negocio?.productos) && negocio.productos.length > 0) temas.push('precios');
   if (negocio?.horarios || (negocio?.diasHabiles?.length > 0)) temas.push('horarios');
@@ -376,21 +398,21 @@ export function responderPorNegocio(negocio, textoOriginal, contexto = {}) {
   const conNombre = nombreActivo ? `, ${nombreActivo}` : '';
 
   if (nombreExtraido && (esperandoNombre || /^(me llamo|mi nombre es|soy)\b/i.test(textoOriginal.trim()))) {
-    const sugerencia = construirSugerenciaTemas(negocio);
-    const extra = sugerencia ? ` ¿Te ayudo con ${sugerencia}?` : ' ¿En qué te puedo ayudar?';
-    return {
-      texto: elegirVariante(
-        formal
+    const vars = { negocio: nombreNegocio, nombre: nombreExtraido, conNombre: `, ${nombreExtraido}` };
+    const plantillasRubro = rubroInfo?.respuestas?.trasNombre;
+    const opciones = Array.isArray(plantillasRubro) && plantillasRubro.length > 0
+      ? plantillasRubro.map((p) => aplicarPlantilla(p, vars))
+      : (formal
           ? [
-              `Mucho gusto, ${nombreExtraido}. ¿En qué le puedo ayudar hoy?`,
-              `Encantado/a, ${nombreExtraido}.${sugerencia ? ` ¿Desea consultar ${sugerencia}?` : ' Dígame su consulta.'}`
+              `Mucho gusto, ${nombreExtraido}. ¿En qué le puedo ayudar hoy en ${nombreNegocio}?`,
+              `Encantado/a, ${nombreExtraido}. ¿Qué consulta tiene?`
             ]
           : [
-              `¡Mucho gusto, ${nombreExtraido}!${extra}`,
-              `¡Un gusto, ${nombreExtraido}! Contame qué consulta tenés.`
-            ],
-        ultimaRespuesta
-      ),
+              `¡Mucho gusto, ${nombreExtraido}! Contame en qué te puedo ayudar.`,
+              `¡Un gusto, ${nombreExtraido}! ¿Qué necesitás saber de ${nombreNegocio}?`
+            ]);
+    return {
+      texto: elegirVariante(opciones, ultimaRespuesta),
       tema: 'nombre_recibido',
       categoria: contexto.categoria || 'Interesado',
       nombreExtraido,
@@ -463,8 +485,8 @@ export function responderPorNegocio(negocio, textoOriginal, contexto = {}) {
     };
   }
 
-  // 6. Saludos puros
-  if (/^(hola+|buenas|buen dia|buenos dias|buenas tardes|buenas noches|holis|hey|que tal|como estas|todo bien|saludos|hola que tal|buenas que tal|hola buen dia|hola buenas tardes|hola buenas noches)[!.,?\s]*$/.test(t)) {
+  // 6. Saludos puros (espejando "buenos días", "buenas tardes", "buenas noches", "hola", "qué tal" según rubro)
+  if (/^(hola+|buenas|buen dia|buenos dias|buenas tardes|buenas noches|holis|hey|que tal|como estas|todo bien|saludos|hola que tal|buenas que tal|hola buen dia|hola buenas tardes|hola buenas noches|hola como estas|buenas como estas)[!.,?\s]*$/.test(t)) {
     if (negocio?.mensajeBienvenida?.trim() && contexto.ultimoTema !== 'saludo') {
       const bienvenida = negocio.mensajeBienvenida.trim();
       return {
@@ -475,41 +497,41 @@ export function responderPorNegocio(negocio, textoOriginal, contexto = {}) {
         esperandoNombre: botPidioNombre(bienvenida)
       };
     }
-    const saludo = saludoPorHora();
-    const pideNombre = !nombreActivo && !breve;
+    const saludo = espejarSaludo(t);
+    const vars = { saludo, negocio: nombreNegocio, nombre: nombreActivo, conNombre };
+    const plantillas = nombreActivo
+      ? rubroInfo?.respuestas?.saludoConNombre
+      : rubroInfo?.respuestas?.saludoSinNombre;
+
+    const opciones = Array.isArray(plantillas) && plantillas.length > 0
+      ? plantillas.map((p) => aplicarPlantilla(p, vars))
+      : [
+          !nombreActivo && !breve
+            ? `${saludo}. Bienvenido/a a ${nombreNegocio}. ¿Con quién tengo el gusto?`
+            : `${saludo}${conNombre}. ¿En qué te puedo ayudar hoy en ${nombreNegocio}?`
+        ];
+
+    const respuestaSaludo = elegirVariante(opciones, ultimaRespuesta);
     return {
-      texto: elegirVariante(
-        formal
-          ? [
-              pideNombre
-                ? `${saludo}. Bienvenido/a a ${nombreNegocio}. ¿Con quién tengo el gusto?`
-                : `${saludo}${conNombre}. ¿En qué le puedo ayudar hoy en ${nombreNegocio}?`,
-              `Hola${conNombre}, gracias por escribir a ${nombreNegocio}. ¿Qué consulta tiene?`
-            ]
-          : [
-              pideNombre
-                ? `¡${saludo}! Bienvenido/a a ${nombreNegocio}. ¿Con quién tengo el gusto?`
-                : `¡${saludo}${conNombre}! ¿En qué te ayudo hoy?`,
-              `¡Hola${conNombre}! Qué bueno que nos escribas. Contame en qué te puedo ayudar.`
-            ],
-        ultimaRespuesta
-      ),
+      texto: respuestaSaludo,
       tema: 'saludo',
       categoria: 'Interesado',
       nombreExtraido,
-      esperandoNombre: pideNombre
+      esperandoNombre: botPidioNombre(respuestaSaludo)
     };
   }
 
-  // 7. Apertura de consulta ("una consulta", "una consutla", "tengo una pregunta", etc.)
+  // 7. Apertura de consulta ("una consulta", "una consutla", "tengo una pregunta", etc.) según rubro
   if (esAperturaConsulta(t)) {
-    return {
-      texto: elegirVariante(
-        formal
+    const vars = { negocio: nombreNegocio, nombre: nombreActivo, conNombre };
+    const plantillas = rubroInfo?.respuestas?.aperturaConsulta;
+    const opciones = Array.isArray(plantillas) && plantillas.length > 0
+      ? plantillas.map((p) => aplicarPlantilla(p, vars))
+      : (formal
           ? [`Por supuesto${conNombre}, dígame su consulta.`, `Con mucho gusto${conNombre}, ¿en qué le puedo ayudar?`]
-          : [`¡Claro${conNombre}! Decime tu consulta.`, `¡Con gusto${conNombre}! Contame qué necesitás saber.`],
-        ultimaRespuesta
-      ),
+          : [`¡Claro${conNombre}! Decime tu consulta.`, `¡Con gusto${conNombre}! Contame qué necesitás saber.`]);
+    return {
+      texto: elegirVariante(opciones, ultimaRespuesta),
       tema: 'apertura_consulta',
       categoria: contexto.categoria || 'Interesado',
       nombreExtraido,
