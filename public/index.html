@@ -3,69 +3,138 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Asistente WhatsApp — Acceso</title>
+  <title>Vende 24/7 por WhatsApp — Asistente IA</title>
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <div class="container-narrow">
-    <div style="text-align:center;margin-bottom:24px;">
-      <div class="app-icon" aria-hidden="true">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
-        </svg>
-      </div>
-      <h1 style="font-size:22px;margin:0 0 6px;">Asistente WhatsApp</h1>
-      <p class="muted" style="margin:0;">Configura las respuestas de tu negocio y vincula tu WhatsApp en vivo.</p>
-    </div>
-
-    <div class="card">
-      <div class="tabs" style="width:100%;display:grid;grid-template-columns:1fr 1fr;">
-        <button class="tab active" id="tabLogin" type="button">Iniciar sesión</button>
-        <button class="tab" id="tabRegistro" type="button">Crear cuenta</button>
-      </div>
-
-      <div id="alerta" class="alert hidden"></div>
-
-      <form id="authForm">
-        <div class="field">
-          <label for="email">Correo electrónico</label>
-          <input id="email" type="email" autocomplete="email" required placeholder="tu@correo.com" />
+  <main class="auth-shell">
+    <div class="auth-split">
+      <!-- Columna izquierda: Propuesta de valor persuasiva -->
+      <section>
+        <div class="hero-eyebrow">
+          <span class="live-dot"></span>
+          <span>Automatización inteligente para WhatsApp 24/7</span>
         </div>
-        <div class="field">
-          <label for="password">Contraseña</label>
-          <div class="input-group">
-            <input id="password" type="password" autocomplete="current-password" required minlength="6" placeholder="Mínimo 6 caracteres" />
-            <button type="button" class="input-action" id="btnTogglePass" aria-label="Mostrar u ocultar contraseña" title="Mostrar contraseña">
-              <svg class="icon" id="iconEye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
-              </svg>
-            </button>
+
+        <h1 class="hero-title">
+          Convierte cada mensaje en <span class="accent">una venta automática.</span>
+        </h1>
+
+        <p class="hero-sub">
+          Deja de perder clientes por tardar en responder. Tu asistente atiende al instante precios, horarios, cupos y ubicaciones — incluso de madrugada o fines de semana.
+        </p>
+
+        <div class="benefit-list">
+          <div class="benefit-item">
+            <span class="benefit-icon green" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </span>
+            <div>
+              <strong>Responde en menos de 2 segundos</strong>
+              <span>El cliente que recibe respuesta rápida compra contigo, no con tu competencia.</span>
+            </div>
+          </div>
+
+          <div class="benefit-item">
+            <span class="benefit-icon" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </span>
+            <div>
+              <strong>Listo en 3 minutos, sin saber programar</strong>
+              <span>Elige tu rubro, marca tus precios y turnos, escanea el QR y empieza a vender.</span>
+            </div>
+          </div>
+
+          <div class="benefit-item">
+            <span class="benefit-icon orange" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            </span>
+            <div>
+              <strong>Aprende de tu negocio con 1 clic</strong>
+              <span>Si alguien pregunta algo nuevo, le enseñas la respuesta y la IA no vuelve a dudar.</span>
+            </div>
           </div>
         </div>
-        <button class="btn btn-full" id="btnSubmit" type="submit">Entrar</button>
-      </form>
 
-      <div style="display:flex;align-items:center;gap:12px;margin:18px 0;">
-        <div style="flex:1;height:1px;background:var(--separator);"></div>
-        <span class="small">o continúa con</span>
-        <div style="flex:1;height:1px;background:var(--separator);"></div>
-      </div>
+        <div class="mini-preview" aria-label="Ejemplo de atención automática">
+          <div class="mini-preview-head">
+            <span>Vista previa real de atención</span>
+            <span class="badge badge-ok">En línea 24/7</span>
+          </div>
+          <div class="mini-bubbles">
+            <div class="mini-bubble client">Hola! Qué precios y horarios tienen disponibles hoy?</div>
+            <div class="mini-bubble ai">¡Hola! 👋 Con gusto te ayudo. Aquí tienes nuestras opciones, precios actualizados y horarios disponibles. ¿Te gustaría reservar tu lugar ahora?</div>
+          </div>
+          <div class="mini-metrics">
+            <span>⚡ Respuesta inmediata</span>
+            <span>📈 Más cierres diarios</span>
+            <span>👥 Atención simultánea ilimitada</span>
+          </div>
+        </div>
+      </section>
 
-      <button class="btn btn-secondary btn-full" id="btnGoogle" type="button">
-        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
-          <path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/>
-          <path fill="#FF3D00" d="m6.306 14.691 6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/>
-          <path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/>
-          <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/>
-        </svg>
-        Continuar con Google
-      </button>
+      <!-- Columna derecha: Tarjeta de acceso / registro -->
+      <section>
+        <div class="card">
+          <div style="text-align:center;margin-bottom:18px;">
+            <div class="app-icon" style="width:48px;height:48px;border-radius:13px;margin-bottom:10px;" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+              </svg>
+            </div>
+            <h2 style="font-size:20px;margin:0 0 4px;">Activa tu asistente ahora</h2>
+            <p class="small" style="margin:0;">Accede a tu panel y pruébalo en el simulador en vivo.</p>
+          </div>
 
-      <p class="small" style="margin:18px 0 0;text-align:center;">
-        ¿Te pasaron un enlace para escanear tu QR? Ábrelo directamente desde tu mensaje.
-      </p>
+          <div class="tabs" style="width:100%;display:grid;grid-template-columns:1fr 1fr;">
+            <button class="tab active" id="tabLogin" type="button">Iniciar sesión</button>
+            <button class="tab" id="tabRegistro" type="button">Crear cuenta</button>
+          </div>
+
+          <div id="alerta" class="alert hidden"></div>
+
+          <form id="authForm">
+            <div class="field">
+              <label for="email">Correo electrónico</label>
+              <input id="email" type="email" autocomplete="email" required placeholder="tu@negocio.com" />
+            </div>
+            <div class="field">
+              <label for="password">Contraseña</label>
+              <div class="input-group">
+                <input id="password" type="password" autocomplete="current-password" required minlength="6" placeholder="Mínimo 6 caracteres" />
+                <button type="button" class="input-action" id="btnTogglePass" aria-label="Mostrar u ocultar contraseña" title="Mostrar contraseña">
+                  <svg class="icon" id="iconEye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <button class="btn btn-full" id="btnSubmit" type="submit">Entrar a mi panel</button>
+          </form>
+
+          <div style="display:flex;align-items:center;gap:12px;margin:18px 0;">
+            <div style="flex:1;height:1px;background:var(--separator);"></div>
+            <span class="small">o continúa con</span>
+            <div style="flex:1;height:1px;background:var(--separator);"></div>
+          </div>
+
+          <button class="btn btn-secondary btn-full" id="btnGoogle" type="button">
+            <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+              <path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/>
+              <path fill="#FF3D00" d="m6.306 14.691 6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/>
+              <path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/>
+              <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/>
+            </svg>
+            Continuar con Google
+          </button>
+
+          <p class="small" style="margin:16px 0 0;text-align:center;">
+            ¿Te pasaron un enlace para escanear tu QR? Ábrelo directamente desde tu mensaje.
+          </p>
+        </div>
+      </section>
     </div>
-  </div>
+  </main>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
@@ -114,7 +183,7 @@
       modo = "login";
       tabLogin.classList.add("active");
       tabRegistro.classList.remove("active");
-      btnSubmit.textContent = "Entrar";
+      btnSubmit.textContent = "Entrar a mi panel";
       passInput.autocomplete = "current-password";
       ocultarAlerta();
     });
@@ -123,7 +192,7 @@
       modo = "registro";
       tabRegistro.classList.add("active");
       tabLogin.classList.remove("active");
-      btnSubmit.textContent = "Crear cuenta";
+      btnSubmit.textContent = "Crear mi asistente gratis";
       passInput.autocomplete = "new-password";
       ocultarAlerta();
     });
