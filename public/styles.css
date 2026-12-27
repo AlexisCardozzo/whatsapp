@@ -2784,6 +2784,83 @@ body.lg-page {
   outline-offset: 2px;
 }
 
+/* Lista de planes del paywall */
+.planes-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.plan-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(0, 113, 227, 0.22);
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.plan-item > div {
+  min-width: 0;
+}
+
+.plan-item strong {
+  display: block;
+  font-size: 14px;
+  color: #111827;
+}
+
+.plan-item small {
+  color: #526074;
+  font-size: 12px;
+}
+
+.plan-item.plan-item-sm {
+  padding: 7px 10px;
+  font-size: 11.5px;
+  border-radius: 10px;
+}
+
+.plan-item.plan-item-sm strong {
+  font-size: 11.5px;
+  display: inline;
+}
+
+.plan-precio {
+  font-weight: 700;
+  font-size: 14px;
+  color: #111827;
+  white-space: nowrap;
+}
+
+.plan-tag {
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(100deg, #2563eb, #7c3aed);
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.plan-item.destacado {
+  border-color: #8b5cf6;
+  background: linear-gradient(180deg, rgba(139, 92, 246, 0.1), rgba(255, 255, 255, 0.92));
+}
+
+.plan-opcion input:checked + .plan-item {
+  border-color: #25d366;
+  box-shadow: 0 0 0 2px rgba(37, 211, 102, 0.25);
+}
+
+.plan-opcion input:focus-visible + .plan-item {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
 /* Responsive */
 @media (max-width: 980px) {
   .lg-hero {

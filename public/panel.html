@@ -73,19 +73,56 @@
         </div>
 
         <div id="onboardPaywall" class="hidden" style="margin-top:14px;">
-          <div class="paywall-grid">
+          <p class="small" style="margin:12px 0 0;"><strong style="color:#111827;">Potenciá tu negocio</strong> — web a medida, WhatsApp IA y ERP/CRM. Elegí un plan o el combo y ahorrá.</p>
+          <div class="planes-list">
             <label class="plan-opcion">
-              <input type="radio" name="planPago" value="mensual" checked />
-              <div class="paywall-plan">
-                <strong>50.000 Gs / mes</strong>
-                <small>Suscripción mensual. Activo 24/7.</small>
+              <input type="radio" name="planPago" value="combo" checked />
+              <div class="plan-item destacado">
+                <div>
+                  <strong>Los 3 servicios — Web + WhatsApp IA + ERP/CRM</strong>
+                  <small>2.000.000 Gs pago único · soporte técnico opcional 200.000 Gs/mes</small>
+                </div>
+                <span class="plan-tag">Ahorrás 950.000 Gs</span>
               </div>
             </label>
             <label class="plan-opcion">
-              <input type="radio" name="planPago" value="unico" />
-              <div class="paywall-plan">
-                <strong>1.000.000 Gs</strong>
-                <small>Pago único. Sin cuotas mensuales.</small>
+              <input type="radio" name="planPago" value="web" />
+              <div class="plan-item">
+                <div>
+                  <strong>Web a medida</strong>
+                  <small>Página personalizada para tu negocio · 1.000.000 Gs pago único o 200.000 Gs/mes con soporte</small>
+                </div>
+                <span class="plan-precio">1M Gs</span>
+              </div>
+            </label>
+            <label class="plan-opcion">
+              <input type="radio" name="planPago" value="whatsapp_mensual" />
+              <div class="plan-item">
+                <div>
+                  <strong>Asistente WhatsApp IA — mensual</strong>
+                  <small>Responde clientes 24/7 automáticamente</small>
+                </div>
+                <span class="plan-precio">50.000 Gs/mes</span>
+              </div>
+            </label>
+            <label class="plan-opcion">
+              <input type="radio" name="planPago" value="whatsapp_unico" />
+              <div class="plan-item">
+                <div>
+                  <strong>Asistente WhatsApp IA — pago único</strong>
+                  <small>Sin cuotas mensuales</small>
+                </div>
+                <span class="plan-precio">1.000.000 Gs</span>
+              </div>
+            </label>
+            <label class="plan-opcion">
+              <input type="radio" name="planPago" value="erp" />
+              <div class="plan-item">
+                <div>
+                  <strong>ERP + CRM</strong>
+                  <small>Ventas, facturas, clientes y fidelización · 950.000 Gs pago único · soporte opcional 150.000 Gs/mes</small>
+                </div>
+                <span class="plan-precio">950.000 Gs</span>
               </div>
             </label>
           </div>
@@ -168,20 +205,29 @@
             </div>
             <strong style="font-size:15px;color:#111827;">Prueba finalizada</strong>
             <p class="small" style="margin:0;color:#526074;">Tus 30 min gratis terminaron y el bot se apagó automáticamente.</p>
-            <div style="width:100%;display:grid;gap:6px;">
+            <div style="width:100%;display:grid;gap:5px;text-align:left;">
               <label class="plan-opcion">
-                <input type="radio" name="planPago" value="mensual" checked />
-                <span class="paywall-plan" style="padding:8px 10px;display:block;">
-                  <strong style="font-size:12px;">50.000 Gs / mes</strong>
-                  <small>Suscripción mensual</small>
+                <input type="radio" name="planPago" value="combo" checked />
+                <span class="plan-item plan-item-sm destacado">
+                  <span><strong>Los 3 servicios</strong> · 2.000.000 Gs único</span>
+                  <span class="plan-tag">Ahorro</span>
                 </span>
               </label>
               <label class="plan-opcion">
-                <input type="radio" name="planPago" value="unico" />
-                <span class="paywall-plan" style="padding:8px 10px;display:block;">
-                  <strong style="font-size:12px;">1.000.000 Gs</strong>
-                  <small>Pago único</small>
-                </span>
+                <input type="radio" name="planPago" value="web" />
+                <span class="plan-item plan-item-sm"><span><strong>Web a medida</strong> · 1M único o 200k/mes</span></span>
+              </label>
+              <label class="plan-opcion">
+                <input type="radio" name="planPago" value="whatsapp_mensual" />
+                <span class="plan-item plan-item-sm"><span><strong>WhatsApp IA</strong> · 50.000 Gs/mes</span></span>
+              </label>
+              <label class="plan-opcion">
+                <input type="radio" name="planPago" value="whatsapp_unico" />
+                <span class="plan-item plan-item-sm"><span><strong>WhatsApp IA</strong> · 1.000.000 Gs único</span></span>
+              </label>
+              <label class="plan-opcion">
+                <input type="radio" name="planPago" value="erp" />
+                <span class="plan-item plan-item-sm"><span><strong>ERP + CRM</strong> · 950.000 Gs único</span></span>
               </label>
             </div>
             <button type="button" class="btn btn-full btn-sm" id="phoneBtnPagar" style="margin-top:2px;">Pagar y activar plan</button>
@@ -2041,14 +2087,17 @@
 
     const WA_ADMIN_NUMERO = "595987195152";
     const PLANES_PAGO = {
-      mensual: "50.000 Gs/mes (suscripción mensual)",
-      unico: "1.000.000 Gs (pago único)"
+      combo: "Combo completo (Web a medida + Asistente WhatsApp IA + ERP/CRM) — 2.000.000 Gs pago único, soporte técnico opcional 200.000 Gs/mes",
+      web: "Web a medida — 1.000.000 Gs pago único (o suscripción 200.000 Gs/mes con soporte técnico)",
+      whatsapp_mensual: "Asistente WhatsApp IA — suscripción 50.000 Gs/mes",
+      whatsapp_unico: "Asistente WhatsApp IA — pago único 1.000.000 Gs",
+      erp: "ERP + CRM (ventas, facturas, clientes, fidelización) — 950.000 Gs pago único, soporte técnico opcional 150.000 Gs/mes"
     };
     let ultimoNombrePago = "";
 
     function actualizarLinksPago(nombreNegocio) {
       ultimoNombrePago = nombreNegocio || "";
-      const planKey = document.querySelector('input[name="planPago"]:checked')?.value || "mensual";
+      const planKey = document.querySelector('input[name="planPago"]:checked')?.value || "combo";
       const planTexto = PLANES_PAGO[planKey] || PLANES_PAGO.mensual;
       const texto = `Hola, ya pagué mi plan para activar mi asistente de WhatsApp. Mi negocio: ${ultimoNombrePago || "sin nombre"}. Plan elegido: ${planTexto}. Quiero que habiliten mi cuenta.`;
       const href = `https://wa.me/${WA_ADMIN_NUMERO}?text=${encodeURIComponent(texto)}`;
@@ -2090,7 +2139,7 @@
         paywall.classList.remove("hidden");
         document.getElementById("paywallPagoDatos")?.classList.add("hidden");
         document.getElementById("phonePagoDatos")?.classList.add("hidden");
-        document.querySelectorAll('input[name="planPago"]').forEach((r) => { r.checked = r.value === "mensual"; });
+        document.querySelectorAll('input[name="planPago"]').forEach((r) => { r.checked = r.value === "combo"; });
         mostrarEstadoCelular("phoneStateExpired");
         actualizarLinksPago(data.nombre);
         escucharQrEnVivoGuia("");
