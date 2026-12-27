@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Asistente WhatsApp — Acceso</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="container-narrow">
+    <div style="text-align:center;margin-bottom:22px;">
+      <div class="row" style="justify-content:center;margin-bottom:8px;">
+        <span class="brand-dot"></span>
+        <strong style="font-size:18px;">Asistente WhatsApp Multi-Negocio</strong>
+      </div>
+      <p class="muted" style="margin:0;">Configura las respuestas de tu negocio y vincula tu WhatsApp con un enlace QR en vivo.</p>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab active" id="tabLogin" type="button">Iniciar sesión</button>
+        <button class="tab" id="tabRegistro" type="button">Crear cuenta</button>
+      </div>
+
+      <div id="alerta" class="alert hidden"></div>
+
+      <form id="authForm">
+        <div class="field">
+          <label for="email">Correo electrónico</label>
+          <input id="email" type="email" autocomplete="email" required placeholder="tu@correo.com" />
+        </div>
+        <div class="field">
+          <label for="password">Contraseña</label>
+          <input id="password" type="password" autocomplete="current-password" required minlength="6" placeholder="Mínimo 6 caracteres" />
+        </div>
+        <button class="btn btn-full" id="btnSubmit" type="submit">Entrar</button>
+      </form>
+
+      <div style="display:flex;align-items:center;gap:10px;margin:16px 0;">
+        <div style="flex:1;height:1px;background:var(--card-border);"></div>
+        <span class="small">o</span>
+        <div style="flex:1;height:1px;background:var(--card-border);"></div>
+      </div>
+
+      <button class="btn btn-secondary btn-full" id="btnGoogle" type="button">
+        Continuar con Google
+      </button>
+
+      <p class="small" style="margin:16px 0 0;text-align:center;">
+        ¿Te pasaron un enlace para escanear tu QR? Ábrelo directamente desde tu mensaje.
+      </p>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      GoogleAuthProvider,
+      signInWithPopup
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { firebaseConfig, ADMIN_EMAIL } from "/firebase-config.js";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let modo = "login";
+    const tabLogin = document.getElementById("tabLogin");
+    const tabRegistro = document.getElementById("tabRegistro");
+    const btnSubmit = document.getElementById("btnSubmit");
+    const btnGoogle = document.getElementById("btnGoogle");
+    const alerta = document.getElementById("alerta");
+    const form = document.getElementById("authForm");
+    const emailInput = document.getElementById("email");
+    const passInput = document.getElementById("password");
+
+    function mostrarAlerta(msg, tipo = "err") {
+      alerta.textContent = msg;
+      alerta.className = `alert alert-${tipo}`;
+    }
+
+    function ocultarAlerta() {
+      alerta.className = "alert hidden";
+    }
+
+    tabLogin.addEventListener("click", () => {
+      modo = "login";
+      tabLogin.classList.add("active");
+      tabRegistro.classList.remove("active");
+      btnSubmit.textContent = "Entrar";
+      passInput.autocomplete = "current-password";
+      ocultarAlerta();
+    });
+
+    tabRegistro.addEventListener("click", () => {
+      modo = "registro";
+      tabRegistro.classList.add("active");
+      tabLogin.classList.remove("active");
+      btnSubmit.textContent = "Crear cuenta";
+      passInput.autocomplete = "new-password";
+      ocultarAlerta();
+    });
+
+    async function redirigirSegunRol(user) {
+      if (!user) return;
+      try {
+        const tokenResult = await user.getIdTokenResult();
+        if (tokenResult.claims?.admin === true) {
+          window.location.href = "/admin.html";
+          return;
+        }
+        const adminSnap = await getDoc(doc(db, "admins", user.uid));
+        if (adminSnap.exists()) {
+          window.location.href = "/admin.html";
+          return;
+        }
+      } catch {
+        // Si todavía no se creó el doc admins/{uid}, continuamos comprobando por email
+      }
+
+      if ((user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+        window.location.href = "/admin.html";
+        return;
+      }
+      window.location.href = "/panel.html";
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) redirigirSegunRol(user);
+    });
+
+    btnGoogle.addEventListener("click", async () => {
+      ocultarAlerta();
+      btnGoogle.disabled = true;
+      try {
+        const provider = new GoogleAuthProvider();
+        const cred = await signInWithPopup(auth, provider);
+        await redirigirSegunRol(cred.user);
+      } catch (err) {
+        if (err.code !== "auth/popup-closed-by-user") {
+          mostrarAlerta("Error al ingresar con Google: " + (err.message || err.code));
+        }
+      } finally {
+        btnGoogle.disabled = false;
+      }
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      ocultarAlerta();
+      btnSubmit.disabled = true;
+      const email = emailInput.value.trim();
+      const password = passInput.value;
+
+      try {
+        if (modo === "login") {
+          const cred = await signInWithEmailAndPassword(auth, email, password);
+          await redirigirSegunRol(cred.user);
+        } else {
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          mostrarAlerta("Cuenta creada. Ingresando...", "ok");
+          await redirigirSegunRol(cred.user);
+        }
+      } catch (err) {
+        const cod = err.code || "";
+        if (cod === "auth/invalid-credential" || cod === "auth/wrong-password" || cod === "auth/user-not-found") {
+          mostrarAlerta("Correo o contraseña incorrectos.");
+        } else if (cod === "auth/email-already-in-use") {
+          mostrarAlerta("Ese correo ya está registrado. Prueba iniciar sesión.");
+        } else if (cod === "auth/weak-password") {
+          mostrarAlerta("La contraseña debe tener al menos 6 caracteres.");
+        } else if (cod === "auth/operation-not-allowed") {
+          mostrarAlerta("Activa 'Correo electrónico / Contraseña' en Firebase Authentication.");
+        } else {
+          mostrarAlerta("Error al ingresar: " + (err.message || cod));
+        }
+      } finally {
+        btnSubmit.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

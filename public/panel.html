@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mi Negocio — Panel Asistente WhatsApp</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>Mi Asistente de WhatsApp</span>
+    </div>
+    <div class="topbar-actions">
+      <span class="small" id="userEmail"></span>
+      <a href="/admin.html" id="linkAdmin" class="btn btn-secondary btn-sm hidden">Ir al panel Admin</a>
+      <button class="btn btn-secondary btn-sm" id="btnLogout" type="button">Salir</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="alerta" class="alert hidden"></div>
+
+    <!-- Estado general -->
+    <section class="card">
+      <div class="row-between">
+        <div>
+          <h1 id="tituloNegocio">Configura tu negocio</h1>
+          <p class="muted" id="subtituloEstado" style="margin:0;">Completa el cuestionario para que el asistente responda exactamente con los datos de tu negocio.</p>
+        </div>
+        <div class="row">
+          <span class="badge badge-neutral" id="badgeActivo">Pendiente</span>
+          <span class="badge badge-neutral" id="badgeWA">WhatsApp desconectado</span>
+        </div>
+      </div>
+
+      <div class="grid-4" style="margin-top:16px;">
+        <div class="stat">
+          <div class="small">Plan actual</div>
+          <div class="stat-value" id="statPlan" style="font-size:18px;text-transform:capitalize;">Prueba</div>
+        </div>
+        <div class="stat">
+          <div class="small">Mensajes recibidos</div>
+          <div class="stat-value" id="statRecibidos">0</div>
+        </div>
+        <div class="stat">
+          <div class="small">Respuestas enviadas</div>
+          <div class="stat-value" id="statRespondidos">0</div>
+        </div>
+        <div class="stat">
+          <div class="small">Clientes / Leads</div>
+          <div class="stat-value" id="statLeads">0</div>
+        </div>
+      </div>
+
+      <div id="cajaEnlaceQR" class="alert alert-info hidden" style="margin-top:16px;margin-bottom:0;">
+        <strong>Tu enlace de QR en vivo está habilitado.</strong> Ábrelo para vincular tu WhatsApp (se actualiza solo cuando el QR cambia):
+        <div class="link-box">
+          <input id="inputQrLink" type="text" readonly />
+          <button class="btn btn-sm" id="btnCopiarQR" type="button">Copiar</button>
+          <a class="btn btn-secondary btn-sm" id="btnAbrirQR" target="_blank" rel="noopener">Abrir</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="tabs" style="margin-top:18px;">
+      <button class="tab active" type="button" data-tab="cuestionario">Cuestionario del negocio</button>
+      <button class="tab" type="button" data-tab="leads">Mis clientes / Leads</button>
+    </div>
+
+    <!-- Tab: Cuestionario -->
+    <section id="vistaCuestionario" class="card">
+      <form id="formNegocio">
+        <h2 style="margin-bottom:4px;">1. Identidad del negocio</h2>
+        <p class="small" style="margin-top:0;">Estos datos se usan en saludos, presentaciones y ubicación.</p>
+        <div class="grid-2">
+          <div class="field">
+            <label for="nombre">Nombre del negocio o institución *</label>
+            <input id="nombre" required placeholder="Ej: NSL School / Tienda Sol / Consultorio Paz" />
+          </div>
+          <div class="field">
+            <label for="rubro">Rubro o actividad *</label>
+            <input id="rubro" required placeholder="Ej: Colegio, tienda de ropa, peluquería, restaurante" />
+          </div>
+          <div class="field">
+            <label for="ciudad">Ciudad / País</label>
+            <input id="ciudad" placeholder="Ej: Capiatá, Paraguay" />
+          </div>
+          <div class="field">
+            <label for="telefonoContacto">Teléfono o WhatsApp de soporte/dueño</label>
+            <input id="telefonoContacto" placeholder="Ej: 0981 123 456" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="direccion">Dirección física</label>
+          <input id="direccion" placeholder="Ej: Av. Principal 123 c/ Calle Segunda" />
+        </div>
+        <div class="field">
+          <label for="mapsUrl">Enlace de Google Maps</label>
+          <input id="mapsUrl" type="url" placeholder="https://maps.app.goo.gl/..." />
+        </div>
+        <div class="field">
+          <label for="descripcion">¿Qué ofrece tu negocio en resumen?</label>
+          <textarea id="descripcion" placeholder="Describe en 2 o 3 líneas lo que vendes, a quién atiendes y qué te diferencia."></textarea>
+        </div>
+
+        <div class="section-title">2. Productos, servicios y precios</div>
+        <p class="small" style="margin-top:0;">Agrega tus productos o servicios principales para que el asistente responda precios exactos sin inventar nada.</p>
+        <div id="listaProductos"></div>
+        <button class="btn btn-secondary btn-sm" id="btnAddProducto" type="button">+ Agregar producto o servicio</button>
+
+        <div class="section-title">3. Horarios y días hábiles</div>
+        <div class="field">
+          <label>Días hábiles de atención</label>
+          <div class="pill-list" id="diasCheckboxes">
+            <label class="day-check"><input type="checkbox" value="Lunes" /> Lun</label>
+            <label class="day-check"><input type="checkbox" value="Martes" /> Mar</label>
+            <label class="day-check"><input type="checkbox" value="Miércoles" /> Mié</label>
+            <label class="day-check"><input type="checkbox" value="Jueves" /> Jue</label>
+            <label class="day-check"><input type="checkbox" value="Viernes" /> Vie</label>
+            <label class="day-check"><input type="checkbox" value="Sábado" /> Sáb</label>
+            <label class="day-check"><input type="checkbox" value="Domingo" /> Dom</label>
+          </div>
+        </div>
+        <div class="field">
+          <label for="horarios">Detalle de horarios</label>
+          <textarea id="horarios" placeholder="Ej: Lunes a viernes de 08:00 a 18:00 hs. Sábados de 09:00 a 13:00 hs."></textarea>
+        </div>
+
+        <div class="section-title">4. Pagos, envíos y requisitos</div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="mediosPago">Formas de pago / Transferencia / Alias</label>
+            <textarea id="mediosPago" placeholder="Ej: Efectivo, tarjeta, transferencia. Titular: ... | Alias: ..."></textarea>
+          </div>
+          <div class="field">
+            <label for="envios">Envíos, delivery o atención presencial</label>
+            <textarea id="envios" placeholder="Ej: Delivery en zona centro por 15.000 Gs. Retiro en local sin costo."></textarea>
+          </div>
+        </div>
+        <div class="field">
+          <label for="requisitos">Requisitos para comprar, reservar o inscribirse</label>
+          <textarea id="requisitos" placeholder="Ej: Enviar nombre completo, producto deseado y comprobante de pago (o documentos si es colegio)."></textarea>
+        </div>
+        <div class="field">
+          <label for="reglas">Reglas o límites importantes (qué NO debe prometer el bot)</label>
+          <textarea id="reglas" placeholder="Ej: No dar descuentos sin autorización. No confirmar turnos hasta que el dueño responda."></textarea>
+        </div>
+
+        <div class="section-title">5. Preguntas frecuentes personalizadas (FAQs)</div>
+        <p class="small" style="margin-top:0;">Si los clientes suelen preguntar algo muy específico, agrégalo aquí con palabras clave separadas por coma.</p>
+        <div id="listaFaqs"></div>
+        <button class="btn btn-secondary btn-sm" id="btnAddFaq" type="button">+ Agregar pregunta frecuente</button>
+
+        <div class="section-title">6. Estilo y mensajes del asistente</div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="tono">Tono de conversación</label>
+            <select id="tono">
+              <option value="cercano">Cercano y cálido (tuteo/voseo amable)</option>
+              <option value="formal">Formal y profesional (usted)</option>
+              <option value="breve">Directo y breve</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="palabrasDerivar">Si mencionan estas palabras, derivar al dueño</label>
+            <input id="palabrasDerivar" placeholder="Ej: reclamo, descuento, queja, factura, devolucion" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="mensajeBienvenida">Mensaje de bienvenida personalizado (opcional)</label>
+          <textarea id="mensajeBienvenida" placeholder="Si lo dejas vacío, se generará automáticamente según tu negocio y tono."></textarea>
+        </div>
+        <div class="field">
+          <label for="mensajeFallback">Mensaje cuando no sepa responder una pregunta (opcional)</label>
+          <textarea id="mensajeFallback" placeholder="Ej: En un momento te responde una persona de nuestro equipo por este mismo chat."></textarea>
+        </div>
+
+        <div style="margin-top:18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+          <button class="btn" id="btnGuardar" type="submit">Guardar configuración</button>
+          <span class="small" id="estadoGuardado"></span>
+        </div>
+      </form>
+    </section>
+
+    <!-- Tab: Leads -->
+    <section id="vistaLeads" class="card hidden">
+      <div class="row-between" style="margin-bottom:12px;">
+        <div>
+          <h2 style="margin:0;">Clientes atendidos por tu asistente</h2>
+          <p class="small" style="margin:0;">Se actualiza automáticamente cuando escriben a tu WhatsApp conectado.</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nombre / Contacto</th>
+              <th>Teléfono</th>
+              <th>Categoría</th>
+              <th>Último mensaje</th>
+              <th>Última actividad</th>
+            </tr>
+          </thead>
+          <tbody id="tablaLeads">
+            <tr><td colspan="5" class="muted" style="text-align:center;padding:24px;">Todavía no hay clientes registrados.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      query,
+      where,
+      limit,
+      getDocs,
+      addDoc,
+      updateDoc,
+      doc,
+      onSnapshot,
+      orderBy,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { firebaseConfig, ADMIN_EMAIL } from "/firebase-config.js";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUser = null;
+    let businessId = null;
+    let unsubBusiness = null;
+    let unsubLeads = null;
+
+    const alerta = document.getElementById("alerta");
+    const estadoGuardado = document.getElementById("estadoGuardado");
+    const listaProductos = document.getElementById("listaProductos");
+    const listaFaqs = document.getElementById("listaFaqs");
+
+    function mostrarAlerta(msg, tipo = "info") {
+      alerta.textContent = msg;
+      alerta.className = `alert alert-${tipo}`;
+    }
+
+    function crearFilaProducto(item = { nombre: "", precio: "", descripcion: "" }) {
+      const div = document.createElement("div");
+      div.className = "list-item prod-row";
+      div.innerHTML = `
+        <div class="grid-3">
+          <div class="field" style="margin-bottom:6px;">
+            <label>Nombre</label>
+            <input type="text" class="p-nombre" placeholder="Ej: Corte clásico / Matrícula" />
+          </div>
+          <div class="field" style="margin-bottom:6px;">
+            <label>Precio</label>
+            <input type="text" class="p-precio" placeholder="Ej: 50.000 Gs" />
+          </div>
+          <div class="field" style="margin-bottom:6px;">
+            <label>Detalle corto</label>
+            <input type="text" class="p-desc" placeholder="Ej: Incluye lavado / Pago único" />
+          </div>
+        </div>
+        <button type="button" class="btn btn-danger btn-sm btn-del">Quitar</button>
+      `;
+      div.querySelector(".p-nombre").value = item.nombre || "";
+      div.querySelector(".p-precio").value = item.precio || "";
+      div.querySelector(".p-desc").value = item.descripcion || "";
+      div.querySelector(".btn-del").addEventListener("click", () => div.remove());
+      listaProductos.appendChild(div);
+    }
+
+    function crearFilaFaq(item = { keywords: "", pregunta: "", respuesta: "" }) {
+      const div = document.createElement("div");
+      div.className = "list-item faq-row";
+      div.innerHTML = `
+        <div class="grid-2">
+          <div class="field" style="margin-bottom:6px;">
+            <label>Pregunta o tema</label>
+            <input type="text" class="f-pregunta" placeholder="Ej: ¿Hacen factura?" />
+          </div>
+          <div class="field" style="margin-bottom:6px;">
+            <label>Palabras clave (separadas por coma)</label>
+            <input type="text" class="f-keywords" placeholder="Ej: factura, ruc, comprobante" />
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:6px;">
+          <label>Respuesta exacta</label>
+          <textarea class="f-respuesta" style="min-height:60px;" placeholder="Ej: Sí, emitimos factura legal. Envianos tu RUC y razón social."></textarea>
+        </div>
+        <button type="button" class="btn btn-danger btn-sm btn-del">Quitar</button>
+      `;
+      div.querySelector(".f-pregunta").value = item.pregunta || "";
+      div.querySelector(".f-keywords").value = item.keywords || "";
+      div.querySelector(".f-respuesta").value = item.respuesta || "";
+      div.querySelector(".btn-del").addEventListener("click", () => div.remove());
+      listaFaqs.appendChild(div);
+    }
+
+    document.getElementById("btnAddProducto").addEventListener("click", () => crearFilaProducto());
+    document.getElementById("btnAddFaq").addEventListener("click", () => crearFilaFaq());
+
+    document.querySelectorAll(".tab[data-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab[data-tab]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        document.getElementById("vistaCuestionario").classList.toggle("hidden", tab !== "cuestionario");
+        document.getElementById("vistaLeads").classList.toggle("hidden", tab !== "leads");
+      });
+    });
+
+    document.getElementById("btnLogout").addEventListener("click", async () => {
+      await signOut(auth);
+      window.location.href = "/index.html";
+    });
+
+    document.getElementById("btnCopiarQR").addEventListener("click", async () => {
+      const url = document.getElementById("inputQrLink").value;
+      await navigator.clipboard.writeText(url);
+      mostrarAlerta("Enlace QR copiado al portapapeles.", "ok");
+    });
+
+    function rellenarFormulario(data) {
+      document.getElementById("nombre").value = data.nombre || "";
+      document.getElementById("rubro").value = data.rubro || "";
+      document.getElementById("ciudad").value = data.ciudad || "";
+      document.getElementById("telefonoContacto").value = data.telefonoContacto || "";
+      document.getElementById("direccion").value = data.direccion || "";
+      document.getElementById("mapsUrl").value = data.mapsUrl || "";
+      document.getElementById("descripcion").value = data.descripcion || "";
+      document.getElementById("horarios").value = data.horarios || "";
+      document.getElementById("mediosPago").value = data.mediosPago || "";
+      document.getElementById("envios").value = data.envios || "";
+      document.getElementById("requisitos").value = data.requisitos || "";
+      document.getElementById("reglas").value = data.reglas || "";
+      document.getElementById("tono").value = data.tono || "cercano";
+      document.getElementById("palabrasDerivar").value = data.palabrasDerivar || "";
+      document.getElementById("mensajeBienvenida").value = data.mensajeBienvenida || "";
+      document.getElementById("mensajeFallback").value = data.mensajeFallback || "";
+
+      const dias = Array.isArray(data.diasHabiles) ? data.diasHabiles : [];
+      document.querySelectorAll("#diasCheckboxes input[type=checkbox]").forEach((cb) => {
+        cb.checked = dias.includes(cb.value);
+      });
+
+      listaProductos.innerHTML = "";
+      if (Array.isArray(data.productos) && data.productos.length > 0) {
+        data.productos.forEach((p) => crearFilaProducto(p));
+      } else {
+        crearFilaProducto();
+      }
+
+      listaFaqs.innerHTML = "";
+      if (Array.isArray(data.faqs) && data.faqs.length > 0) {
+        data.faqs.forEach((f) => crearFilaFaq(f));
+      }
+    }
+
+    function actualizarResumenEstado(data) {
+      document.getElementById("tituloNegocio").textContent = data.nombre || "Configura tu negocio";
+
+      const badgeActivo = document.getElementById("badgeActivo");
+      if (data.activo) {
+        badgeActivo.textContent = "Bot encendido";
+        badgeActivo.className = "badge badge-ok";
+      } else {
+        badgeActivo.textContent = "Esperando activación admin";
+        badgeActivo.className = "badge badge-warn";
+      }
+
+      const badgeWA = document.getElementById("badgeWA");
+      const estado = data.whatsappEstado || "desconectado";
+      if (estado === "conectado") {
+        badgeWA.textContent = data.whatsappNumero ? `Conectado (${data.whatsappNumero})` : "WhatsApp conectado";
+        badgeWA.className = "badge badge-ok";
+      } else if (estado === "esperando_qr") {
+        badgeWA.textContent = "Esperando escaneo QR";
+        badgeWA.className = "badge badge-info";
+      } else {
+        badgeWA.textContent = "WhatsApp desconectado";
+        badgeWA.className = "badge badge-neutral";
+      }
+
+      document.getElementById("statPlan").textContent = data.plan || "prueba";
+      document.getElementById("statRecibidos").textContent = data.stats?.mensajesRecibidos || 0;
+      document.getElementById("statRespondidos").textContent = data.stats?.mensajesRespondidos || 0;
+      document.getElementById("statLeads").textContent = data.stats?.leadsTotales || 0;
+
+      const cajaQR = document.getElementById("cajaEnlaceQR");
+      if (data.qrHabilitado && data.qrToken) {
+        const url = `${window.location.origin}/conectar.html?t=${encodeURIComponent(data.qrToken)}`;
+        document.getElementById("inputQrLink").value = url;
+        document.getElementById("btnAbrirQR").href = url;
+        cajaQR.classList.remove("hidden");
+      } else {
+        cajaQR.classList.add("hidden");
+      }
+    }
+
+    function leerFormulario() {
+      const productos = [...document.querySelectorAll(".prod-row")]
+        .map((row) => ({
+          nombre: row.querySelector(".p-nombre").value.trim(),
+          precio: row.querySelector(".p-precio").value.trim(),
+          descripcion: row.querySelector(".p-desc").value.trim()
+        }))
+        .filter((p) => p.nombre || p.precio);
+
+      const faqs = [...document.querySelectorAll(".faq-row")]
+        .map((row) => ({
+          pregunta: row.querySelector(".f-pregunta").value.trim(),
+          keywords: row.querySelector(".f-keywords").value.trim(),
+          respuesta: row.querySelector(".f-respuesta").value.trim()
+        }))
+        .filter((f) => f.respuesta && (f.pregunta || f.keywords));
+
+      const diasHabiles = [...document.querySelectorAll("#diasCheckboxes input[type=checkbox]:checked")]
+        .map((cb) => cb.value);
+
+      return {
+        nombre: document.getElementById("nombre").value.trim(),
+        rubro: document.getElementById("rubro").value.trim(),
+        ciudad: document.getElementById("ciudad").value.trim(),
+        telefonoContacto: document.getElementById("telefonoContacto").value.trim(),
+        direccion: document.getElementById("direccion").value.trim(),
+        mapsUrl: document.getElementById("mapsUrl").value.trim(),
+        descripcion: document.getElementById("descripcion").value.trim(),
+        productos,
+        diasHabiles,
+        horarios: document.getElementById("horarios").value.trim(),
+        mediosPago: document.getElementById("mediosPago").value.trim(),
+        envios: document.getElementById("envios").value.trim(),
+        requisitos: document.getElementById("requisitos").value.trim(),
+        reglas: document.getElementById("reglas").value.trim(),
+        faqs,
+        tono: document.getElementById("tono").value,
+        palabrasDerivar: document.getElementById("palabrasDerivar").value.trim(),
+        mensajeBienvenida: document.getElementById("mensajeBienvenida").value.trim(),
+        mensajeFallback: document.getElementById("mensajeFallback").value.trim(),
+        updatedAt: serverTimestamp()
+      };
+    }
+
+    function renderLeads(snap) {
+      const tbody = document.getElementById("tablaLeads");
+      tbody.innerHTML = "";
+      if (snap.empty) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 5;
+        td.className = "muted";
+        td.style.textAlign = "center";
+        td.style.padding = "24px";
+        td.textContent = "Todavía no hay clientes registrados.";
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+      }
+
+      snap.forEach((docSnap) => {
+        const d = docSnap.data();
+        const tr = document.createElement("tr");
+        const fecha = d.ultimaActividad?.toDate ? d.ultimaActividad.toDate().toLocaleString("es-PY") : "-";
+        [
+          d.nombre || "Sin nombre",
+          d.telefono || "-",
+          d.categoria || "Interesado",
+          (d.ultimoMensaje || "").slice(0, 65),
+          fecha
+        ].forEach((val) => {
+          const td = document.createElement("td");
+          td.textContent = val;
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+    }
+
+    function escucharNegocio(id) {
+      if (unsubBusiness) unsubBusiness();
+      if (unsubLeads) unsubLeads();
+
+      let cargadoInicial = false;
+      unsubBusiness = onSnapshot(doc(db, "businesses", id), (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data();
+        actualizarResumenEstado(data);
+        if (!cargadoInicial) {
+          rellenarFormulario(data);
+          cargadoInicial = true;
+        }
+      });
+
+      const qLeads = query(collection(db, "businesses", id, "leads"), orderBy("ultimaActividad", "desc"), limit(50));
+      unsubLeads = onSnapshot(qLeads, renderLeads, () => {});
+    }
+
+    document.getElementById("formNegocio").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const btn = document.getElementById("btnGuardar");
+      btn.disabled = true;
+      estadoGuardado.textContent = "Guardando...";
+
+      try {
+        const payload = leerFormulario();
+        if (!businessId) {
+          const ref = await addDoc(collection(db, "businesses"), {
+            ...payload,
+            ownerUid: currentUser.uid,
+            ownerEmail: currentUser.email || "",
+            activo: false,
+            plan: "prueba",
+            fechaVencimiento: "",
+            qrHabilitado: false,
+            qrToken: "",
+            whatsappEstado: "desconectado",
+            whatsappNumero: "",
+            stats: { mensajesRecibidos: 0, mensajesRespondidos: 0, leadsTotales: 0 },
+            createdAt: serverTimestamp()
+          });
+          businessId = ref.id;
+          escucharNegocio(businessId);
+          mostrarAlerta("¡Negocio guardado! Ahora el administrador puede activar tu asistente y habilitarte el enlace QR.", "ok");
+        } else {
+          await updateDoc(doc(db, "businesses", businessId), payload);
+          mostrarAlerta("Cambios guardados. Tu asistente usará la nueva información al instante.", "ok");
+        }
+        estadoGuardado.textContent = "Guardado ✓";
+      } catch (err) {
+        mostrarAlerta("Error al guardar: " + (err.message || err.code), "err");
+        estadoGuardado.textContent = "";
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.href = "/index.html";
+        return;
+      }
+      currentUser = user;
+      document.getElementById("userEmail").textContent = user.email || "";
+
+      if ((user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+        document.getElementById("linkAdmin").classList.remove("hidden");
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const idParam = params.get("id");
+      if (idParam) {
+        businessId = idParam;
+        escucharNegocio(businessId);
+        return;
+      }
+
+      try {
+        const q = query(collection(db, "businesses"), where("ownerUid", "==", user.uid), limit(1));
+        const snap = await getDocs(q);
+        if (!snap.empty) {
+          businessId = snap.docs[0].id;
+          escucharNegocio(businessId);
+        } else {
+          crearFilaProducto();
+        }
+      } catch (err) {
+        crearFilaProducto();
+        mostrarAlerta("No se pudo cargar tu negocio todavía: " + (err.message || err.code), "warn");
+      }
+    });
+  </script>
+</body>
+</html>

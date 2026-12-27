@@ -111,63 +111,101 @@ export function detectarNivel(t, nivelPrevio = '') {
 // BANCO DE RESPUESTAS: 205 SITUACIONES CON VARIANTES HUMANAS
 // ============================================================
 export const BANCO_RESPUESTAS = {
-  // 1-10: Saludos y bienvenida
+  // 1-10: Saludos y bienvenida (mínimo 5-6 variantes cortas y naturales)
   saludoInicialSinNombre: ({ saludoHora }) => [
-    `${saludoHora}! Bienvenido/a a NSL School. Nos especializamos en una propuesta educativa con inglés y nuevas tecnologías. ¿Cuántos años tiene tu hijo/a o para qué grado buscás?`,
-    `${saludoHora}! Qué gusto saludarte desde NSL School. Para orientarte mejor, ¿con quién tengo el gusto?`,
-    `${saludoHora}! Bienvenido/a a NSL School (Capiatá). ¿Me decís tu nombre así te asesoro mejor?`
+    `${saludoHora}! ¿Con quién tengo el gusto?`,
+    `${saludoHora}! ¿Qué tal? ¿En qué te puedo ayudar?`,
+    `¡Hola! Qué bueno que nos escribas. ¿Cómo te llamás?`,
+    `${saludoHora}! Bienvenido/a a ${C.nombre}. ¿En qué te puedo dar una mano?`,
+    `¡Buenas! ¿Cómo estás? Contame qué consulta tenés.`,
+    `${saludoHora}! Acá estamos para ayudarte. ¿Me decís tu nombre?`
   ],
   saludoInicialConNombre: ({ saludoHora, nombre }) => [
-    `${saludoHora}, ${nombre}! Qué gusto saludarte desde NSL School. ¿Para qué grado o edad estás buscando lugar?`,
-    `${saludoHora}, ${nombre}! Bienvenido/a a NSL School. Contame, ¿en qué te puedo ayudar hoy?`,
-    `¡Hola, ${nombre}! Qué bueno saber de vos en NSL School. ¿Cuántos años tiene tu hijo/a o para qué grado consultás?`
+    `${saludoHora}, ${nombre}! ¿En qué te puedo ayudar hoy?`,
+    `¡Hola, ${nombre}! Qué gusto saludarte. ¿Qué estabas buscando?`,
+    `${saludoHora}, ${nombre}! Contame, ¿en qué te doy una mano?`,
+    `¡Hola, ${nombre}! ¿Cómo estás? Decime qué necesitás saber.`,
+    `${saludoHora}, ${nombre}! Bienvenido/a de nuevo. ¿Qué consulta tenés?`,
+    `¡Buenas, ${nombre}! ¿En qué te podemos ayudar en ${C.nombre}?`
   ],
   saludoManana: ({ conNombre }) => [
-    `¡Buenos días${conNombre}!  ¿En qué te puedo ayudar hoy?`,
-    `¡Buen día${conNombre}! Contame, ¿qué estabas necesitando consultar?`
+    `¡Buenos días${conNombre}! ¿En qué te puedo ayudar?`,
+    `¡Buen día${conNombre}! Contame qué necesitás.`,
+    `¡Hola, buen día${conNombre}! ¿Qué consulta tenés hoy?`,
+    `¡Buenos días${conNombre}! Qué gusto, ¿cómo te ayudo?`,
+    `¡Buen día${conNombre}! Acá estamos a las órdenes, decime.`
   ],
   saludoTarde: ({ conNombre }) => [
-    `¡Buenas tardes${conNombre}!  ¿En qué te puedo ayudar?`,
-    `¡Hola, buenas tardes${conNombre}! Contame en qué te puedo asesorar.`
+    `¡Buenas tardes${conNombre}! ¿En qué te puedo ayudar?`,
+    `¡Hola, buenas tardes${conNombre}! Contame.`,
+    `¡Buenas${conNombre}! ¿Qué consulta tenés esta tarde?`,
+    `¡Buenas tardes${conNombre}! ¿Cómo te puedo dar una mano?`,
+    `¡Hola${conNombre}, buenas tardes! Decime qué necesitás saber.`
   ],
   saludoNoche: ({ conNombre }) => [
-    `¡Buenas noches${conNombre}!  Decime qué consulta tenés y con gusto te respondo.`,
-    `¡Hola, buenas noches${conNombre}! ¿En qué te puedo ayudar?`
+    `¡Buenas noches${conNombre}! ¿En qué te puedo ayudar?`,
+    `¡Hola, buenas noches${conNombre}! Contame qué consulta tenés.`,
+    `¡Buenas noches${conNombre}! Decime y te respondo con gusto.`,
+    `¡Hola${conNombre}! A las órdenes, ¿qué necesitás saber?`,
+    `¡Buenas noches${conNombre}! ¿Cómo te puedo ayudar hoy?`
   ],
   saludoPosteriorNormal: ({ conNombre }) => [
-    `¡Hola de nuevo${conNombre}!  ¿En qué más te puedo ayudar?`,
-    `¡Hola${conNombre}! Contame, ¿tenés alguna otra consulta?`
+    `¡Hola de nuevo${conNombre}! ¿En qué más te ayudo?`,
+    `¡Hola${conNombre}! Contame, ¿te quedó alguna otra duda?`,
+    `¡Buenas${conNombre}! Seguimos por acá, ¿qué necesitás?`,
+    `¡Hola${conNombre}! ¿En qué te doy una mano ahora?`,
+    `¡Acá estamos${conNombre}! ¿Tenés otra consulta?`
   ],
   saludoPosteriorCita: ({ conNombre }) => [
-    `¡Hola de nuevo${conNombre}!  ¿Pudiste ver qué día te queda bien para pasar por Dirección?`,
-    `¡Hola${conNombre}! Seguimos por acá  ¿Querés coordinar un día para la cita?`
+    `¡Hola de nuevo${conNombre}! ¿Pudiste ver qué día te queda bien pasar?`,
+    `¡Hola${conNombre}! ¿Querés que retomemos lo de la visita?`,
+    `¡Buenas${conNombre}! Decime qué día te vendría cómodo acercarte.`,
+    `¡Hola${conNombre}! Seguimos atentos para coordinar tu visita.`,
+    `¡Qué tal${conNombre}! ¿Cuándo te gustaría pasar a conocernos?`
   ],
   saludoInformal: ({ conNombre }) => [
-    `¡Hola${conNombre}! Todo bien por acá  ¿En qué te puedo ayudar?`,
-    `¡Holis${conNombre}! Contame, ¿qué estabas buscando?`
+    `¡Hola${conNombre}! Todo bien, ¿y vos? ¿En qué te ayudo?`,
+    `¡Buenas${conNombre}! Contame, ¿qué estabas buscando?`,
+    `¡Hola${conNombre}! Acá todo bien, decime qué necesitás.`,
+    `¡Holis${conNombre}! ¿Qué consulta tenés?`,
+    `¡Hey, hola${conNombre}! ¿Cómo te doy una mano?`
   ],
   comoEstas: ({ conNombre }) => [
-    `¡Todo súper bien por suerte${conNombre}, gracias por preguntar!  ¿En qué te puedo ayudar hoy?`,
-    `¡Muy bien${conNombre}, acá atendiendo con gusto! ¿Qué consulta tenés?`
+    `¡Todo súper bien${conNombre}, gracias! ¿En qué te ayudo hoy?`,
+    `¡Muy bien por suerte${conNombre}! ¿Y vos? Contame.`,
+    `¡Todo excelente${conNombre}! ¿Qué consulta tenés?`,
+    `¡Bien, gracias por preguntar${conNombre}! ¿Cómo te doy una mano?`,
+    `¡Súper bien${conNombre}! Acá a las órdenes, decime.`
   ],
   quienHabla: ({ conNombre }) => [
-    `Te habla el asesor comercial de NSL School (Institución Educativa N.º 5605 Privada Nuestra Señora de Lourdes, en Capiatá)${conNombre}. ¿En qué te puedo ayudar?`,
-    `Soy de Admisiones y Secretaría de NSL School${conNombre}. Contame qué necesitás saber.`
+    `Te habla el equipo de Admisiones de ${C.nombre}${conNombre}. ¿En qué te ayudo?`,
+    `Soy del área de consultas de ${C.nombre}${conNombre}. Contame.`,
+    `Te escribe la asesoría de ${C.nombre}${conNombre}. ¿Qué necesitás saber?`,
+    `Soy de Secretaría de ${C.nombre}${conNombre}. ¿Cómo te doy una mano?`,
+    `Te atiende el equipo de ${C.nombre} en ${C.ciudad}${conNombre}. Decime.`
   ],
 
   // 11-20: Nombres y presentación
   pedirGradoTrasNombre: ({ nombreExtraido }) => [
-    `¡Mucho gusto, ${nombreExtraido}!  ¿Para qué grado o nivel estás buscando lugar?`,
-    `¡Encantada, ${nombreExtraido}!  Contame, ¿para qué nivel o grado sería?`,
-    `¡Un gusto, ${nombreExtraido}!  ¿Para qué grado estabas consultando?`
+    `¡Mucho gusto, ${nombreExtraido}! ¿Para qué grado o nivel buscás?`,
+    `¡Encantado, ${nombreExtraido}! Contame qué consulta tenés.`,
+    `¡Un gusto, ${nombreExtraido}! ¿En qué te puedo ayudar hoy?`,
+    `¡Qué bueno conocerte, ${nombreExtraido}! ¿Para qué edad o grado consultás?`,
+    `¡Gracias, ${nombreExtraido}! Decime en qué te doy una mano.`
   ],
   nombreConTemaPrevio: ({ nombreExtraido }) => [
-    `¡Mucho gusto, ${nombreExtraido}!  ¿Querés que coordinemos una cita en Dirección o tenés otra consulta?`,
-    `¡Encantada, ${nombreExtraido}! ¿En qué más te puedo ayudar con la inscripción?`
+    `¡Mucho gusto, ${nombreExtraido}! ¿Seguimos con tu consulta o querés coordinar una visita?`,
+    `¡Encantado, ${nombreExtraido}! ¿Te quedó alguna duda?`,
+    `¡Un gusto, ${nombreExtraido}! ¿En qué más te ayudo?`,
+    `¡Gracias, ${nombreExtraido}! ¿Querés ver algún otro dato?`,
+    `¡Perfecto, ${nombreExtraido}! Seguimos desde donde quedamos.`
   ],
   pedirNombreAmable: () => [
-    `¿Con quién tengo el gusto así te atiendo mejor? `,
-    `¿Me decís tu nombre por favor? `
+    `¿Con quién tengo el gusto?`,
+    `¿Me decís tu nombre así te atiendo mejor?`,
+    `¿Cómo te llamás?`,
+    `¿A nombre de quién te atiendo?`,
+    `¿Me compartís tu nombre, por favor?`
   ],
   noEntendiNombre: () => [
     `Disculpame, ¿me repetís tu nombre así te agendo bien? `
@@ -312,38 +350,53 @@ export const BANCO_RESPUESTAS = {
     `EEB significa Educación Escolar Básica, que abarca de 1° a 6° grado.`
   ],
 
-  // 56-75: Costos, matrícula y cuotas
+  // 56-75: Costos, matrícula y cuotas (directo, sin info no pedida)
   costoSoloMatricula: ({ conNombre }) => [
-    `La matrícula es de 100.000 Gs (pago único para todos los niveles)${conNombre}.`,
-    `El costo de la matrícula es de 100.000 Gs para cualquier nivel${conNombre}.`
+    `La matrícula es de ${C.precios.matricula} (todos los niveles)${conNombre}.`,
+    `El costo de la matrícula es ${C.precios.matricula}${conNombre}.`,
+    `Para cualquier nivel, la matrícula es de ${C.precios.matricula}${conNombre}.`,
+    `La matrícula está en ${C.precios.matricula}${conNombre}.`,
+    `Son ${C.precios.matricula} de matrícula${conNombre}.`
   ],
   costoInicialCompleto: ({ conNombre }) => [
-    `Para Nivel Inicial (Prejardín, Jardín y Preescolar), la matrícula es de ${C.precios.matricula}, la cuota mensual es de ${C.precios.inicialMensual} y también contamos con la referencia promocional de ${C.precios.inicialDiarioRef} por día (no es un cargo adicional; sus condiciones exactas las confirma administración)${conNombre}.\n\nNuestro programa busca que los niños comiencen a familiarizarse con el inglés desde pequeños.`,
-    `En Nivel Inicial la matrícula es de ${C.precios.matricula} y la cuota mensual de ${C.precios.inicialMensual} (también existe la modalidad promocional de ${C.precios.inicialDiarioRef} por día, cuyas condiciones confirma administración)${conNombre}.`
+    `En Nivel Inicial: matrícula ${C.precios.matricula} y cuota ${C.precios.inicialMensual}/mes (o ref. promocional ${C.precios.inicialDiarioRef}/día)${conNombre}.`,
+    `Para Inicial la matrícula es ${C.precios.matricula} y la cuota ${C.precios.inicialMensual} mensual (también ref. ${C.precios.inicialDiarioRef}/día)${conNombre}.`,
+    `Inicial: ${C.precios.matricula} de matrícula y ${C.precios.inicialMensual}/mes (ref. ${C.precios.inicialDiarioRef}/día, no adicional)${conNombre}.`,
+    `En Nivel Inicial manejamos matrícula de ${C.precios.matricula} y mensualidad de ${C.precios.inicialMensual} (ref. ${C.precios.inicialDiarioRef}/día)${conNombre}.`,
+    `Los costos de Inicial son ${C.precios.matricula} de matrícula y ${C.precios.inicialMensual}/mes (o ref. ${C.precios.inicialDiarioRef}/día)${conNombre}.`
   ],
   costoInicialSoloCuota: () => [
-    `En Nivel Inicial la cuota mensual es de ${C.precios.inicialMensual}, y también contamos con la referencia promocional de ${C.precios.inicialDiarioRef} por día (no se suma a la mensualidad; sus condiciones se confirman con administración).`
+    `En Nivel Inicial la cuota mensual es ${C.precios.inicialMensual} (ref. promocional ${C.precios.inicialDiarioRef}/día, no adicional).`,
+    `La cuota de Inicial es ${C.precios.inicialMensual}/mes (también ref. ${C.precios.inicialDiarioRef}/día).`
   ],
   costoInicialPorDia: () => [
-    `Sí, en Nivel Inicial promocionamos la referencia de ${C.precios.inicialDiarioRef} por día (no es un importe adicional a la cuota mensual de ${C.precios.inicialMensual}). Para confirmar las condiciones exactas de esa modalidad, administración te detalla por acá.`
+    `Sí, en Inicial hay referencia promocional de ${C.precios.inicialDiarioRef}/día (no se suma a la mensualidad). Administración confirma las condiciones.`,
+    `En Inicial promocionamos ${C.precios.inicialDiarioRef} por día (no adicional a la cuota mensual). Las condiciones exactas las confirma administración.`
   ],
   costoInicialMensual: () => [
-    `La cuota mensual de Nivel Inicial es de ${C.precios.inicialMensual} (también contamos con la referencia promocional de ${C.precios.inicialDiarioRef} por día, no acumulable).`
+    `La cuota mensual de Nivel Inicial es ${C.precios.inicialMensual}.`,
+    `En Inicial la mensualidad está en ${C.precios.inicialMensual}.`
   ],
   costoEEBCompleto: ({ conNombre }) => [
-    `Para EEB (1° a 6° grado, según disponibilidad), la matrícula es de ${C.precios.matricula} y tenemos dos propuestas${conNombre}:\n• Sistema Tradicional: ${C.precios.eebTradicional} mensuales\n• Nuevo Sistema Educativo (con Inglés y Nuevas Tecnologías): ${C.precios.eebNuevoSistema} mensuales, pensado para desarrollar habilidades clave para el futuro.`
+    `En EEB (1° a 6°): matrícula ${C.precios.matricula}. Cuotas: ${C.precios.eebTradicional}/mes (Tradicional) o ${C.precios.eebNuevoSistema}/mes (Nuevo Sistema con inglés y tecnología)${conNombre}.`,
+    `Para EEB la matrícula es ${C.precios.matricula} y podés elegir entre ${C.precios.eebTradicional}/mes (Tradicional) o ${C.precios.eebNuevoSistema}/mes (Nuevo Sistema)${conNombre}.`,
+    `EEB: matrícula ${C.precios.matricula}; cuota ${C.precios.eebTradicional}/mes (Tradicional) o ${C.precios.eebNuevoSistema}/mes (Nuevo Sistema)${conNombre}.`,
+    `Los costos de EEB son ${C.precios.matricula} de matrícula, más ${C.precios.eebTradicional}/mes (Tradicional) o ${C.precios.eebNuevoSistema}/mes (Nuevo Sistema)${conNombre}.`,
+    `En EEB (1° a 6°) manejamos ${C.precios.matricula} de matrícula y dos cuotas: ${C.precios.eebTradicional}/mes o ${C.precios.eebNuevoSistema}/mes (con inglés y nuevas tecnologías)${conNombre}.`
   ],
   costoEEBSoloCuota: () => [
-    `En EEB (1° a 6°) tenemos dos modalidades: Sistema Tradicional a ${C.precios.eebTradicional}/mes, o Nuevo Sistema Educativo (con Inglés y Nuevas Tecnologías) a ${C.precios.eebNuevoSistema}/mes.`
+    `En EEB la cuota es ${C.precios.eebTradicional}/mes (Tradicional) o ${C.precios.eebNuevoSistema}/mes (Nuevo Sistema).`,
+    `Las cuotas en EEB son ${C.precios.eebTradicional}/mes (Tradicional) y ${C.precios.eebNuevoSistema}/mes (Nuevo Sistema).`
   ],
   costoEEBTradicional: () => [
-    `El Sistema Tradicional en EEB (1° a 6°) tiene una cuota de ${C.precios.eebTradicional} mensual (más la matrícula de ${C.precios.matricula}).`
+    `El Sistema Tradicional en EEB cuesta ${C.precios.eebTradicional}/mes (más matrícula de ${C.precios.matricula}).`
   ],
   costoEEBNuevoSistema: () => [
-    `El Nuevo Sistema Educativo (con Inglés y Nuevas Tecnologías) en EEB tiene una cuota de ${C.precios.eebNuevoSistema} mensual (más la matrícula de ${C.precios.matricula}), orientado a preparar a los alumnos para las competencias del futuro.`
+    `El Nuevo Sistema en EEB cuesta ${C.precios.eebNuevoSistema}/mes (más matrícula de ${C.precios.matricula}).`
   ],
   costoTodosNiveles: () => [
-    `La matrícula es de ${C.precios.matricula} para todos los niveles. Cuotas oficiales:\n• Nivel Inicial: ${C.precios.inicialMensual}/mes (también referencia promocional de ${C.precios.inicialDiarioRef}/día)\n• EEB (1° a 6°): ${C.precios.eebTradicional}/mes (Tradicional) o ${C.precios.eebNuevoSistema}/mes (Nuevo Sistema con Inglés y Nuevas Tecnologías).`
+    `Matrícula: ${C.precios.matricula}. Cuotas: Inicial ${C.precios.inicialMensual}/mes (ref. ${C.precios.inicialDiarioRef}/día) | EEB ${C.precios.eebTradicional}/mes (Tradicional) o ${C.precios.eebNuevoSistema}/mes (Nuevo Sistema).`,
+    `Matrícula única de ${C.precios.matricula}.\n• Inicial: ${C.precios.inicialMensual}/mes (ref. ${C.precios.inicialDiarioRef}/día)\n• EEB: ${C.precios.eebTradicional} (Tradicional) o ${C.precios.eebNuevoSistema} (Nuevo Sistema).`
   ],
   cuotaPorDiaEnEEBPregunta: () => [
     `La referencia promocional por día (${C.precios.inicialDiarioRef}) es únicamente para Nivel Inicial. En EEB (1° a 6°) las cuotas son mensuales: ${C.precios.eebTradicional} (Tradicional) o ${C.precios.eebNuevoSistema} (Nuevo Sistema).`
@@ -481,49 +534,93 @@ export const BANCO_RESPUESTAS = {
     `¡Recibido${conNombre}!  Enseguida Dirección verifica el comprobante y te confirma.`
   ],
 
-  // 136-155: Fechas, vacantes, citas y visitas
+  // 136-155: Fechas, vacantes, citas y visitas (breve y variado)
   vacantesConNivel: ({ conNombre, nivelTxt }) => [
-    `En NSL School ofrecemos ${nivelTxt} sujeto a la oferta y disponibilidad de cada grado${conNombre}. Las inscripciones estarán disponibles desde el 1 de enero y las clases comienzan el 2 de marzo.\n\nDirección te confirma la vacante concreta al coordinar tu visita. ¿Qué día te quedaría cómodo acercarte?`,
-    `Trabajamos con ${nivelTxt} según disponibilidad de grados habilitados${conNombre}. Inscripciones desde el 1 de enero e inicio de clases el 2 de marzo.\n\n¿Te gustaría que coordinemos una visita para conocer el colegio y confirmar disponibilidad?`
+    `Sí, ofrecemos ${nivelTxt}${conNombre} según disponibilidad de cada grado.`,
+    `Trabajamos con ${nivelTxt}${conNombre}; Dirección te confirma la vacante concreta.`,
+    `Para ${nivelTxt} hay oferta sujeta a disponibilidad de grado${conNombre}.`,
+    `Sí${conNombre}, manejamos ${nivelTxt} (disponibilidad a confirmar por Dirección).`,
+    `Contamos con ${nivelTxt}${conNombre}, según los grados habilitados.`
   ],
   vacantesGeneral: ({ conNombre }) => [
-    `Ofrecemos Nivel Inicial (Prejardín, Jardín y Preescolar) y EEB (1° a 6° grado), según disponibilidad de cada grado habilitado${conNombre}. Las inscripciones arrancan el 1 de enero y las clases el 2 de marzo.\n\n¿Para qué edad o grado estás buscando?`
+    `Tenemos Nivel Inicial y EEB (1° a 6°), según disponibilidad${conNombre}. ¿Para qué grado buscás?`,
+    `Ofrecemos Inicial y EEB de 1° a 6°${conNombre} (disponibilidad a confirmar). ¿Qué grado sería?`,
+    `Sí${conNombre}, Nivel Inicial y EEB (sujeto a cada grado). ¿Qué edad tiene tu hijo/a?`,
+    `Manejamos Prejardín a 6° grado según disponibilidad${conNombre}. ¿Para qué nivel consultás?`,
+    `Sí${conNombre}, trabajamos de Nivel Inicial a 6° grado. ¿Qué grado te interesa?`
   ],
   fechaInicioInscripciones: ({ conNombre }) => [
-    `Las inscripciones estarán disponibles desde el ${C.fechas.inicioInscripciones} y las clases comienzan el ${C.fechas.inicioClases}${conNombre}. Te recomendamos acercarte a conocer nuestra propuesta con anticipación.`
+    `Las inscripciones arrancan el ${C.fechas.inicioInscripciones}${conNombre}.`,
+    `Inscribimos desde el ${C.fechas.inicioInscripciones}${conNombre}.`,
+    `La apertura de inscripciones es el ${C.fechas.inicioInscripciones}${conNombre}.`,
+    `Desde el ${C.fechas.inicioInscripciones} ya podés inscribir${conNombre}.`,
+    `Las inscripciones estarán disponibles el ${C.fechas.inicioInscripciones}${conNombre}.`
   ],
   fechaInicioClases: ({ conNombre }) => [
-    `¡Las clases comienzan el ${C.fechas.inicioClases}${conNombre}! Las inscripciones estarán disponibles desde el ${C.fechas.inicioInscripciones}.\n\nTe recomendamos acercarte a conocer nuestra propuesta y realizar la inscripción con anticipación.`
+    `Las clases comienzan el ${C.fechas.inicioClases}${conNombre}.`,
+    `Empezamos clases el ${C.fechas.inicioClases}${conNombre}.`,
+    `El inicio de clases es el ${C.fechas.inicioClases}${conNombre}.`,
+    `Arrancamos el ${C.fechas.inicioClases}${conNombre}.`,
+    `Las clases inician el ${C.fechas.inicioClases}${conNombre}.`
   ],
   fechasAmbas: ({ conNombre }) => [
-    `¡Las clases comienzan el ${C.fechas.inicioClases}${conNombre}! Las inscripciones estarán disponibles desde el ${C.fechas.inicioInscripciones}.\n\nTe recomendamos acercarte a conocer ${C.nombre} y realizar la inscripción con anticipación.`
+    `Inscripciones desde el ${C.fechas.inicioInscripciones} e inicio de clases el ${C.fechas.inicioClases}${conNombre}.`,
+    `Las inscripciones abren el ${C.fechas.inicioInscripciones} y las clases arrancan el ${C.fechas.inicioClases}${conNombre}.`,
+    `Empezamos a inscribir el ${C.fechas.inicioInscripciones} y clases el ${C.fechas.inicioClases}${conNombre}.`,
+    `Anotate estas fechas${conNombre}: inscripciones ${C.fechas.inicioInscripciones} y clases ${C.fechas.inicioClases}.`,
+    `Inscripciones: ${C.fechas.inicioInscripciones}. Clases: ${C.fechas.inicioClases}${conNombre}.`
   ],
   hastaCuandoInscripciones: ({ conNombre }) => [
-    `Las inscripciones estarán disponibles desde el ${C.fechas.inicioInscripciones} y las clases comienzan el ${C.fechas.inicioClases}; conviene acercarse con tiempo para verificar disponibilidad de cada grado${conNombre}.`
+    `Las inscripciones abren el ${C.fechas.inicioInscripciones}; conviene acercarse antes del ${C.fechas.inicioClases} para ver disponibilidad${conNombre}.`
   ],
   citaConNivel: ({ conNombre, nivelTxt }) => [
-    `¡Me encantaría recibirlos para conocer nuestra propuesta de ${nivelTxt}${conNombre}! ¿Qué día te quedaría cómodo acercarte a NSL School?`,
-    `¡Sería genial recibirlos para ${nivelTxt}${conNombre}! ¿Qué día te gustaría visitar la institución?`
+    `¡Genial${conNombre}! ¿Qué día te queda cómodo pasar a ver ${nivelTxt}?`,
+    `¡Buenísimo${conNombre}! ¿Cuándo te gustaría acercarte por ${nivelTxt}?`,
+    `¡Claro${conNombre}! Decime qué día preferís venir a conocer el colegio.`,
+    `¡Con gusto${conNombre}! ¿Qué día te vendría mejor para visitar ${C.nombre}?`,
+    `¡Perfecto${conNombre}! ¿Qué día te queda bien acercarte?`
   ],
-  citaSinNivel: ({ conNombre, tieneNombre }) => [
-    `¡Excelente${conNombre}, será un placer recibirte en NSL School! Para organizar tu solicitud de visita, ${tieneNombre ? '¿qué día te gustaría acercarte?' : '¿me decís qué día te gustaría acercarte?'}`
+  citaSinNivel: ({ conNombre }) => [
+    `¡Buenísimo${conNombre}! ¿Qué día te quedaría cómodo acercarte?`,
+    `¡Claro${conNombre}! ¿Cuándo te gustaría pasar a conocer ${C.nombre}?`,
+    `¡Genial${conNombre}! Decime qué día te queda mejor.`,
+    `¡Con gusto${conNombre}! ¿Qué día preferís venir?`,
+    `¡Perfecto${conNombre}! ¿Qué día te viene bien pasar?`
   ],
   citaConfirmada: ({ conNombre }) => [
-    `¡Listo${conNombre}! Ya registré tu solicitud de visita y Dirección verificará disponibilidad para confirmarte el horario exacto por acá.\n\n¡Te esperamos en NSL School para conocer nuestra propuesta educativa!`,
-    `¡Anotado${conNombre}! Le pasé tu solicitud a Dirección para validar disponibilidad y confirmarte la visita por este mismo chat.`
+    `¡Listo${conNombre}! Pasé tu solicitud a Dirección para confirmar el horario.`,
+    `¡Anotado${conNombre}! Dirección valida disponibilidad y te confirma por acá.`,
+    `¡Hecho${conNombre}! Enseguida Dirección te confirma la visita.`,
+    `¡Perfecto${conNombre}! Ya quedó registrada tu solicitud pendiente de confirmación.`,
+    `¡Genial${conNombre}! Dirección te responde por acá para confirmar la hora exacta.`
   ],
   pedirTurnoVisita: ({ conNombre, diaTxt }) => [
-    `¡Perfecto${conNombre}! Para el ${diaTxt || 'día que elegiste'}, ¿preferís venir por la mañana o por la tarde?`,
-    `¡Genial${conNombre}! ¿Te quedaría mejor acercarte por la mañana o por la tarde?`
+    `¡Perfecto${conNombre}! Para el ${diaTxt || 'día que dijiste'}, ¿preferís mañana o tarde?`,
+    `¡Genial${conNombre}! ¿Te queda mejor a la mañana o a la tarde?`,
+    `¡Dale${conNombre}! ¿Mañana o tarde te viene mejor?`,
+    `¡Anotado${conNombre}! ¿En qué turno preferís pasar: mañana o tarde?`,
+    `¡Buenísimo${conNombre}! ¿Preferís por la mañana o por la tarde?`
   ],
   pedirNombreVisita: ({ conNombre }) => [
-    `¡Excelente${conNombre}! ¿Me compartís tu nombre para registrar la solicitud de visita?`
+    `¡Perfecto${conNombre}! ¿Me pasás tu nombre para registrar la solicitud?`,
+    `¡Genial${conNombre}! ¿A nombre de quién dejo la visita?`,
+    `¡Dale${conNombre}! ¿Cómo te llamás así lo anoto?`,
+    `¡Buenísimo${conNombre}! ¿Me decís tu nombre?`,
+    `¡Excelente${conNombre}! ¿Con qué nombre registro tu solicitud?`
   ],
   pedirNivelVisita: ({ conNombre }) => [
-    `¡Buenísimo${conNombre}! ¿Para qué nivel o grado estás buscando lugar así Dirección ya prepara la info para tu visita?`
+    `¡Perfecto${conNombre}! ¿Para qué nivel o grado buscás?`,
+    `¡Genial${conNombre}! ¿Qué grado sería?`,
+    `¡Dale${conNombre}! ¿Para qué edad o grado?`,
+    `¡Buenísimo${conNombre}! ¿Me indicás el nivel o grado?`,
+    `¡Anotado${conNombre}! ¿Qué grado o nivel te interesa?`
   ],
   visitaRegistradaPendiente: ({ conNombre }) => [
-    `¡Mucho gusto${conNombre}! Será un placer recibirte en NSL School y mostrarte nuestra propuesta educativa. Ya pasé tu solicitud a Dirección para verificar el horario y confirmarte tu visita por acá.`
+    `¡Listo${conNombre}! Ya pasé tu solicitud a Dirección para confirmarte el horario por acá.`,
+    `¡Mucho gusto${conNombre}! Dirección valida disponibilidad y te confirma la visita.`,
+    `¡Anotado${conNombre}! Enseguida Dirección te confirma la hora exacta.`,
+    `¡Perfecto${conNombre}! Ya registré tu visita pendiente de confirmación.`,
+    `¡Genial${conNombre}! Gracias, enseguida te confirmamos por este mismo chat.`
   ],
   visitaSinCompromiso: ({ conNombre }) => [
     `¡Por supuesto${conNombre}! Podés acercarte a conocer el colegio agendando una cita con Dirección. ¿Qué día y horario te queda bien?`
@@ -584,10 +681,13 @@ export const BANCO_RESPUESTAS = {
     `Ese detalle específico de calzado te lo confirma enseguida Dirección por acá${conNombre}.`
   ],
 
-  // 176-205: Consultas derivadas a Dirección, emociones, objeciones y cierres
+  // 176-205: Ubicación, objeciones, contexto y cierres (directo y con 5+ variantes)
   ubicacionDireccion: ({ conNombre }) => [
-    `Estamos en ${C.ciudad} (${C.nombre} — ${C.institucionOficial}). Acá tenés nuestra ubicación en Google Maps${conNombre}: ${C.mapsUrl}\n\n¿Te gustaría coordinar una visita para conocer nuestras instalaciones?`,
-    `Nuestra ubicación exacta en ${C.ciudad} está acá${conNombre}: ${C.mapsUrl}\n\n¿Qué día te quedaría cómodo acercarte a conocernos?`
+    `Estamos en ${C.ciudad}${conNombre}: ${C.mapsUrl}`,
+    `Acá tenés la ubicación en Google Maps${conNombre}: ${C.mapsUrl}`,
+    `Te paso el link del mapa en ${C.ciudad}${conNombre}: ${C.mapsUrl}`,
+    `Nos encontrás en ${C.ciudad}${conNombre}: ${C.mapsUrl}`,
+    `Esta es nuestra ubicación exacta${conNombre}: ${C.mapsUrl}`
   ],
   telefonoContacto: ({ conNombre }) => [
     `Podés escribirnos directamente por este WhatsApp; si necesitás otro número puntual, enseguida Dirección te lo pasa por acá${conNombre}.`
@@ -609,128 +709,224 @@ export const BANCO_RESPUESTAS = {
     `Ese punto puntual te lo responde Dirección enseguida por este medio${conNombre}. ¿Tenés alguna otra consulta?`
   ],
   infoInstitucionGeneral: ({ conNombre }) => [
-    `Somos NSL School, Institución Educativa N.º 5605 Privada Nuestra Señora de Lourdes, ubicada en Capiatá, Paraguay${conNombre}. Ofrecemos Nivel Inicial (Prejardín, Jardín y Preescolar) y EEB (1° a 6° grado), con Sistema Tradicional y Nuevo Sistema (Inglés y Nuevas Tecnologías).\n\n¿Para qué edad o grado estás buscando lugar?`
+    `Somos ${C.nombre} (${C.institucionOficial}), en ${C.ciudad}${conNombre}. ¿Qué necesitás consultar?`,
+    `Es ${C.nombre}, en ${C.ciudad}${conNombre}. ¿En qué te ayudo?`,
+    `Somos ${C.nombre}, en ${C.ciudad}${conNombre}. ¿Para qué grado o nivel buscás?`,
+    `La institución es ${C.nombre} (${C.ciudad})${conNombre}. Decime qué te gustaría saber.`,
+    `Somos ${C.nombre}, ${C.institucionOficial}${conNombre}. ¿Qué consulta tenés?`
   ],
   inscripcionVirtual: ({ conNombre }) => [
-    `¡Por supuesto${conNombre}! Podemos orientarte para iniciar el proceso de forma virtual. De todas maneras, nos encantaría que puedas conocer personalmente NSL School y ver nuestras instalaciones.\n\n¿Preferís que coordinemos una visita o que te ayudemos a empezar el proceso virtual?`
+    `Sí${conNombre}, podemos orientarte de forma virtual. ¿Preferís empezar por acá o venir a conocer el colegio?`,
+    `Se puede iniciar por WhatsApp${conNombre}, aunque siempre recomendamos pasar a conocerlo. ¿Cómo preferís hacerlo?`,
+    `Claro${conNombre}, te ayudamos por acá si no podés acercarte. ¿Querés iniciar virtual o coordinar visita?`,
+    `Sí${conNombre}, podemos guiarte en línea. ¿Te queda mejor virtual o presencial?`,
+    `Por supuesto${conNombre}, podés avanzar por acá. ¿Preferís virtual o pasar un día?`
   ],
   inscripcionVirtualInsiste: ({ conNombre }) => [
-    `¡Claro que sí${conNombre}! Queremos facilitarte el proceso. Para iniciar, vas a necesitar fotocopia de cédula y partida de nacimiento del alumno, fotocopia de cédula de los tutores, firma del formulario y la matrícula de 100.000 Gs.\n\n¿Te paso los alias oficiales o preferís que administración te guíe paso a paso?`
+    `¡Dale${conNombre}! Para avanzar necesitás cédula y partida del alumno, cédula de los tutores, formulario y matrícula (${C.precios.matricula}). ¿Te paso los alias?`,
+    `¡Perfecto${conNombre}! Te paso el aviso a administración para guiarte paso a paso por acá. ¿Querés los datos de transferencia?`,
+    `¡Listo${conNombre}! Iniciamos por acá sin problema. ¿Te envío los alias para reservar la matrícula?`,
+    `¡Claro${conNombre}! Administración te acompaña por este chat con los requisitos. ¿Querés los datos de pago?`,
+    `¡Genial${conNombre}! Podemos hacer el seguimiento virtual. ¿Te paso los alias oficiales?`
   ],
   modalidadDiariaCondiciones: ({ conNombre }) => [
-    `En Nivel Inicial la cuota mensual es de 250.000 Gs y también promocionamos la referencia de 12.500 Gs por día (no es un cargo adicional a la mensualidad)${conNombre}. Administración te confirma por acá las condiciones exactas de la modalidad diaria. ¿Te gustaría conocer NSL School en persona?`
+    `La ref. de ${C.precios.inicialDiarioRef}/día no se suma a la mensualidad (${C.precios.inicialMensual})${conNombre}. Administración te confirma las condiciones exactas.`
   ],
   seguridadDocumentos: ({ conNombre }) => [
-    `Los documentos (cédula y partida de nacimiento del alumno y cédula de los tutores) se solicitan únicamente para formalizar el legajo de inscripción en NSL School${conNombre}. Podés presentarlos personalmente en Dirección o consultar con administración cómo enviarlos de forma segura.`
+    `Se piden solo para el legajo de inscripción en ${C.nombre}${conNombre}. Podés entregarlos en Dirección o consultar cómo enviarlos de forma segura.`
   ],
   edadNivelInicialOrientacion: ({ conNombre, edad }) => [
-    `¡Qué lindo${conNombre}! Para ${edad ? `${edad} años` : 'esa edad'} contamos con Nivel Inicial (Dirección confirma el grado exacto según la fecha de nacimiento). Buscamos que los niños se familiaricen con el inglés desde pequeños, desarrollando comprensión y comunicación.\n\n¿Sería su primera experiencia aprendiendo inglés?`
+    `Para ${edad ? `${edad} años` : 'esa edad'} suele ser Nivel Inicial${conNombre}. ¿Sería su primera experiencia con inglés?`,
+    `¡Qué lindo${conNombre}! Con ${edad ? `${edad} años` : 'esa edad'} iría a Nivel Inicial. ¿Sería su primera vez con inglés?`,
+    `A los ${edad || '4'} años corresponde Nivel Inicial${conNombre} (Dirección confirma el grado). ¿Primera vez con inglés?`,
+    `En ${C.nombre}, ${edad ? `${edad} años` : 'esa edad'} entra en Nivel Inicial${conNombre}. ¿Es su primera vez aprendiendo inglés?`,
+    `¡Genial${conNombre}! Para ${edad ? `${edad} años` : 'esa edad'} manejamos Nivel Inicial. ¿Sería su primer contacto con el inglés?`
   ],
   edadEEBOrientacion: ({ conNombre, edad }) => [
-    `¡Excelente${conNombre}! Para ${edad ? `${edad} años` : 'esa edad'} solemos orientar hacia Educación Escolar Básica (1° a 6° grado, según disponibilidad y confirmación de Dirección). Contamos con Sistema Tradicional y Nuevo Sistema (Inglés y Nuevas Tecnologías).\n\n¿Te gustaría que te cuente los beneficios o conocer los costos?`
+    `Para ${edad ? `${edad} años` : 'esa edad'} suele corresponder EEB (1° a 6°)${conNombre}. ¿Qué grado te interesa?`,
+    `Con ${edad ? `${edad} años` : 'esa edad'} orientamos a EEB${conNombre} (Dirección confirma grado exacto). ¿Querés ver costos u horarios?`,
+    `¡Perfecto${conNombre}! Para ${edad ? `${edad} años` : 'esa edad'} corresponde EEB. ¿Qué te gustaría consultar?`,
+    `A los ${edad || '8'} años suelen estar en EEB${conNombre}. ¿Te paso información del nivel?`,
+    `Para ${edad ? `${edad} años` : 'esa edad'} tenemos EEB (1° a 6°)${conNombre}. ¿Buscás Tradicional o Nuevo Sistema?`
   ],
   primeraExperienciaInglesSi: ({ conNombre }) => [
-    `¡Excelente${conNombre}! Nuestro objetivo es acompañarlo desde sus primeros pasos con el idioma para que gane confianza, comprensión y nuevas herramientas para su futuro.\n\n¿Te gustaría conocer los costos y horarios de Nivel Inicial?`
+    `¡Qué lindo${conNombre}! Los acompañamos desde sus primeros pasos con el idioma. ¿Querés ver los costos o los horarios?`,
+    `¡Bárbaro${conNombre}! Justamente trabajamos desde cero para que se familiaricen de a poco. ¿Te paso los horarios o costos?`,
+    `¡Excelente${conNombre}! No hace falta experiencia previa. ¿Qué te gustaría consultar ahora?`,
+    `¡Buenísimo${conNombre}! Empiezan de manera progresiva y natural. ¿Querés conocer costos y horarios?`,
+    `¡Genial${conNombre}! Acá dan sus primeros pasos con confianza. ¿Te interesa saber los costos?`
   ],
   primeraExperienciaInglesNo: ({ conNombre }) => [
-    `¡Qué bueno${conNombre}! En NSL School podrá seguir fortaleciendo su contacto con el inglés junto con una formación pensada para el futuro.\n\n¿Querés que te pase los costos y horarios o preferís coordinar una visita?`
+    `¡Qué bueno${conNombre}! Acá podrá seguir reforzándolo. ¿Te paso costos o horarios?`,
+    `¡Excelente${conNombre}! Le va a servir para seguir practicando. ¿Qué dato necesitás?`,
+    `¡Buenísimo${conNombre}! ¿Querés conocer los horarios o los precios?`,
+    `¡Genial${conNombre}! ¿Te cuento los costos y horarios?`,
+    `¡Bárbaro${conNombre}! ¿Qué te gustaría saber ahora: horarios, costos o visita?`
   ],
   soloQuieroPrecio: ({ conNombre }) => [
-    `¡Con mucho gusto te paso los precios oficiales ahora mismo${conNombre}! La matrícula es de 100.000 Gs. Nivel Inicial: 250.000 Gs/mes (referencia promocional 12.500 Gs/día). EEB (1° a 6°): 150.000 Gs/mes (Tradicional) o 200.000 Gs/mes (Nuevo Sistema con Inglés y Nuevas Tecnologías).\n\n¿Te gustaría conocer personalmente cómo trabajamos?`
+    `Te paso directo${conNombre}: matrícula ${C.precios.matricula}. Inicial ${C.precios.inicialMensual}/mes (ref. ${C.precios.inicialDiarioRef}/día). EEB ${C.precios.eebTradicional} (Tradicional) o ${C.precios.eebNuevoSistema} (Nuevo Sistema).`,
+    `Sin vueltas${conNombre}: matrícula ${C.precios.matricula}; Inicial ${C.precios.inicialMensual}/mes; EEB ${C.precios.eebTradicional} o ${C.precios.eebNuevoSistema}/mes.`,
+    `Claro${conNombre}: matrícula ${C.precios.matricula}. Cuota Inicial ${C.precios.inicialMensual}/mes (ref. ${C.precios.inicialDiarioRef}/día). EEB ${C.precios.eebTradicional} (Tradicional) o ${C.precios.eebNuevoSistema} (Nuevo Sistema).`,
+    `Los precios oficiales${conNombre}: matrícula ${C.precios.matricula}; Inicial ${C.precios.inicialMensual}/mes; EEB ${C.precios.eebTradicional}/mes o ${C.precios.eebNuevoSistema}/mes.`,
+    `Directo al grano${conNombre}: ${C.precios.matricula} matrícula. Inicial ${C.precios.inicialMensual}/mes (ref. ${C.precios.inicialDiarioRef}/día). EEB ${C.precios.eebTradicional} o ${C.precios.eebNuevoSistema}/mes.`
   ],
   seguimientoCordial: ({ conNombre }) => [
-    `¡Hola${conNombre}! ¿Cómo estás? Quería saber si pudiste conversar sobre la propuesta de NSL School. Si todavía tenés dudas, estoy para ayudarte. ¡Nos encantaría recibirlos!`
+    `¡Hola${conNombre}! ¿Pudiste ver la info de ${C.nombre}? Cualquier duda estoy por acá.`,
+    `¡Buenas${conNombre}! Quedamos a las órdenes si querés retomar la consulta.`,
+    `¡Hola${conNombre}! ¿Te quedó alguna pregunta pendiente sobre ${C.nombre}?`,
+    `¡Qué tal${conNombre}! Avisame si querés que coordinemos una visita sin compromiso.`,
+    `¡Hola${conNombre}! Acá sigo disponible por si necesitás algún otro dato.`
   ],
   objecionPrecio: ({ conNombre }) => [
-    `Te entiendo perfectamente${conNombre}. Es importante evaluar la inversión en la educación de nuestros hijos. En nuestro Nuevo Sistema no solo incorporamos la formación escolar, sino también inglés y nuevas tecnologías que pueden abrirle nuevas oportunidades en su crecimiento.\n\n¿Te gustaría conocer personalmente cómo trabajamos?`
+    `Te entiendo${conNombre}. El Nuevo Sistema suma inglés y nuevas tecnologías además de la base escolar. ¿Te gustaría conocer cómo trabajamos?`,
+    `Comprendo${conNombre}. También tenemos el Sistema Tradicional en EEB (${C.precios.eebTradicional}/mes) si preferís esa opción.`,
+    `Te entiendo perfectamente${conNombre}. Es una inversión importante; si querés podés pasar a conocer el colegio sin compromiso.`,
+    `Es válido evaluarlo${conNombre}. Cuando quieras te muestro la diferencia entre ambas propuestas o coordinamos visita.`,
+    `Te entiendo${conNombre}. No tenemos descuentos sin autorización, pero podés venir a conocernos antes de decidir.`
   ],
   // Nuevas situaciones de inteligencia contextual y anti-repetición
   contextoMostrarNiveles: ({ conNombre }) => [
-    `¡Por supuesto${conNombre}! Contamos con dos grandes áreas (según disponibilidad de cada grado): Nivel Inicial (Prejardín, Jardín y Preescolar) y Educación Escolar Básica (1° a 6° grado). ¿Hay algún nivel o edad que te interese especialmente?`,
-    `¡Con mucho gusto${conNombre}! Ofrecemos Nivel Inicial (Prejardín, Jardín y Preescolar) y EEB de 1° a 6° grado. ¿Para qué edad o grado estás buscando?`
+    `Tenemos Nivel Inicial (Prejardín, Jardín y Preescolar) y EEB (1° a 6°)${conNombre}. ¿Cuál te interesa?`,
+    `Ofrecemos Inicial y EEB de 1° a 6° grado${conNombre}. ¿Para qué edad buscás?`,
+    `Contamos con Prejardín, Jardín, Preescolar y 1° a 6° grado${conNombre}. ¿Qué nivel consultás?`,
+    `Manejamos Nivel Inicial y Educación Escolar Básica${conNombre}. ¿Para qué grado sería?`,
+    `Están disponibles Nivel Inicial y EEB (1° a 6°, según grado habilitado)${conNombre}. ¿Cuál necesitás?`
   ],
   contextoCoordinarVisita: ({ conNombre }) => [
-    `¡Genial${conNombre}, vamos a organizarlo! Las inscripciones comienzan el ${C.fechas.inicioInscripciones} y las clases el ${C.fechas.inicioClases}. ¿Qué día te gustaría acercarte?`,
-    `¡Qué bueno${conNombre}! Te ayudo a coordinar tu visita a ${C.nombre}. ¿Qué día te quedaría más cómodo pasar?`,
-    `¡Perfecto${conNombre}! Con gusto registramos tu solicitud para que Dirección te confirme disponibilidad. ¿Qué día preferís acercarte?`
+    `¡Genial${conNombre}! ¿Qué día te gustaría acercarte?`,
+    `¡Dale${conNombre}, lo organizamos! ¿Qué día te queda cómodo?`,
+    `¡Buenísimo${conNombre}! ¿Cuándo te vendría bien pasar?`,
+    `¡Perfecto${conNombre}! Decime qué día preferís visitar ${C.nombre}.`,
+    `¡Con gusto${conNombre}! ¿Qué día te quedaría mejor?`
   ],
   contextoMostrarCostosYPagos: ({ conNombre, nivelTxt, detalleCostos }) => [
-    `¡Claro${conNombre}! Te comparto los datos${nivelTxt ? ` para ${nivelTxt}` : ''}: ${detalleCostos}\n\n¿Te gustaría que te pase los alias oficiales o preferís coordinar una visita?`,
-    `¡Con mucho gusto${conNombre}! ${detalleCostos}\n\n¿Querés que te explique las diferencias entre modalidades o preferís acercarte a conocer ${C.nombre}?`
+    `¡Claro${conNombre}! ${nivelTxt ? `Para ${nivelTxt}: ` : ''}${detalleCostos}`,
+    `Te paso los costos${nivelTxt ? ` de ${nivelTxt}` : ''}${conNombre}: ${detalleCostos}`,
+    `¡Con gusto${conNombre}! ${detalleCostos}`,
+    `Estos son los montos${nivelTxt ? ` para ${nivelTxt}` : ''}${conNombre}: ${detalleCostos}`,
+    `Acá tenés los precios${nivelTxt ? ` de ${nivelTxt}` : ''}${conNombre}: ${detalleCostos}`
   ],
   contextoIniciarInscripcion: ({ conNombre }) => [
-    `¡Qué bueno que quieras avanzar${conNombre}! Las inscripciones arrancan el ${C.fechas.inicioInscripciones} y las clases el ${C.fechas.inicioClases}. ¿Para qué nivel o grado sería la inscripción?`,
-    `¡Perfecto${conNombre}, podemos ayudarte con eso! Para orientarte mejor con la inscripción, ¿qué nivel o grado buscás?`
+    `¡Genial${conNombre}! ¿Para qué nivel o grado sería la inscripción?`,
+    `¡Perfecto${conNombre}, te guío! ¿Qué grado buscás?`,
+    `¡Con gusto${conNombre}! ¿Para qué edad o grado?`,
+    `¡Dale${conNombre}! Decime primero el nivel o grado.`,
+    `¡Excelente${conNombre}! ¿Qué nivel querés inscribir?`
   ],
   contextoExplicarMetodologia: ({ conNombre, textoBeneficios }) => [
-    `¡Claro${conNombre}, te cuento cómo funciona! ${textoBeneficios}\n\n¿Te gustaría conocer los costos y horarios o coordinar una visita?`,
-    `¡Con mucho gusto${conNombre}! Te explico lo más importante: ${textoBeneficios}\n\n¿Querés ver los horarios y precios de este programa?`
+    `¡Claro${conNombre}! ${textoBeneficios}`,
+    `Te cuento breve${conNombre}: ${textoBeneficios}`,
+    `¡Con gusto${conNombre}! ${textoBeneficios}`,
+    `Básicamente${conNombre}: ${textoBeneficios}`,
+    `Te resumo${conNombre}: ${textoBeneficios}`
   ],
   aclararInteresAmbiguo: ({ conNombre }) => [
-    `¡Qué bueno${conNombre}! ¿Cuál de las opciones te interesó más: Nivel Inicial (Prejardín, Jardín y Preescolar) o EEB (1° a 6° grado)?`,
-    `¡Genial${conNombre}! Para darte el dato exacto, ¿qué parte te interesa conocer mejor ahora: costos, horarios o coordinar una visita?`
+    `¡Qué bueno${conNombre}! ¿Qué nivel te interesa: Inicial o EEB?`,
+    `¡Genial${conNombre}! ¿Querés saber costos, horarios o coordinar visita?`,
+    `¡Perfecto${conNombre}! ¿Sobre qué punto puntual querés info?`,
+    `¡Dale${conNombre}! ¿Te interesa más ver precios, horarios o pasar a conocer?`,
+    `¡Buenísimo${conNombre}! Decime qué dato necesitás primero.`
   ],
   queDiaPuedoIr: ({ conNombre }) => [
-    `¡Claro${conNombre}! Podemos coordinar una visita para que conozcas ${C.nombre}. ¿Qué día te quedaría más cómodo (y si preferís mañana o tarde) así Dirección verifica disponibilidad y te confirma?`,
-    `¡Con mucho gusto${conNombre}! Decime qué día te resulta conveniente y si preferís por la mañana o por la tarde, así Dirección valida el horario disponible.`
+    `Decime qué día y turno (mañana o tarde) te queda bien y Dirección te confirma${conNombre}.`,
+    `¿Qué día te resultaría cómodo pasar? Así Dirección verifica disponibilidad${conNombre}.`,
+    `Podés proponer el día que prefieras (mañana o tarde) y Dirección te confirma${conNombre}.`,
+    `Contame qué día te queda mejor y te confirmamos horario con Dirección${conNombre}.`,
+    `¿Cuándo preferirías acercarte? Lo validamos con Dirección${conNombre}.`
   ],
   hablarConPersona: ({ conNombre }) => [
-    `¡Por supuesto${conNombre}! Ya le dejé el aviso a Dirección/administración para que una persona de nuestro equipo te responda por este mismo chat enseguida. ¿Querés adelantarme tu consulta o qué grado buscás?`
+    `¡Claro${conNombre}! Ya avisé a Dirección para que te respondan personalmente por acá.`,
+    `¡Dale${conNombre}! Enseguida alguien del equipo te escribe en este chat.`,
+    `¡Por supuesto${conNombre}! Ya dejé el aviso para que te atienda una persona.`,
+    `¡Perfecto${conNombre}! Dirección toma la conversación en un momento.`,
+    `¡Hecho${conNombre}! En breve te responde un asesor del colegio.`
   ],
   clasesPresencialesPregunta: ({ conNombre }) => [
-    `¡Sí${conNombre}! En ${C.nombre} (${C.ciudad}) trabajamos de forma presencial de ${C.horarios.dias}: Nivel Inicial (${C.horarios.inicial}), EEB 1° y 2° (${C.horarios.eeb1}), y EEB 3° a 6° (${C.horarios.eeb2}). ¿Te gustaría coordinar una visita?`
+    `Sí${conNombre}, las clases son presenciales en ${C.ciudad}.`,
+    `Así es${conNombre}, cursamos presencial de ${C.horarios.dias} en ${C.ciudad}.`,
+    `Sí${conNombre}, todos nuestros niveles son presenciales.`
   ],
   clasesOnlinePregunta: ({ conNombre }) => [
-    `Nuestras clases de Nivel Inicial y EEB son presenciales en ${C.ciudad}${conNombre}. Si querés consultar por alguna modalidad online o a distancia, Dirección te confirma enseguida por acá. (Para el trámite de inscripción sí podemos orientarte de forma virtual si lo necesitás).`
+    `Las clases son presenciales en ${C.ciudad}${conNombre}. Para consultar alguna modalidad online puntual, Dirección te confirma por acá.`,
+    `Por ahora trabajamos presencial en ${C.ciudad}${conNombre}; el trámite de inscripción sí puede iniciarse por WhatsApp.`
   ],
   experienciaPreviaPregunta: ({ conNombre }) => [
-    `No hace falta experiencia previa en inglés${conNombre}: en el Nuevo Sistema acompañamos a los alumnos de forma progresiva desde sus primeros pasos para que ganen confianza y comprensión. ¿Para qué edad o grado consultás?`
+    `No hace falta experiencia previa en inglés${conNombre}, empiezan de forma progresiva.`,
+    `Para nada${conNombre}, acompañamos desde cero en el idioma.`
   ],
   duracionCicloPregunta: ({ conNombre }) => [
-    `Ofrecemos formación anual regular (Nivel Inicial y EEB de 1° a 6° grado), con inicio de clases el ${C.fechas.inicioClases}${conNombre}. Si consultás por algún curso corto o calendario puntual, Dirección te confirma por acá.`
+    `Es formación escolar anual regular (inicio ${C.fechas.inicioClases})${conNombre}.`,
+    `Son niveles anuales regulares; Dirección confirma el calendario completo si lo necesitás${conNombre}.`
   ],
   comoFuncionaInscripcion: ({ conNombre }) => [
-    `¡Claro${conNombre}, te cuento! El proceso es sencillo: se presentan fotocopia de cédula y partida de nacimiento del alumno, fotocopia de cédula de los tutores, se firma el formulario y se abona la matrícula (${C.precios.matricula}). Las inscripciones inician el ${C.fechas.inicioInscripciones}.\n\n¿Preferís coordinar una visita para hacerlo presencial o te orientamos para empezar de forma virtual?`
+    `Presentás cédula y partida del alumno, cédula de tutores, firmás el formulario y abonás la matrícula (${C.precios.matricula})${conNombre}.`,
+    `Es simple${conNombre}: documentos del alumno y tutores, firma del formulario y matrícula de ${C.precios.matricula}.`,
+    `Se hace con los documentos básicos, formulario y matrícula (${C.precios.matricula})${conNombre}. ¿Presencial o virtual?`
   ],
   objecionDistancia: ({ conNombre }) => [
-    `Te entiendo${conNombre}. Sabemos que la ubicación es importante para organizar la rutina familiar. Acá te dejo el mapa exacto en ${C.ciudad} para que evalúes cómo te queda: ${C.mapsUrl}\n\n¿Te gustaría acercarte a conocer nuestra propuesta antes de decidir?`
+    `Te entiendo${conNombre}. Te dejo el mapa para que veas cómo te queda: ${C.mapsUrl}`,
+    `Comprendo${conNombre}, la distancia pesa. Acá está la ubicación exacta: ${C.mapsUrl}`,
+    `Totalmente válido${conNombre}. Mirá el punto en el mapa por las dudas: ${C.mapsUrl}`,
+    `Te entiendo${conNombre}. Si un día querés pasar a conocer antes de decidir, acá tenés el link: ${C.mapsUrl}`,
+    `Es lógico evaluarlo${conNombre}. Te comparto la ubicación en ${C.ciudad}: ${C.mapsUrl}`
   ],
   objecionConsultarPareja: ({ conNombre }) => [
-    `¡Por supuesto${conNombre}! Es una decisión familiar y está muy bien que puedan conversarlo. Si quieren, pueden venir juntos a conocer NSL School así ambos reciben toda la información y resuelven sus dudas.\n\n¿Qué día les quedaría cómodo acercarse?`
+    `¡Por supuesto${conNombre}! Si quieren, pueden pasar juntos a conocer el colegio.`,
+    `¡Claro${conNombre}, es decisión de familia! Están invitados a venir ambos cuando quieran.`,
+    `¡Perfecto${conNombre}! Avisame cuando lo charlen o si quieren venir juntos.`,
+    `¡Cómo no${conNombre}! Tómense el tiempo; si desean visitarnos juntos, me escribís.`,
+    `¡Está súper bien${conNombre}! Acá quedamos a las órdenes para ambos.`
   ],
   objecionPensarlo: ({ conNombre }) => [
-    `¡Claro que sí${conNombre}! Queremos que tomen una decisión con tranquilidad. Si te parece, podemos coordinar una visita sin compromiso para que conozcas personalmente nuestra propuesta antes de decidir.\n\n¿Preferís pasar por la mañana o por la tarde?`
+    `¡Claro${conNombre}, pensalo tranquilo/a! Cualquier duda me escribís.`,
+    `¡Por supuesto${conNombre}! Sin apuro, acá quedo atenta.`,
+    `¡Está perfecto${conNombre}! Si querés venir a conocer antes de decidir, avisame.`,
+    `¡Tranquilo/a${conNombre}! Tómense su tiempo.`,
+    `¡Dale${conNombre}! Cuando lo decidas, estoy por acá.`
   ],
   interesCierreConNivel: ({ conNombre, nivelTxt }) => [
-    `¡Perfecto${conNombre}, vamos a asegurar ese lugar para ${nivelTxt}!  ¿Qué día y horario te queda bien acercarte a Dirección?`
+    `¡Perfecto${conNombre}! ¿Qué día te queda cómodo pasar por ${nivelTxt}?`,
+    `¡Genial${conNombre}! ¿Cuándo preferís acercarte a conocer?`
   ],
   interesCierreSinNivel: ({ conNombre }) => [
-    `¡Perfecto${conNombre}, vamos a asegurar ese lugar!  Pasame por favor:\n1. Nivel o grado del alumno/a\n2. Día y horario en que podés acercarte a Dirección.`
+    `¡Perfecto${conNombre}! ¿Qué día te gustaría acercarte?`,
+    `¡Genial${conNombre}! ¿Para qué nivel buscás?`
   ],
   frustracionConNivel: ({ conNombre, nivelTxt }) => [
-    `¡Tenés razón, disculpame${conNombre}!  Ya tengo anotado ${nivelTxt}. ¿Qué te gustaría saber ahora: horarios, costos, requisitos o agendar cita?`
+    `Disculpame${conNombre}, ya tengo anotado ${nivelTxt}. ¿Qué dato necesitás ahora?`,
+    `Tenés razón${conNombre}, seguimos con ${nivelTxt}. Decime directo qué querés saber.`
   ],
   frustracionSinNivel: ({ conNombre }) => [
-    `¡Tenés toda la razón, disculpame${conNombre}!  Contame directo qué dato necesitás saber.`
+    `Disculpame${conNombre}. Decime directo qué necesitás saber.`,
+    `Tenés razón${conNombre}, ¿en qué dato puntual te ayudo?`
   ],
   pausaEspera: ({ conNombre }) => [
-    `¡Tranquilo/a${conNombre}, tomate tu tiempo!  Cuando quieras me avisás por acá.`,
-    `¡Dale${conNombre}, sin apuro! Acá quedo atenta cuando me escribas.`
+    `¡Tranquilo/a${conNombre}! Avisame cuando quieras.`,
+    `¡Dale${conNombre}, sin apuro!`,
+    `¡Perfecto${conNombre}, acá espero!`,
+    `¡Tomate tu tiempo${conNombre}!`,
+    `¡Sin problema${conNombre}! Escribime cuando puedas.`
   ],
   postergacion: ({ conNombre }) => [
-    `¡Sin problema${conNombre}!  Cuando quieras coordinar o tengas otra duda, me escribís por acá.`,
-    `¡Está perfecto${conNombre}! Tómense su tiempo, acá quedamos a las órdenes.`
+    `¡Sin problema${conNombre}! Avisame cuando quieras retomar.`,
+    `¡Está perfecto${conNombre}! Acá quedamos a las órdenes.`,
+    `¡Dale${conNombre}! Cuando necesites, me escribís.`,
+    `¡Tranquilo/a${conNombre}! Que tengas lindo día.`,
+    `¡Perfecto${conNombre}! Cualquier cosa estoy por acá.`
   ],
   despedida: ({ conNombre }) => [
-    `¡A las órdenes${conNombre}!  Cualquier consulta que tengas, me escribís directo por acá.`,
-    `¡De nada${conNombre}!  Acá estoy para lo que necesites.`,
-    `¡Un placer ayudarte${conNombre}!  Que tengas excelente jornada.`,
-    `¡Dale, perfecto${conNombre}! Cualquier cosa me avisás.`
+    `¡A las órdenes${conNombre}!`,
+    `¡De nada${conNombre}! Cualquier consulta me escribís.`,
+    `¡Un gusto ayudarte${conNombre}! Que tengas excelente día.`,
+    `¡Dale${conNombre}! Cualquier cosa avisame.`,
+    `¡Gracias por escribir${conNombre}! Acá estamos.`
   ],
   cierrePreguntaCita: ({ conNombre }) => [
-    `¡Me encantaría que puedan conocernos personalmente! ¿Te gustaría que coordinemos una visita a NSL School${conNombre}?`,
-    `¿Preferís venir a conocer NSL School por la mañana o por la tarde${conNombre}?`,
-    `¿Qué día te quedaría cómodo acercarte a conocer nuestra propuesta${conNombre}?`
+    `¿Te gustaría pasar a conocer ${C.nombre}${conNombre}?`,
+    `¿Querés coordinar una visita cuando te quede cómodo${conNombre}?`,
+    `¿Te paso algún otro dato${conNombre}?`,
+    `¿Qué otra consulta tenés${conNombre}?`,
+    `¿Querés ver horarios, costos o pasar a conocernos${conNombre}?`
   ],
   respaldoEsperandoCita: ({ conNombre }) => [
     `Disculpame${conNombre}, no te terminé de entender. ¿Qué día y horario te queda bien para acercarte a Dirección?`

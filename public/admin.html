@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin — Control de Asistentes WhatsApp</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>Panel Administrador — WhatsApp SaaS</span>
+    </div>
+    <div class="topbar-actions">
+      <span class="badge badge-info">Admin</span>
+      <span class="small" id="adminEmail"></span>
+      <button class="btn btn-secondary btn-sm" id="btnLogout" type="button">Salir</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="alerta" class="alert hidden"></div>
+
+    <section class="grid-4" style="margin-bottom:18px;">
+      <div class="stat">
+        <div class="small">Negocios registrados</div>
+        <div class="stat-value" id="kpiTotal">0</div>
+      </div>
+      <div class="stat">
+        <div class="small">Bots encendidos</div>
+        <div class="stat-value" id="kpiActivos">0</div>
+      </div>
+      <div class="stat">
+        <div class="small">WhatsApp conectados</div>
+        <div class="stat-value" id="kpiConectados">0</div>
+      </div>
+      <div class="stat">
+        <div class="small">Respuestas totales</div>
+        <div class="stat-value" id="kpiMensajes">0</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row-between">
+        <div>
+          <h1 style="font-size:20px;margin:0;">Gestión de instituciones y negocios</h1>
+          <p class="small" style="margin:4px 0 0;">Prende/apaga bots para ahorrar RAM en Render y genera enlaces de QR en vivo (revocables).</p>
+        </div>
+        <div class="row">
+          <button class="btn btn-secondary btn-sm" id="btnCrearNSL" type="button">+ Cargar NSL School</button>
+          <button class="btn btn-sm" id="btnNuevoNegocio" type="button">+ Nuevo negocio</button>
+        </div>
+      </div>
+
+      <div id="listaNegocios" style="margin-top:18px;">
+        <p class="muted" style="text-align:center;padding:24px;">Cargando negocios...</p>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      query,
+      orderBy,
+      onSnapshot,
+      doc,
+      getDoc,
+      addDoc,
+      updateDoc,
+      setDoc,
+      deleteDoc,
+      serverTimestamp,
+      Timestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { firebaseConfig, ADMIN_EMAIL } from "/firebase-config.js";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUser = null;
+    const alerta = document.getElementById("alerta");
+    const listaNegocios = document.getElementById("listaNegocios");
+
+    function mostrarAlerta(msg, tipo = "info") {
+      alerta.textContent = msg;
+      alerta.className = `alert alert-${tipo}`;
+    }
+
+    function generarTokenSeguro() {
+      const bytes = new Uint8Array(24);
+      crypto.getRandomValues(bytes);
+      return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function badgeWhatsApp(estado, numero) {
+      const span = document.createElement("span");
+      if (estado === "conectado") {
+        span.className = "badge badge-ok";
+        span.textContent = numero ? `Conectado (${numero})` : "Conectado";
+      } else if (estado === "esperando_qr") {
+        span.className = "badge badge-info";
+        span.textContent = "Esperando escaneo QR";
+      } else if (estado === "cerrado") {
+        span.className = "badge badge-warn";
+        span.textContent = "Sesión cerrada";
+      } else {
+        span.className = "badge badge-neutral";
+        span.textContent = "Desconectado";
+      }
+      return span;
+    }
+
+    async function habilitarQR(businessId, data) {
+      try {
+        const oldToken = data.qrToken;
+        if (oldToken) {
+          await updateDoc(doc(db, "qr_links", oldToken), {
+            habilitado: false,
+            estado: "deshabilitado",
+            qrDataUrl: "",
+            updatedAt: serverTimestamp()
+          }).catch(() => {});
+        }
+
+        const token = generarTokenSeguro();
+        const expiresAt = Timestamp.fromDate(new Date(Date.now() + 2 * 60 * 60 * 1000)); // 2 horas
+
+        await setDoc(doc(db, "qr_links", token), {
+          businessId,
+          nombreNegocio: data.nombre || "Negocio",
+          habilitado: true,
+          estado: "esperando_qr",
+          qrDataUrl: "",
+          expiresAt,
+          updatedAt: serverTimestamp()
+        });
+
+        await updateDoc(doc(db, "businesses", businessId), {
+          qrHabilitado: true,
+          qrToken: token,
+          whatsappEstado: "esperando_qr",
+          updatedAt: serverTimestamp()
+        });
+
+        const url = `${window.location.origin}/conectar.html?t=${token}`;
+        await navigator.clipboard.writeText(url).catch(() => {});
+        mostrarAlerta(`Enlace QR en vivo generado para "${data.nombre}" (válido por 2 h) y copiado al portapapeles.`, "ok");
+      } catch (err) {
+        mostrarAlerta("Error al habilitar QR: " + (err.message || err.code), "err");
+      }
+    }
+
+    async function revocarQR(businessId, data) {
+      try {
+        if (data.qrToken) {
+          await updateDoc(doc(db, "qr_links", data.qrToken), {
+            habilitado: false,
+            estado: "deshabilitado",
+            qrDataUrl: "",
+            updatedAt: serverTimestamp()
+          }).catch(() => {});
+        }
+        await updateDoc(doc(db, "businesses", businessId), {
+          qrHabilitado: false,
+          qrToken: "",
+          updatedAt: serverTimestamp()
+        });
+        mostrarAlerta(`Enlace QR deshabilitado para "${data.nombre}".`, "ok");
+      } catch (err) {
+        mostrarAlerta("Error al revocar QR: " + (err.message || err.code), "err");
+      }
+    }
+
+    async function toggleActivo(businessId, data) {
+      try {
+        const nuevoEstado = !data.activo;
+        await updateDoc(doc(db, "businesses", businessId), {
+          activo: nuevoEstado,
+          updatedAt: serverTimestamp()
+        });
+        mostrarAlerta(
+          nuevoEstado
+            ? `"${data.nombre}" ENCENDIDO. Render levantará su sesión si está vinculado.`
+            : `"${data.nombre}" APAGADO. Render cerrará su conexión para ahorrar RAM.`,
+          "ok"
+        );
+      } catch (err) {
+        mostrarAlerta("Error al cambiar estado: " + (err.message || err.code), "err");
+      }
+    }
+
+    function renderNegocioCard(businessId, data) {
+      const card = document.createElement("div");
+      card.className = "list-item";
+
+      // Header row
+      const top = document.createElement("div");
+      top.className = "row-between";
+
+      const info = document.createElement("div");
+      const title = document.createElement("h3");
+      title.style.margin = "0";
+      title.textContent = data.nombre || "Sin nombre";
+      const meta = document.createElement("div");
+      meta.className = "small";
+      meta.textContent = `${data.rubro || "Sin rubro"} • ${data.ownerEmail || "Creado por admin"} • Msj: ${data.stats?.mensajesRespondidos || 0} • Leads: ${data.stats?.leadsTotales || 0}`;
+      info.appendChild(title);
+      info.appendChild(meta);
+
+      const badges = document.createElement("div");
+      badges.className = "row";
+      const bActivo = document.createElement("span");
+      bActivo.className = data.activo ? "badge badge-ok" : "badge badge-err";
+      bActivo.textContent = data.activo ? "ENCENDIDO" : "APAGADO";
+      badges.appendChild(bActivo);
+      badges.appendChild(badgeWhatsApp(data.whatsappEstado, data.whatsappNumero));
+
+      top.appendChild(info);
+      top.appendChild(badges);
+      card.appendChild(top);
+
+      // Controls row
+      const controls = document.createElement("div");
+      controls.className = "row";
+      controls.style.marginTop = "12px";
+
+      const btnPower = document.createElement("button");
+      btnPower.type = "button";
+      btnPower.className = data.activo ? "btn btn-warning btn-sm" : "btn btn-sm";
+      btnPower.textContent = data.activo ? "Apagar bot" : "Prender bot";
+      btnPower.addEventListener("click", () => toggleActivo(businessId, data));
+      controls.appendChild(btnPower);
+
+      const btnQR = document.createElement("button");
+      btnQR.type = "button";
+      btnQR.className = "btn btn-secondary btn-sm";
+      btnQR.textContent = data.qrHabilitado ? "Regenerar enlace QR" : "Habilitar QR en vivo";
+      btnQR.addEventListener("click", () => habilitarQR(businessId, data));
+      controls.appendChild(btnQR);
+
+      if (data.qrHabilitado) {
+        const btnRevoke = document.createElement("button");
+        btnRevoke.type = "button";
+        btnRevoke.className = "btn btn-danger btn-sm";
+        btnRevoke.textContent = "Deshabilitar QR";
+        btnRevoke.addEventListener("click", () => revocarQR(businessId, data));
+        controls.appendChild(btnRevoke);
+      }
+
+      const selPlan = document.createElement("select");
+      selPlan.style.width = "auto";
+      selPlan.style.padding = "6px 10px";
+      ["prueba", "activo", "pausado", "vencido"].forEach((p) => {
+        const opt = document.createElement("option");
+        opt.value = p;
+        opt.textContent = `Plan: ${p}`;
+        if ((data.plan || "prueba") === p) opt.selected = true;
+        selPlan.appendChild(opt);
+      });
+      selPlan.addEventListener("change", () => {
+        updateDoc(doc(db, "businesses", businessId), {
+          plan: selPlan.value,
+          updatedAt: serverTimestamp()
+        });
+      });
+      controls.appendChild(selPlan);
+
+      const inputVence = document.createElement("input");
+      inputVence.type = "date";
+      inputVence.title = "Fecha de vencimiento (pago manual)";
+      inputVence.style.width = "auto";
+      inputVence.style.padding = "6px 10px";
+      inputVence.value = data.fechaVencimiento || "";
+      inputVence.addEventListener("change", () => {
+        updateDoc(doc(db, "businesses", businessId), {
+          fechaVencimiento: inputVence.value,
+          updatedAt: serverTimestamp()
+        });
+      });
+      controls.appendChild(inputVence);
+
+      const linkEditar = document.createElement("a");
+      linkEditar.href = `/panel.html?id=${encodeURIComponent(businessId)}`;
+      linkEditar.className = "btn btn-secondary btn-sm";
+      linkEditar.textContent = "Editar datos / Leads";
+      controls.appendChild(linkEditar);
+
+      const btnDel = document.createElement("button");
+      btnDel.type = "button";
+      btnDel.className = "btn btn-danger btn-sm";
+      btnDel.textContent = "Eliminar";
+      btnDel.addEventListener("click", async () => {
+        if (!confirm(`¿Eliminar "${data.nombre}"?`)) return;
+        await revocarQR(businessId, data);
+        await deleteDoc(doc(db, "businesses", businessId));
+      });
+      controls.appendChild(btnDel);
+
+      card.appendChild(controls);
+
+      // Live QR link box
+      if (data.qrHabilitado && data.qrToken) {
+        const url = `${window.location.origin}/conectar.html?t=${encodeURIComponent(data.qrToken)}`;
+        const linkBox = document.createElement("div");
+        linkBox.className = "link-box";
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.readOnly = true;
+        inp.value = url;
+        const btnCopy = document.createElement("button");
+        btnCopy.type = "button";
+        btnCopy.className = "btn btn-sm";
+        btnCopy.textContent = "Copiar enlace QR";
+        btnCopy.addEventListener("click", async () => {
+          await navigator.clipboard.writeText(url);
+          mostrarAlerta("Enlace QR copiado. Envíaselo al cliente para que lo escanee en vivo.", "ok");
+        });
+        const btnOpen = document.createElement("a");
+        btnOpen.href = url;
+        btnOpen.target = "_blank";
+        btnOpen.rel = "noopener";
+        btnOpen.className = "btn btn-secondary btn-sm";
+        btnOpen.textContent = "Abrir";
+        linkBox.appendChild(inp);
+        linkBox.appendChild(btnCopy);
+        linkBox.appendChild(btnOpen);
+        card.appendChild(linkBox);
+      }
+
+      return card;
+    }
+
+    function escucharNegocios() {
+      const q = query(collection(db, "businesses"), orderBy("createdAt", "desc"));
+      onSnapshot(
+        q,
+        (snap) => {
+          let activos = 0;
+          let conectados = 0;
+          let mensajes = 0;
+          listaNegocios.innerHTML = "";
+
+          if (snap.empty) {
+            const p = document.createElement("p");
+            p.className = "muted";
+            p.style.textAlign = "center";
+            p.style.padding = "24px";
+            p.textContent = "Aún no hay negocios registrados. Usa '+ Cargar NSL School' o '+ Nuevo negocio'.";
+            listaNegocios.appendChild(p);
+          }
+
+          snap.forEach((d) => {
+            const data = d.data();
+            if (data.activo) activos++;
+            if (data.whatsappEstado === "conectado") conectados++;
+            mensajes += data.stats?.mensajesRespondidos || 0;
+            listaNegocios.appendChild(renderNegocioCard(d.id, data));
+          });
+
+          document.getElementById("kpiTotal").textContent = snap.size;
+          document.getElementById("kpiActivos").textContent = activos;
+          document.getElementById("kpiConectados").textContent = conectados;
+          document.getElementById("kpiMensajes").textContent = mensajes;
+        },
+        (err) => {
+          mostrarAlerta("Sin permisos de admin en Firestore todavía. Asegúrate de que el backend haya ejecutado la inicialización de ADMIN_EMAIL o agrega tu UID en la colección 'admins'. Error: " + (err.message || err.code), "warn");
+        }
+      );
+    }
+
+    document.getElementById("btnNuevoNegocio").addEventListener("click", async () => {
+      const nombre = prompt("Nombre del nuevo negocio o institución:");
+      if (!nombre?.trim()) return;
+      const rubro = prompt("Rubro (ej: colegio, tienda, consultorio, restaurante):", "Comercio") || "Comercio";
+      const ref = await addDoc(collection(db, "businesses"), {
+        ownerUid: currentUser.uid,
+        ownerEmail: currentUser.email || "",
+        nombre: nombre.trim(),
+        rubro: rubro.trim(),
+        ciudad: "",
+        direccion: "",
+        mapsUrl: "",
+        telefonoContacto: "",
+        descripcion: "",
+        productos: [],
+        diasHabiles: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes"],
+        horarios: "",
+        mediosPago: "",
+        envios: "",
+        requisitos: "",
+        reglas: "",
+        faqs: [],
+        tono: "cercano",
+        palabrasDerivar: "reclamo, queja, descuento",
+        mensajeBienvenida: "",
+        mensajeFallback: "",
+        activo: false,
+        plan: "prueba",
+        fechaVencimiento: "",
+        qrHabilitado: false,
+        qrToken: "",
+        whatsappEstado: "desconectado",
+        whatsappNumero: "",
+        stats: { mensajesRecibidos: 0, mensajesRespondidos: 0, leadsTotales: 0 },
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+      window.location.href = `/panel.html?id=${encodeURIComponent(ref.id)}`;
+    });
+
+    document.getElementById("btnCrearNSL").addEventListener("click", async () => {
+      if (!confirm("¿Crear el perfil pre-cargado de NSL School?")) return;
+      await addDoc(collection(db, "businesses"), {
+        ownerUid: currentUser.uid,
+        ownerEmail: currentUser.email || "",
+        nombre: "NSL School",
+        rubro: "Institución Educativa (N.º 5605 Privada Nuestra Señora de Lourdes)",
+        ciudad: "Capiatá, Paraguay",
+        direccion: "Capiatá, Paraguay",
+        mapsUrl: "https://maps.app.goo.gl/ohVjFMLNMdDZ6ByRA",
+        telefonoContacto: "0994841328",
+        descripcion: "Educación con Sistema Tradicional y Nuevo Sistema (Inglés + Nuevas Tecnologías) para Nivel Inicial (Prejardín, Jardín y Preescolar) y EEB (1° a 6° grado).",
+        productos: [
+          { nombre: "Matrícula (todos los niveles)", precio: "100.000 Gs", descripcion: "Pago único de inscripción" },
+          { nombre: "Nivel Inicial (Prejardín, Jardín y Preescolar)", precio: "250.000 Gs/mes", descripcion: "Referencia promocional 12.500 Gs/día (no adicional)" },
+          { nombre: "EEB Tradicional (1° a 6° grado)", precio: "150.000 Gs/mes", descripcion: "Según disponibilidad de vacantes" },
+          { nombre: "EEB Nuevo Sistema (Inglés + Nuevas Tecnologías)", precio: "200.000 Gs/mes", descripcion: "1° a 6° grado según disponibilidad" }
+        ],
+        diasHabiles: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes"],
+        horarios: "Nivel Inicial: 13:00 a 16:30 hs | EEB 1° y 2°: 13:00 a 17:00 hs | EEB 3° a 6°: 07:00 a 11:00 hs.",
+        mediosPago: "Titular: María Lourdes González Cañete | Tu Financiera Mango (Cel): 0994841328 | Banco Familiar (CI): 1696955. Enviar comprobante para verificación.",
+        envios: "Atención presencial en la institución e inscripción virtual disponible.",
+        requisitos: "1) Fotocopia de CI del alumno/a. 2) Fotocopia de Partida de Nacimiento. 3) Fotocopia de CI de los tutores. 4) Formulario de inscripción firmado. 5) Abono de matrícula (100.000 Gs).",
+        reglas: "No inventar año ni descuentos. No garantizar becas, sueldo, trabajo ni fluidez. No confirmar vacantes sin validación de Dirección. No pedir contraseñas ni PIN.",
+        faqs: [
+          {
+            pregunta: "¿Cuándo abren inscripciones e inician clases?",
+            keywords: "inscripcion, inscripciones, cuando empiezan, inicio clases, fecha, comienzo",
+            respuesta: "Las inscripciones abren el 1 de enero y el inicio de clases es el 2 de marzo. Te recomendamos acercarte con anticipación para asegurar lugar."
+          },
+          {
+            pregunta: "¿Cómo funciona el uniforme?",
+            keywords: "uniforme, ropa, remera, pantalon, medidas",
+            respuesta: "En Nivel Inicial durante la primera semana pueden asistir con remera blanca y pantalón gris o negro. En todos los niveles el pedido de uniforme se levanta en Dirección durante la primera semana."
+          }
+        ],
+        tono: "cercano",
+        palabrasDerivar: "descuento, beca, vacante confirmada, foto uniforme, reclamo, direccion",
+        mensajeBienvenida: "",
+        mensajeFallback: "Enseguida Dirección te confirma ese punto por este mismo chat.",
+        activo: false,
+        plan: "activo",
+        fechaVencimiento: "",
+        qrHabilitado: false,
+        qrToken: "",
+        whatsappEstado: "desconectado",
+        whatsappNumero: "",
+        stats: { mensajesRecibidos: 0, mensajesRespondidos: 0, leadsTotales: 0 },
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+      mostrarAlerta("Perfil de NSL School creado. Ya puedes habilitarle el enlace QR y prenderlo cuando quieras.", "ok");
+    });
+
+    document.getElementById("btnLogout").addEventListener("click", async () => {
+      await signOut(auth);
+      window.location.href = "/index.html";
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.href = "/index.html";
+        return;
+      }
+      currentUser = user;
+      document.getElementById("adminEmail").textContent = user.email || "";
+
+      const tokenResult = await user.getIdTokenResult();
+      let esAdmin = tokenResult.claims?.admin === true;
+      if (!esAdmin) {
+        try {
+          const snap = await getDoc(doc(db, "admins", user.uid));
+          esAdmin = snap.exists();
+        } catch {}
+      }
+      if (!esAdmin && (user.email || "").toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+        window.location.href = "/panel.html";
+        return;
+      }
+
+      escucharNegocios();
+    });
+  </script>
+</body>
+</html>

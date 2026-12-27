@@ -1,8 +1,11 @@
+import 'dotenv/config';
 import fs from 'fs';
 import http from 'http';
 import path from 'path';
 import { exec } from 'child_process';
 import { fileURLToPath } from 'url';
+import { tieneCredencialesFirebase } from './src/firebaseAdmin.js';
+import { iniciarModoMultiTenant } from './src/multiTenantServer.js';
 import makeWASocket, {
   DisconnectReason,
   fetchLatestBaileysVersion,
@@ -217,6 +220,12 @@ function renderizarPaginaHTML() {
 }
 
 const server = http.createServer((req, res) => {
+  if (req.url === '/health' && req.method === 'GET') {
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({ ok: true, modo: 'legacy', estado: estadoConexion, uptimeSeg: Math.round(process.uptime()) }));
+    return;
+  }
+
   if (req.url === '/api/estado' && req.method === 'GET') {
     const contactoReporte = obtenerDestinoReportes() || obtenerNombreReportePendiente();
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
@@ -448,15 +457,18 @@ function guardarEnHistorial(jid, textoUsuario, respuestaBot, extras = {}) {
   });
 }
 
-function construirDetalleCostosPorNivel(nivelActual) {
+function construirDetalleCostosPorNivel(nivelActual, incluirHorario = false) {
   if (nivelActual === 'inicial') {
-    return `Matrícula: ${C.precios.matricula} | Cuota mensual: ${C.precios.inicialMensual} (referencia promocional: ${C.precios.inicialDiarioRef}/día, no adicional). Horario: ${C.horarios.dias}, ${C.horarios.inicial}.`;
+    const base = `matrícula ${C.precios.matricula} y cuota ${C.precios.inicialMensual}/mes (ref. ${C.precios.inicialDiarioRef}/día).`;
+    return incluirHorario ? `${base} Horario: ${C.horarios.dias}, ${C.horarios.inicial}.` : base;
   }
   if (nivelActual === 'eeb1' || nivelActual === 'eeb2' || nivelActual === 'eeb') {
+    const base = `matrícula ${C.precios.matricula}; cuota ${C.precios.eebTradicional}/mes (Tradicional) o ${C.precios.eebNuevoSistema}/mes (Nuevo Sistema).`;
+    if (!incluirHorario) return base;
     const h = nivelActual === 'eeb1' ? C.horarios.eeb1 : nivelActual === 'eeb2' ? C.horarios.eeb2 : `1°-2° ${C.horarios.eeb1} | 3°-6° ${C.horarios.eeb2}`;
-    return `Matrícula: ${C.precios.matricula} | Tradicional: ${C.precios.eebTradicional}/mes | Nuevo Sistema (Inglés y Nuevas Tecnologías): ${C.precios.eebNuevoSistema}/mes. Horario: ${h}.`;
+    return `${base} Horario: ${h}.`;
   }
-  return `Matrícula: ${C.precios.matricula} | Nivel Inicial: ${C.precios.inicialMensual}/mes (ref. ${C.precios.inicialDiarioRef}/día) | EEB (1° a 6°): ${C.precios.eebTradicional}/mes (Tradicional) o ${C.precios.eebNuevoSistema}/mes (Nuevo Sistema).`;
+  return `matrícula ${C.precios.matricula}; Inicial ${C.precios.inicialMensual}/mes (ref. ${C.precios.inicialDiarioRef}/día) y EEB ${C.precios.eebTradicional}/mes o ${C.precios.eebNuevoSistema}/mes.`;
 }
 
 function interpretarRespuestaCortaEnContexto(t, estado, { conNombre, nivelActual, edadAlumno, modalidadElegida, categoriaCliente, temasInformados }) {
@@ -586,7 +598,8 @@ function interpretarRespuestaCortaEnContexto(t, estado, { conNombre, nivelActual
       };
     case 'ofrecer_costos_horarios':
     case 'ofrecer_costos': {
-      const detalleCostos = construirDetalleCostosPorNivel(nivelActual);
+      const incluirHorario = estado.accionPendiente === 'ofrecer_costos_horarios';
+      const detalleCostos = construirDetalleCostosPorNivel(nivelActual, incluirHorario);
       return {
         texto: obtenerRespuestaBanco('contextoMostrarCostosYPagos', { conNombre, nivelTxt: descripcionNivel(nivelActual), detalleCostos }, estado.ultimaRespuesta),
         esperandoNombre: false,
@@ -1481,39 +1494,31 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
     const nivelTxt = descripcionNivel(nivelActual);
     partes.push(
       nivelTxt
-        ? `Ofrecemos ${nivelTxt}${conNombre} según oferta y disponibilidad de cada grado habilitado. Las inscripciones estarán disponibles desde el ${C.fechas.inicioInscripciones} y las clases comienzan el ${C.fechas.inicioClases}.`
-        : `Ofrecemos Nivel Inicial (Prejardín, Jardín y Preescolar) y EEB (1° a 6° grado)${conNombre}, según disponibilidad de cada grado. Las inscripciones arrancan el ${C.fechas.inicioInscripciones} y las clases el ${C.fechas.inicioClases}.`
+        ? obtenerRespuestaBanco('vacantesConNivel', { conNombre, nivelTxt }, estado.ultimaRespuesta)
+        : obtenerRespuestaBanco('vacantesGeneral', { conNombre }, estado.ultimaRespuesta)
     );
   }
 
   if (preguntaFechas && !preguntaVacantes) {
     tema = 'fechas';
     categoriaCliente = subirCategoria(categoriaCliente, 'interesado');
-    partes.push(
-      `¡Las clases comienzan el ${C.fechas.inicioClases}${conNombre}! Las inscripciones estarán disponibles desde el ${C.fechas.inicioInscripciones}. Te recomendamos acercarte a conocer ${C.nombre} con anticipación.`
-    );
+    partes.push(obtenerRespuestaBanco('fechasAmbas', { conNombre }, estado.ultimaRespuesta));
   }
 
   if (preguntaCostos) {
     tema = 'costos';
     categoriaCliente = subirCategoria(categoriaCliente, 'interesado');
     if (preguntaSoloMatricula) {
-      partes.push(`La matrícula es de *${C.precios.matricula}* para todos los niveles.`);
+      partes.push(obtenerRespuestaBanco('costoSoloMatricula', { conNombre }, estado.ultimaRespuesta));
     } else if (esInicial) {
-      partes.push(
-        `Para *Nivel Inicial* (Prejardín, Jardín y Preescolar):\n• *Matrícula:* ${C.precios.matricula}\n• *Cuota mensual:* ${C.precios.inicialMensual}\n• *Referencia promocional por día:* ${C.precios.inicialDiarioRef} (no es un cargo adicional; administración confirma sus condiciones).`
-      );
+      partes.push(obtenerRespuestaBanco('costoInicialCompleto', { conNombre }, estado.ultimaRespuesta));
     } else if (esEEB) {
-      partes.push(
-        `Para *EEB (1° a 6° grado, según disponibilidad)*, la matrícula es de *${C.precios.matricula}* y tenemos dos propuestas:\n• *Sistema Tradicional:* ${C.precios.eebTradicional}/mes\n• *Nuevo Sistema (Inglés + Nuevas Tecnologías):* ${C.precios.eebNuevoSistema}/mes.`
-      );
+      partes.push(obtenerRespuestaBanco('costoEEBCompleto', { conNombre }, estado.ultimaRespuesta));
     } else {
-      partes.push(
-        `La matrícula es de *${C.precios.matricula}* para todos los niveles. Cuotas oficiales:\n• *Nivel Inicial:* ${C.precios.inicialMensual}/mes (referencia promocional ${C.precios.inicialDiarioRef}/día)\n• *EEB (1° a 6°):* ${C.precios.eebTradicional}/mes (Tradicional) o ${C.precios.eebNuevoSistema}/mes (Nuevo Sistema con Inglés y Nuevas Tecnologías).`
-      );
+      partes.push(obtenerRespuestaBanco('costoTodosNiveles', { conNombre }, estado.ultimaRespuesta));
     }
     if (!preguntaCita && !preguntaPago && !preguntaHorarios && !preguntaRequisitos) {
-      partes.push(`¿Te gustaría conocer personalmente ${C.nombre} y ver cómo funciona el programa?`);
+      partes.push(obtenerRespuestaBanco('cierrePreguntaCita', { conNombre }, estado.ultimaRespuesta));
       esperandoCita = true;
       incluyeCierre = true;
     }
@@ -1643,12 +1648,7 @@ function responderComoPersona(jid, textoOriginal, nombrePush = '') {
       };
     }
     if (!incluyeCierre) {
-      partes.push(
-        elegirVariante([
-          `¡Me encantaría que puedan conocernos personalmente! ¿Te gustaría que coordinemos una visita a NSL School${conNombre}?`,
-          `¿Preferís venir a conocer NSL School por la mañana o por la tarde${conNombre}?`
-        ], estado.ultimaRespuesta)
-      );
+      partes.push(obtenerRespuestaBanco('cierrePreguntaCita', { conNombre }, estado.ultimaRespuesta));
       esperandoCita = true;
     }
     return {
@@ -1732,12 +1732,12 @@ async function preguntarOllama(historial, textoUsuario, nombre, contexto = {}) {
     contexto.ultimoNivel ? `Nivel de interés: ${descripcionNivel(contexto.ultimoNivel)}.` : ''
   ].filter(Boolean).join(' ');
 
-  const systemPrompt = `Eres asesor comercial de ${C.nombre} (${C.institucionOficial}, ${C.ciudad}).
-Antes de responder, analiza internamente qué preguntó antes el asistente, qué significa el mensaje actual en ese contexto y cuál es el siguiente paso lógico (NO muestres ese análisis).
-Responde en español muy breve (2 a 4 líneas), cálido y natural, sin emojis ni emoticones. Haz COMO MÁXIMO una sola pregunta por mensaje.
+  const systemPrompt = `Eres asesor comercial de ${C.nombre} (${C.ciudad}).
+Antes de responder, analiza internamente el contexto (NO muestres ese análisis).
+REGLA DE ORO: Responde en 1 a 2 líneas MÁXIMO. Da ÚNICAMENTE el dato que te preguntaron, SIN volcar precios, horarios, ubicación ni explicación extra que no te pidieron. Sin emojis ni emoticones. Máximo 1 pregunta corta.
 Datos oficiales (NO inventes otros):
 ${construirResumenOficialParaIA()}
-- Nunca garantices trabajo, sueldo, beca ni vacantes confirmadas; invita a visitar ${C.nombre} y si falta un dato, deriva a Dirección.
+- Nunca garantices trabajo, sueldo, beca ni vacantes confirmadas; si falta un dato, deriva a Dirección.
 ${infoContexto}`.trim();
 
   try {
@@ -2118,8 +2118,19 @@ async function iniciarBot() {
 
 const esEjecucionDirecta = path.resolve(process.argv[1] || '') === fileURLToPath(import.meta.url);
 if (esEjecucionDirecta) {
-  console.log('🚀 Iniciando Asistente Conversacional de WhatsApp...');
-  iniciarBot().catch((err) => {
-    console.error('❌ Error fatal al iniciar el bot:', err);
-  });
+  const modoMultiTenant =
+    process.env.MULTI_TENANT === 'true' ||
+    (process.env.MULTI_TENANT !== 'false' && tieneCredencialesFirebase());
+
+  if (modoMultiTenant) {
+    iniciarModoMultiTenant().catch((err) => {
+      console.error('❌ Error fatal al iniciar el modo multi-tenant:', err);
+      process.exit(1);
+    });
+  } else {
+    console.log('🚀 Iniciando Asistente Conversacional de WhatsApp...');
+    iniciarBot().catch((err) => {
+      console.error('❌ Error fatal al iniciar el bot:', err);
+    });
+  }
 }

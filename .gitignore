@@ -5,4 +5,11 @@ clientes_conocidos.json
 reportes_destino.txt
 reportes_nombre.txt
 .env
+.env.*
+!.env.example
+*service-account*.json
+*serviceAccount*.json
+firebase-debug.log
+firestore-debug.log
+.firebase/
 *.log

@@ -1,0 +1,80 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.admin == true ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isBusinessOwner(businessId) {
+      return isSignedIn() &&
+        get(/databases/$(database)/documents/businesses/$(businessId)).data.ownerUid == request.auth.uid;
+    }
+
+    // Lista de administradores (solo lectura propia; escritura solo via Admin SDK)
+    match /admins/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow write: if false;
+    }
+
+    // Negocios / instituciones
+    match /businesses/{businessId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.ownerUid == request.auth.uid);
+
+      // Un usuario nuevo puede crear su negocio, pero NO puede auto-activarse ni habilitar QR
+      allow create: if isAdmin() || (
+        isSignedIn() &&
+        request.resource.data.ownerUid == request.auth.uid &&
+        request.resource.data.activo == false &&
+        request.resource.data.qrHabilitado == false &&
+        request.resource.data.plan == 'prueba' &&
+        (!('qrToken' in request.resource.data) || request.resource.data.qrToken == '')
+      );
+
+      // El dueño solo puede editar el contexto/cuestionario; campos de control son exclusivos del admin
+      allow update: if isAdmin() || (
+        isSignedIn() &&
+        resource.data.ownerUid == request.auth.uid &&
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          'ownerUid',
+          'ownerEmail',
+          'activo',
+          'plan',
+          'fechaVencimiento',
+          'qrHabilitado',
+          'qrToken',
+          'whatsappEstado',
+          'whatsappNumero',
+          'stats'
+        ])
+      );
+
+      allow delete: if isAdmin();
+
+      // Clientes / leads capturados por el bot de ese negocio
+      match /leads/{leadId} {
+        allow read, update, delete: if isAdmin() || isBusinessOwner(businessId);
+        allow create: if isAdmin();
+      }
+    }
+
+    // Enlaces de QR en vivo: acceso público ÚNICAMENTE con el token exacto (sin listar)
+    match /qr_links/{token} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Sesiones y claves de cifrado de Baileys (SOLO backend Admin SDK)
+    match /wa_sessions/{businessId}/{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

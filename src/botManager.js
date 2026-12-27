@@ -1,0 +1,514 @@
+import makeWASocket, {
+  DisconnectReason,
+  fetchLatestBaileysVersion
+} from '@whiskeysockets/baileys';
+import pino from 'pino';
+import QRCode from 'qrcode';
+import { FieldValue } from 'firebase-admin/firestore';
+import {
+  clearFirestoreAuthState,
+  useFirestoreAuthState
+} from './firestoreAuthState.js';
+import { responderPorNegocio } from './motorGenerico.js';
+
+const MAX_SESIONES_ACTIVAS = Math.max(1, Number(process.env.MAX_SESIONES_ACTIVAS) || 6);
+const PAUSA_HUMANO_MS = Math.max(1, Number(process.env.PAUSA_HUMANO_MIN) || 15) * 60 * 1000;
+const DEBOUNCE_MENSAJE_MS = 2500;
+const STATS_FLUSH_MS = 20000;
+const CONTEXTO_TTL_MS = 2 * 60 * 60 * 1000;
+const MAX_ANTIGUEDAD_SEG = 120;
+
+function extraerTextoMensaje(msg) {
+  const m = msg.message;
+  if (!m) return '';
+  return (
+    m.conversation ||
+    m.extendedTextMessage?.text ||
+    m.imageMessage?.caption ||
+    m.videoMessage?.caption ||
+    m.documentMessage?.caption ||
+    ''
+  ).trim();
+}
+
+function extraerTelefono(jid) {
+  return (jid || '').split('@')[0].split(':')[0];
+}
+
+export class BotManager {
+  constructor(db) {
+    this.db = db;
+    this.negocios = new Map(); // businessId -> data
+    this.sesiones = new Map(); // businessId -> sessionObj
+    this.unsubNegocios = null;
+    this.baileysVersion = null;
+    this.statsTimer = null;
+    this.limpiezaTimer = null;
+  }
+
+  async start() {
+    try {
+      const { version } = await fetchLatestBaileysVersion();
+      this.baileysVersion = version;
+    } catch {
+      this.baileysVersion = undefined;
+    }
+
+    this.unsubNegocios = this.db.collection('businesses').onSnapshot(
+      (snap) => {
+        snap.docChanges().forEach((change) => {
+          const id = change.doc.id;
+          if (change.type === 'removed') {
+            this.negocios.delete(id);
+            this.detenerSesion(id, 'eliminado');
+            return;
+          }
+          const data = change.doc.data();
+          this.negocios.set(id, data);
+          this.reconciliarSesion(id, data);
+        });
+      },
+      (err) => {
+        console.error('❌ Error escuchando negocios en Firestore:', err.message);
+      }
+    );
+
+    this.statsTimer = setInterval(() => this.flushStats(), STATS_FLUSH_MS);
+    this.limpiezaTimer = setInterval(() => this.limpiarMemoria(), 10 * 60 * 1000);
+    console.log(`🤖 BotManager multi-tenant iniciado (máx. ${MAX_SESIONES_ACTIVAS} sesiones simultáneas).`);
+  }
+
+  obtenerResumen() {
+    const lista = [];
+    for (const [id, data] of this.negocios.entries()) {
+      const s = this.sesiones.get(id);
+      lista.push({
+        id,
+        nombre: data.nombre || 'Sin nombre',
+        activo: Boolean(data.activo),
+        qrHabilitado: Boolean(data.qrHabilitado),
+        estado: s?.estado || data.whatsappEstado || 'desconectado',
+        socketVivo: Boolean(s?.sock)
+      });
+    }
+    return {
+      totalNegocios: this.negocios.size,
+      sesionesActivas: this.sesiones.size,
+      maxSesiones: MAX_SESIONES_ACTIVAS,
+      memoriaMB: Math.round(process.memoryUsage().rss / 1024 / 1024),
+      negocios: lista
+    };
+  }
+
+  reconciliarSesion(businessId, data) {
+    const quiereQR = Boolean(data.qrHabilitado && data.qrToken);
+    const debeCorrer = Boolean(data.activo) || quiereQR;
+    const existente = this.sesiones.get(businessId);
+
+    if (!debeCorrer) {
+      if (existente) {
+        this.detenerSesion(businessId, 'apagado');
+      }
+      return;
+    }
+
+    if (existente) {
+      // Si se cambió el token QR mientras el socket está esperando escaneo, guardar el nuevo
+      if (quiereQR && existente.qrToken !== data.qrToken) {
+        existente.qrToken = data.qrToken;
+        if (existente.ultimoQRDataUrl) {
+          this.publicarQR(data.qrToken, data.nombre, existente.ultimoQRDataUrl).catch(() => {});
+        }
+      }
+      return;
+    }
+
+    if (this.sesiones.size >= MAX_SESIONES_ACTIVAS) {
+      console.warn(
+        `⚠️ Límite de RAM/sesiones (${MAX_SESIONES_ACTIVAS}) alcanzado. No se inició "${data.nombre || businessId}".`
+      );
+      return;
+    }
+
+    this.iniciarSesion(businessId).catch((err) => {
+      console.error(`❌ [${businessId}] Error al iniciar sesión:`, err.message);
+    });
+  }
+
+  async publicarQR(token, nombreNegocio, qrDataUrl) {
+    if (!token) return;
+    await this.db.collection('qr_links').doc(token).set(
+      {
+        nombreNegocio: nombreNegocio || 'Negocio',
+        habilitado: true,
+        estado: 'esperando_qr',
+        qrDataUrl,
+        updatedAt: FieldValue.serverTimestamp()
+      },
+      { merge: true }
+    );
+  }
+
+  async iniciarSesion(businessId) {
+    if (this.sesiones.has(businessId)) return;
+    const dataInicial = this.negocios.get(businessId) || {};
+
+    const session = {
+      businessId,
+      sock: null,
+      authStore: null,
+      estado: 'iniciando',
+      qrToken: dataInicial.qrToken || '',
+      ultimoQRDataUrl: '',
+      detenidaManualmente: false,
+      reintentos: 0,
+      reconnectTimer: null,
+      botSentIds: new Set(),
+      mensajesProcesados: new Set(),
+      leadsVistos: new Set(),
+      pausaHumano: new Map(), // jid -> expiresAtMs
+      contextos: new Map(), // jid -> { ultimoTema, ultimaRespuesta, categoria, ultimaActividad }
+      colas: new Map(), // jid -> { textos[], nombre, timer, procesando }
+      statsPendientes: { recibidos: 0, respondidos: 0 }
+    };
+
+    this.sesiones.set(businessId, session);
+    await this.conectarSocket(session);
+  }
+
+  async conectarSocket(session) {
+    const { businessId } = session;
+    if (session.detenidaManualmente) return;
+
+    const authStore = await useFirestoreAuthState(this.db, businessId);
+    session.authStore = authStore;
+
+    const sock = makeWASocket({
+      version: this.baileysVersion,
+      auth: authStore.state,
+      logger: pino({ level: 'silent' }),
+      markOnlineOnConnect: false,
+      syncFullHistory: false
+    });
+    session.sock = sock;
+
+    sock.ev.on('creds.update', authStore.saveCreds);
+
+    sock.ev.on('connection.update', async (update) => {
+      if (session.detenidaManualmente || session.sock !== sock) return;
+      const { connection, lastDisconnect, qr } = update;
+      const negocio = this.negocios.get(businessId) || {};
+
+      if (qr) {
+        session.estado = 'esperando_qr';
+        const token = negocio.qrToken || session.qrToken;
+        if (negocio.qrHabilitado && token) {
+          try {
+            const qrDataUrl = await QRCode.toDataURL(qr, { width: 360, margin: 2 });
+            session.ultimoQRDataUrl = qrDataUrl;
+            session.qrToken = token;
+            await this.publicarQR(token, negocio.nombre, qrDataUrl);
+            await this.db.collection('businesses').doc(businessId).set(
+              {
+                whatsappEstado: 'esperando_qr',
+                updatedAt: FieldValue.serverTimestamp()
+              },
+              { merge: true }
+            );
+          } catch (err) {
+            console.error(`⚠️ [${businessId}] No se pudo publicar QR:`, err.message);
+          }
+        } else {
+          // No hay enlace QR habilitado por el admin: esperar sin generar sesión huérfana
+          console.log(`ℹ️ [${businessId}] Se recibió QR pero admin no habilitó enlace QR.`);
+        }
+      }
+
+      if (connection === 'open') {
+        session.estado = 'conectado';
+        session.reintentos = 0;
+        session.ultimoQRDataUrl = '';
+        const numero = extraerTelefono(sock.user?.id || '');
+        const token = negocio.qrToken || session.qrToken;
+
+        console.log(`✅ [${negocio.nombre || businessId}] WhatsApp conectado (${numero || 'sin número'}).`);
+
+        await this.db.collection('businesses').doc(businessId).set(
+          {
+            whatsappEstado: 'conectado',
+            whatsappNumero: numero,
+            qrHabilitado: false,
+            updatedAt: FieldValue.serverTimestamp()
+          },
+          { merge: true }
+        ).catch(() => {});
+
+        if (token) {
+          await this.db.collection('qr_links').doc(token).set(
+            {
+              habilitado: false,
+              estado: 'conectado',
+              qrDataUrl: '',
+              updatedAt: FieldValue.serverTimestamp()
+            },
+            { merge: true }
+          ).catch(() => {});
+        }
+      }
+
+      if (connection === 'close') {
+        await authStore.flushNow().catch(() => {});
+        if (session.detenidaManualmente) return;
+
+        const statusCode = lastDisconnect?.error?.output?.statusCode;
+        const loggedOut = statusCode === DisconnectReason.loggedOut;
+
+        if (loggedOut) {
+          session.estado = 'cerrado';
+          console.log(`⚠️ [${negocio.nombre || businessId}] Sesión cerrada desde el teléfono.`);
+          await clearFirestoreAuthState(this.db, businessId).catch(() => {});
+          await this.db.collection('businesses').doc(businessId).set(
+            {
+              whatsappEstado: 'cerrado',
+              whatsappNumero: '',
+              updatedAt: FieldValue.serverTimestamp()
+            },
+            { merge: true }
+          ).catch(() => {});
+          this.sesiones.delete(businessId);
+          return;
+        }
+
+        // Reconexión con backoff exponencial (3s -> 6s -> 12s -> 24s -> máx 30s)
+        session.reintentos++;
+        const esperaMs = Math.min(30000, 3000 * Math.pow(2, Math.min(session.reintentos - 1, 4)));
+        session.estado = 'reconectando';
+        console.log(`🔄 [${negocio.nombre || businessId}] Reconectando en ${Math.round(esperaMs / 1000)}s...`);
+        session.reconnectTimer = setTimeout(() => {
+          session.reconnectTimer = null;
+          this.conectarSocket(session).catch((err) => {
+            console.error(`❌ [${businessId}] Fallo al reconectar:`, err.message);
+          });
+        }, esperaMs);
+      }
+    });
+
+    sock.ev.on('messages.upsert', ({ messages, type }) => {
+      if (type !== 'notify' || session.detenidaManualmente) return;
+      const negocio = this.negocios.get(businessId);
+      if (!negocio?.activo) return;
+
+      for (const msg of messages) {
+        if (!msg.message) continue;
+        const jid = msg.key?.remoteJid;
+        if (!jid || jid === 'status@broadcast' || jid.endsWith('@g.us')) continue;
+
+        const msgId = msg.key?.id;
+        if (msgId) {
+          if (session.mensajesProcesados.has(msgId)) continue;
+          session.mensajesProcesados.add(msgId);
+          if (session.mensajesProcesados.size > 300) {
+            const first = session.mensajesProcesados.values().next().value;
+            session.mensajesProcesados.delete(first);
+          }
+        }
+
+        // Si el dueño respondió manualmente desde su celular, pausar el bot en ese chat
+        if (msg.key?.fromMe) {
+          if (!msgId || !session.botSentIds.has(msgId)) {
+            session.pausaHumano.set(jid, Date.now() + PAUSA_HUMANO_MS);
+          }
+          continue;
+        }
+
+        const tsSeg = Number(msg.messageTimestamp || 0);
+        if (tsSeg > 0 && Date.now() / 1000 - tsSeg > MAX_ANTIGUEDAD_SEG) continue;
+
+        const pausaHasta = session.pausaHumano.get(jid) || 0;
+        if (Date.now() < pausaHasta) continue;
+
+        const texto = extraerTextoMensaje(msg);
+        if (!texto) continue;
+
+        session.statsPendientes.recibidos++;
+        sock.readMessages([msg.key]).catch(() => {});
+        this.encolarMensaje(session, jid, msg.pushName || '', texto);
+      }
+    });
+  }
+
+  encolarMensaje(session, jid, nombreContacto, texto) {
+    let cola = session.colas.get(jid);
+    if (!cola) {
+      cola = { textos: [], nombre: nombreContacto, timer: null, procesando: false };
+      session.colas.set(jid, cola);
+    }
+    if (nombreContacto) cola.nombre = nombreContacto;
+    cola.textos.push(texto);
+
+    if (cola.timer) clearTimeout(cola.timer);
+    session.sock?.sendPresenceUpdate('composing', jid).catch(() => {});
+
+    cola.timer = setTimeout(() => {
+      this.procesarCola(session, jid);
+    }, DEBOUNCE_MENSAJE_MS);
+  }
+
+  async procesarCola(session, jid) {
+    const cola = session.colas.get(jid);
+    if (!cola || cola.procesando || session.detenidaManualmente) return;
+    cola.procesando = true;
+    cola.timer = null;
+
+    const textos = [...cola.textos];
+    const nombre = cola.nombre;
+    cola.textos = [];
+
+    try {
+      const negocio = this.negocios.get(session.businessId);
+      if (!negocio?.activo) return;
+
+      const textoCombinado = textos.join('\n');
+      const prevCtx = session.contextos.get(jid) || {};
+      const resultado = responderPorNegocio(negocio, textoCombinado, {
+        ...prevCtx,
+        nombreCliente: nombre
+      });
+
+      if (!resultado?.texto) return;
+
+      session.contextos.set(jid, {
+        ultimoTema: resultado.tema,
+        ultimaRespuesta: resultado.texto,
+        categoria: resultado.categoria,
+        ultimaActividad: Date.now()
+      });
+
+      const esperaTipeo = Math.min(2800, Math.max(900, resultado.texto.length * 12));
+      await new Promise((r) => setTimeout(r, esperaTipeo));
+
+      const enviado = await session.sock?.sendMessage(jid, { text: resultado.texto });
+      if (enviado?.key?.id) {
+        session.botSentIds.add(enviado.key.id);
+        if (session.botSentIds.size > 200) {
+          const first = session.botSentIds.values().next().value;
+          session.botSentIds.delete(first);
+        }
+      }
+
+      session.sock?.sendPresenceUpdate('paused', jid).catch(() => {});
+      session.statsPendientes.respondidos++;
+
+      // Guardar/actualizar lead sin saturar escrituras (solo al responder)
+      const leadId = extraerTelefono(jid).replace(/[^a-zA-Z0-9_-]/g, '_');
+      if (leadId) {
+        const leadRef = this.db.collection('businesses').doc(session.businessId).collection('leads').doc(leadId);
+        let esNuevoLead = false;
+        if (!session.leadsVistos.has(leadId)) {
+          const existing = await leadRef.get().catch(() => null);
+          esNuevoLead = Boolean(existing && !existing.exists);
+          session.leadsVistos.add(leadId);
+        }
+        await leadRef.set(
+          {
+            jid,
+            nombre: nombre || 'Sin nombre',
+            telefono: extraerTelefono(jid),
+            categoria: resultado.categoria || 'Interesado',
+            ultimoMensaje: textoCombinado.slice(0, 160),
+            ultimaActividad: FieldValue.serverTimestamp()
+          },
+          { merge: true }
+        ).catch(() => {});
+        if (esNuevoLead) {
+          await this.db.collection('businesses').doc(session.businessId).set(
+            { stats: { leadsTotales: FieldValue.increment(1) } },
+            { merge: true }
+          ).catch(() => {});
+        }
+      }
+    } catch (err) {
+      console.error(`⚠️ [${session.businessId}] Error respondiendo mensaje:`, err.message);
+    } finally {
+      cola.procesando = false;
+      if (cola.textos.length > 0 && !session.detenidaManualmente) {
+        cola.timer = setTimeout(() => this.procesarCola(session, jid), DEBOUNCE_MENSAJE_MS);
+      } else {
+        session.colas.delete(jid);
+      }
+    }
+  }
+
+  async detenerSesion(businessId, motivo = 'apagado') {
+    const session = this.sesiones.get(businessId);
+    if (!session) return;
+    session.detenidaManualmente = true;
+    this.sesiones.delete(businessId);
+
+    if (session.reconnectTimer) {
+      clearTimeout(session.reconnectTimer);
+      session.reconnectTimer = null;
+    }
+
+    for (const cola of session.colas.values()) {
+      if (cola.timer) clearTimeout(cola.timer);
+    }
+    session.colas.clear();
+
+    try {
+      session.sock?.end(undefined);
+    } catch {}
+
+    await session.authStore?.close().catch(() => {});
+    console.log(`🛑 [${businessId}] Sesión detenida (${motivo}). RAM liberada.`);
+  }
+
+  async flushStats() {
+    for (const [businessId, session] of this.sesiones.entries()) {
+      const { recibidos, respondidos } = session.statsPendientes;
+      if (recibidos === 0 && respondidos === 0) continue;
+
+      session.statsPendientes = { recibidos: 0, respondidos: 0 };
+      try {
+        await this.db.collection('businesses').doc(businessId).set(
+          {
+            stats: {
+              mensajesRecibidos: FieldValue.increment(recibidos),
+              mensajesRespondidos: FieldValue.increment(respondidos),
+              ultimaActividad: FieldValue.serverTimestamp()
+            }
+          },
+          { merge: true }
+        );
+      } catch {
+        session.statsPendientes.recibidos += recibidos;
+        session.statsPendientes.respondidos += respondidos;
+      }
+    }
+  }
+
+  limpiarMemoria() {
+    const ahora = Date.now();
+    for (const session of this.sesiones.values()) {
+      for (const [jid, ctx] of session.contextos.entries()) {
+        if (ahora - (ctx.ultimaActividad || 0) > CONTEXTO_TTL_MS) {
+          session.contextos.delete(jid);
+        }
+      }
+      for (const [jid, expira] of session.pausaHumano.entries()) {
+        if (ahora >= expira) {
+          session.pausaHumano.delete(jid);
+        }
+      }
+    }
+  }
+
+  async shutdown() {
+    if (this.unsubNegocios) this.unsubNegocios();
+    if (this.statsTimer) clearInterval(this.statsTimer);
+    if (this.limpiezaTimer) clearInterval(this.limpiezaTimer);
+    await this.flushStats();
+    const ids = [...this.sesiones.keys()];
+    await Promise.all(ids.map((id) => this.detenerSesion(id, 'shutdown')));
+  }
+}
