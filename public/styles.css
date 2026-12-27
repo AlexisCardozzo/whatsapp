@@ -2290,6 +2290,17 @@ body.lg-page {
   align-items: stretch;
 }
 
+.lg-pricing-grid.is-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.lg-price-alt {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--lg-subtle);
+  margin: -10px 0 14px;
+}
+
 .lg-price-card {
   display: flex;
   flex-direction: column;
@@ -2886,6 +2897,9 @@ body.lg-page {
   .onboard-glass {
     grid-template-columns: 1fr;
   }
+  .lg-pricing-grid.is-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 680px) {
@@ -2907,6 +2921,7 @@ body.lg-page {
     padding: 28px 16px 56px;
   }
   .lg-rubro-grid,
+  .lg-pricing-grid.is-4,
   .paywall-grid {
     grid-template-columns: 1fr;
   }
