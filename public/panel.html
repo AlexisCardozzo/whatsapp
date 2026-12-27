@@ -9,7 +9,11 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <span class="brand-dot"></span>
+      <span class="app-icon-sm" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+        </svg>
+      </span>
       <span>Mi Asistente de WhatsApp</span>
     </div>
     <div class="topbar-actions">
@@ -19,6 +23,8 @@
     </div>
   </header>
 
+  <div class="toast-container" id="toastContainer"></div>
+
   <main class="container">
     <div id="alerta" class="alert hidden"></div>
 
@@ -27,7 +33,7 @@
       <div class="row-between">
         <div>
           <h1 id="tituloNegocio">Configura tu negocio</h1>
-          <p class="muted" id="subtituloEstado" style="margin:0;">Elige tu rubro, toca lo que ofreces y ajusta turno, horario y precio en Gs.</p>
+          <p class="muted" id="subtituloEstado" style="margin:0;">Configura rápido con selección múltiple: turnos, grados/ítems, pagos y prueba cómo responde tu IA.</p>
         </div>
         <div class="row">
           <span class="badge badge-neutral" id="badgeActivo">Pendiente</span>
@@ -35,21 +41,43 @@
         </div>
       </div>
 
+      <div class="checklist-bar" id="checklistBar"></div>
+
       <div class="grid-4" style="margin-top:16px;">
         <div class="stat">
-          <div class="small">Plan actual</div>
+          <div class="stat-head">
+            <span class="small">Plan actual</span>
+            <span class="stat-icon" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </span>
+          </div>
           <div class="stat-value" id="statPlan" style="font-size:18px;text-transform:capitalize;">Prueba</div>
         </div>
         <div class="stat">
-          <div class="small">Mensajes recibidos</div>
+          <div class="stat-head">
+            <span class="small">Mensajes recibidos</span>
+            <span class="stat-icon" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </span>
+          </div>
           <div class="stat-value" id="statRecibidos">0</div>
         </div>
         <div class="stat">
-          <div class="small">Respuestas enviadas</div>
+          <div class="stat-head">
+            <span class="small">Respuestas enviadas</span>
+            <span class="stat-icon green" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 2 11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </span>
+          </div>
           <div class="stat-value" id="statRespondidos">0</div>
         </div>
         <div class="stat">
-          <div class="small">Clientes / Leads</div>
+          <div class="stat-head">
+            <span class="small">Clientes / Leads</span>
+            <span class="stat-icon orange" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </span>
+          </div>
           <div class="stat-value" id="statLeads">0</div>
         </div>
       </div>
@@ -65,26 +93,36 @@
     </section>
 
     <div class="tabs" style="margin-top:18px;">
-      <button class="tab active" type="button" data-tab="cuestionario">Configuración por rubro</button>
+      <button class="tab active" type="button" data-tab="cuestionario">Configuración rápida</button>
+      <button class="tab" type="button" data-tab="simulador">Probar asistente (IA)</button>
+      <button class="tab" type="button" data-tab="mejorar">Mejorar IA <span class="badge badge-warn hidden" id="badgePendientes" style="margin-left:4px;">0</span></button>
       <button class="tab" type="button" data-tab="leads">Mis clientes / Leads</button>
     </div>
 
     <!-- Tab: Cuestionario -->
     <section id="vistaCuestionario" class="card">
       <form id="formNegocio">
-        <!-- PASO 1: Rubro (sin mezclar escuelas/institutos/universidades) -->
-        <h2 style="margin-bottom:4px;">1. Elige tu rubro</h2>
-        <p class="small" style="margin-top:0;">Cada rubro tiene sus propias opciones listas para activar con un clic.</p>
+        <!-- PASO 1: Rubro -->
+        <div class="row-between">
+          <div class="step-heading">
+            <span class="step-num">1</span>
+            <div>
+              <h2 style="margin-bottom:2px;">Elige tu rubro</h2>
+              <p class="small" style="margin:0;">Cada rubro trae sus propios turnos, grados/ítems, requisitos y respuestas listas.</p>
+            </div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm hidden" id="btnCargarSugeridos">⚡ Cargar sugeridos del rubro</button>
+        </div>
         <div class="rubro-grid" id="rubroGrid"></div>
 
         <!-- Módulos multi-select del rubro -->
         <div id="bloqueModulos" class="hidden" style="margin-top:12px;">
-          <label style="margin-bottom:8px;">¿Qué quieres activar en tu asistente? (Selección múltiple)</label>
+          <label style="margin-bottom:8px;">¿Qué funciones quieres activar? (Selección múltiple)</label>
           <div class="pill-list" id="modulosChips"></div>
         </div>
 
         <!-- PASO 2: Datos básicos -->
-        <div class="section-title">2. Datos básicos</div>
+        <div class="section-title step-heading"><span class="step-num">2</span><span>Datos básicos</span></div>
         <div class="grid-2">
           <div class="field">
             <label for="nombre">Nombre del negocio o institución *</label>
@@ -119,23 +157,17 @@
           </div>
         </div>
 
-        <!-- PASO 3: Catálogo click-only + turno/horario + barra Gs -->
-        <div class="section-title">3. ¿Qué ofreces? (Toca para agregar sin escribir)</div>
-        <p class="small" style="margin-top:0;">Toca cada opción que ofrece tu negocio y ajusta su <strong>turno</strong>, <strong>horario</strong> y <strong>precio en Gs</strong>.</p>
+        <!-- PASO 3: Días y Turnos configurables (Mañana / Tarde / Noche) -->
+        <div class="section-title step-heading"><span class="step-num">3</span><span>Días hábiles y turnos</span></div>
+        <p class="small" style="margin-top:0;">Activa solo los turnos que manejas. Si no tienes <strong>Turno Noche</strong>, déjalo desactivado: la IA lo informará correctamente y no aparecerá en tus grados.</p>
 
-        <div id="bloqueCatalogo" class="hidden" style="margin-bottom:14px;">
-          <div class="pill-list" id="catalogoChips"></div>
-        </div>
-
-        <div id="listaProductos"></div>
-
-        <div class="row" style="margin-top:8px;">
-          <button class="btn btn-secondary btn-sm" id="btnAddProductoManual" type="button">+ Agregar otro ítem manual</button>
-        </div>
-
-        <!-- PASO 4: Días y horario general de atención con selectores de hora -->
-        <div class="section-title">4. Días hábiles y horario general de atención</div>
         <div class="field">
+          <div class="row" style="margin-bottom:8px;">
+            <span class="small" style="font-weight:600;">Días:</span>
+            <button type="button" class="catalog-chip" data-dias-preset="LV">Lun a Vie</button>
+            <button type="button" class="catalog-chip" data-dias-preset="LS">Lun a Sáb</button>
+            <button type="button" class="catalog-chip" data-dias-preset="TODOS">Todos los días</button>
+          </div>
           <div class="pill-list" id="diasCheckboxes">
             <label class="day-check"><input type="checkbox" value="Lunes" /> Lun</label>
             <label class="day-check"><input type="checkbox" value="Martes" /> Mar</label>
@@ -146,45 +178,75 @@
             <label class="day-check"><input type="checkbox" value="Domingo" /> Dom</label>
           </div>
         </div>
-        <div class="time-row" style="margin-bottom:10px;">
-          <button type="button" class="catalog-chip" data-preset="07:00-11:00">Mañana (07:00 a 11:00)</button>
-          <button type="button" class="catalog-chip" data-preset="13:00-17:00">Tarde (13:00 a 17:00)</button>
-          <button type="button" class="catalog-chip" data-preset="08:00-18:00">Todo el día (08:00 a 18:00)</button>
-          <button type="button" class="catalog-chip" data-preset="18:00-22:00">Noche (18:00 a 22:00)</button>
-        </div>
-        <div class="time-row">
-          <span class="small">Desde:</span>
-          <input type="time" id="horaGeneralInicio" value="07:00" />
-          <span class="small">Hasta:</span>
-          <input type="time" id="horaGeneralFin" value="17:00" />
-          <span class="small" id="previewHorarioGeneral" style="color:#6ee7b7;font-weight:600;"></span>
+
+        <div class="turnos-grid" id="turnosGrid"></div>
+        <div id="avisoTurnosDesactivados" class="alert alert-warn hidden" style="margin-top:12px;margin-bottom:0;"></div>
+
+        <!-- PASO 4: Catálogo / Grados con selección múltiple y multi-turno -->
+        <div class="section-title step-heading"><span class="step-num">4</span><span><span id="tituloCatalogo">¿Qué ofreces?</span> (Toca para agregar sin escribir)</span></div>
+        <p class="small" style="margin-top:0;">Cada grado/ítem permite marcar <strong>uno o varios turnos activos</strong> a la vez y ajustar su horario o precio en Gs.</p>
+
+        <div id="bloqueCatalogo" class="hidden" style="margin-bottom:12px;">
+          <div class="pill-list" id="catalogoChips"></div>
+          <div class="row" style="margin-top:10px;">
+            <button class="btn btn-secondary btn-sm" id="btnAgregarTodosCatalogo" type="button">+ Agregar todos</button>
+            <button class="btn btn-secondary btn-sm" id="btnAddProductoManual" type="button">+ Agregar otro ítem manual</button>
+          </div>
         </div>
 
-        <!-- PASO 5: Secciones opcionales plegables -->
-        <details class="extra-box" id="secPagos">
-          <summary>Pagos, envíos y requisitos (opcional)</summary>
-          <div class="grid-2">
-            <div class="field">
-              <label for="mediosPago">Medios de pago / Alias</label>
-              <textarea id="mediosPago" placeholder="Ej: Efectivo, transferencia. Titular: ... | Alias: ..."></textarea>
-            </div>
-            <div class="field">
-              <label for="envios">Envíos / delivery / modalidad</label>
-              <textarea id="envios" placeholder="Ej: Delivery zona centro. Retiro en local sin costo."></textarea>
-            </div>
-          </div>
-          <div class="field" style="margin-bottom:0;">
-            <label for="requisitos">Requisitos para cupo, turno, pedido o inscripción</label>
-            <textarea id="requisitos" placeholder="Ej: CI, comprobante de pago, etc."></textarea>
-          </div>
-        </details>
+        <div id="bulkBar" class="bulk-bar hidden"></div>
 
-        <details class="extra-box" id="secFaqs">
-          <summary>Preguntas frecuentes rápidas (opcional)</summary>
+        <div id="listaProductos"></div>
+
+        <!-- Fallback manual button when no rubro selected -->
+        <div class="row" id="rowManualFallback" style="margin-top:8px;">
+          <button class="btn btn-secondary btn-sm" id="btnAddProductoManualAlt" type="button">+ Agregar ítem manual</button>
+        </div>
+
+        <!-- PASO 5: Pagos, modalidad, requisitos y derivación con selección múltiple -->
+        <div class="section-title step-heading"><span class="step-num">5</span><span>Pagos, modalidad, requisitos y derivación</span></div>
+
+        <div class="field">
+          <label>Medios de pago aceptados (selección múltiple)</label>
+          <div class="pill-list" id="pagosChips"></div>
+          <div class="inline-note-label">Datos adicionales de pago (ej: Alias, Banco, Titular)</div>
+          <textarea id="mediosPagoExtra" style="min-height:56px;" placeholder="Ej: Titular: ... | Banco Familiar CI: ... | Mango Cel: ..."></textarea>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>Modalidad / Envíos (selección múltiple)</label>
+            <div class="pill-list" id="modalidadChips"></div>
+            <div class="inline-note-label">Detalle corto (opcional)</div>
+            <textarea id="enviosExtra" style="min-height:52px;" placeholder="Ej: Delivery zona centro 10.000 Gs."></textarea>
+          </div>
+          <div class="field">
+            <label>Requisitos (selección múltiple)</label>
+            <div class="pill-list" id="requisitosChips"></div>
+            <div class="inline-note-label">Otros requisitos o aclaraciones (opcional)</div>
+            <textarea id="requisitosExtra" style="min-height:52px;" placeholder="Ej: Abonar matrícula al entregar documentos."></textarea>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Derivar a una persona cuando escriban sobre: (selección múltiple)</label>
+          <div class="pill-list" id="derivarChips"></div>
+          <div class="inline-note-label">Otras palabras clave separadas por coma (opcional)</div>
+          <input id="derivarExtra" placeholder="Ej: factura especial, traslado" />
+        </div>
+
+        <!-- PASO 6: Preguntas frecuentes rápidas -->
+        <details class="extra-box" id="secFaqs" open>
+          <summary>6. Preguntas frecuentes rápidas (1 clic)</summary>
+          <div id="bloqueFaqsRapidas" class="hidden" style="margin-bottom:10px;">
+            <div class="small" style="margin-bottom:6px;">Toca para agregar:</div>
+            <div class="pill-list" id="faqsRapidasChips"></div>
+          </div>
           <div id="listaFaqs"></div>
-          <button class="btn btn-secondary btn-sm" id="btnAddFaq" type="button">+ Agregar pregunta frecuente</button>
+          <button class="btn btn-secondary btn-sm" id="btnAddFaq" type="button">+ Agregar pregunta personalizada</button>
         </details>
 
+        <!-- PASO 7: Avanzado -->
         <details class="extra-box" id="secAvanzado">
           <summary>Mensajes y reglas avanzadas (opcional)</summary>
           <div class="field">
@@ -193,31 +255,71 @@
           </div>
           <div class="grid-2">
             <div class="field">
-              <label for="palabrasDerivar">Palabras para derivar a una persona</label>
-              <input id="palabrasDerivar" placeholder="Ej: reclamo, queja, descuento, factura" />
-            </div>
-            <div class="field">
               <label for="mensajeBienvenida">Saludo de bienvenida personalizado</label>
               <input id="mensajeBienvenida" placeholder="Vacío = saludo automático según tu rubro" />
             </div>
-          </div>
-          <div class="grid-2">
-            <div class="field" style="margin-bottom:0;">
-              <label for="reglas">Límites o reglas</label>
-              <textarea id="reglas" placeholder="Ej: No dar descuentos sin autorización."></textarea>
-            </div>
-            <div class="field" style="margin-bottom:0;">
+            <div class="field">
               <label for="mensajeFallback">Mensaje si no entiende la consulta</label>
-              <textarea id="mensajeFallback" placeholder="Vacío = respuesta automática variada"></textarea>
+              <input id="mensajeFallback" placeholder="Vacío = respuesta automática variada" />
             </div>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="reglas">Límites o reglas internas</label>
+            <textarea id="reglas" placeholder="Ej: No dar descuentos sin autorización."></textarea>
           </div>
         </details>
 
-        <div style="margin-top:20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
-          <button class="btn" id="btnGuardar" type="submit">Guardar configuración</button>
-          <span class="small" id="estadoGuardado"></span>
+        <div class="sticky-savebar">
+          <span class="small" id="estadoGuardado">Ajusta tu configuración y guarda cuando estés listo.</span>
+          <div class="row">
+            <button class="btn btn-secondary" id="btnIrSimulador" type="button">Probar cómo responde la IA</button>
+            <button class="btn" id="btnGuardar" type="submit">Guardar configuración</button>
+          </div>
         </div>
       </form>
+    </section>
+
+    <!-- Tab: Simulador en vivo -->
+    <section id="vistaSimulador" class="card hidden">
+      <div style="margin-bottom:12px;">
+        <h2 style="margin:0;">Prueba tu asistente antes de habilitarlo</h2>
+        <p class="small" style="margin:2px 0 0;">Usa exactamente lo que configuraste arriba (incluso antes de guardar) con el mismo motor de WhatsApp.</p>
+      </div>
+
+      <div class="pill-list" id="simQuickChips" style="margin-bottom:12px;"></div>
+
+      <div class="sim-box">
+        <div class="sim-header">
+          <div class="row" style="gap:10px;">
+            <span class="sim-avatar" id="simAvatar">IA</span>
+            <div>
+              <div style="font-weight:700;font-size:14px;color:var(--text);" id="simTituloNegocio">Asistente Virtual</div>
+              <div class="small" style="display:flex;align-items:center;gap:5px;color:var(--green-ink);">
+                <span class="live-dot"></span> Simulador en vivo
+              </div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnSimReset">Reiniciar chat</button>
+        </div>
+        <div class="sim-messages" id="simMessages"></div>
+        <form class="sim-input-row" id="simForm">
+          <input id="simInput" placeholder="Escribe como un cliente (ej: ¿Tienen turno noche? / 1° grado / Horarios)" autocomplete="off" />
+          <button class="btn btn-sm" type="submit">Enviar</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Tab: Mejorar IA (Auto-aprendizaje supervisado) -->
+    <section id="vistaMejorar" class="card hidden">
+      <div class="row-between" style="margin-bottom:12px;">
+        <div>
+          <h2 style="margin:0;">Preguntas sin responder y correcciones</h2>
+          <p class="small" style="margin:2px 0 0;">Cada vez que el bot no entiende algo, lo corrigen o piden una persona, aparece acá. Escribe la respuesta correcta y pulsa <strong>Aprender</strong> para que ya sepa responderla.</p>
+        </div>
+      </div>
+      <div id="listaPendientesIA">
+        <p class="muted" style="text-align:center;padding:24px;">Todavía no hay preguntas pendientes. ¡Buen trabajo!</p>
+      </div>
     </section>
 
     <!-- Tab: Leads -->
@@ -259,6 +361,7 @@
       getDocs,
       addDoc,
       updateDoc,
+      deleteDoc,
       doc,
       onSnapshot,
       orderBy,
@@ -266,13 +369,18 @@
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
     import { firebaseConfig, ADMIN_EMAIL } from "/firebase-config.js";
     import {
-      RUBROS,
       LISTA_RUBROS,
       TURNOS_HORARIO,
-      LISTA_TURNOS,
+      TURNOS_PRINCIPALES,
+      OPCIONES_PAGO,
+      OPCIONES_DERIVAR,
+      OPCIONES_MODALIDAD_DEFAULT,
       obtenerRubro,
+      crearTurnosDefault,
+      obtenerTurnosConfig,
       formatearGs
     } from "/rubros.js";
+    import { responderPorNegocio } from "/motorGenerico.js";
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -282,43 +390,65 @@
     let businessId = null;
     let unsubBusiness = null;
     let unsubLeads = null;
+    let unsubPendientes = null;
+
+    // Estado reactivo del formulario
     let rubroSeleccionado = "";
     let modulosActivos = [];
+    let turnosConfig = crearTurnosDefault("escuela");
+    let itemsEstado = []; // [{ id, nombre, descripcion, precioNum, diferentePrecioPorTurno, seleccionado, esManual, turnos: { [turnoId]: { horaInicio, horaFin, precioNum } } }]
+    let nextItemId = 1;
+
+    let pagosSel = new Set();
+    let modalidadSel = new Set();
+    let requisitosSel = new Set();
+    let derivarSel = new Set();
+
+    // Estado del simulador
+    let simContexto = {};
 
     const alerta = document.getElementById("alerta");
     const estadoGuardado = document.getElementById("estadoGuardado");
     const rubroGrid = document.getElementById("rubroGrid");
     const bloqueModulos = document.getElementById("bloqueModulos");
     const modulosChips = document.getElementById("modulosChips");
+    const turnosGrid = document.getElementById("turnosGrid");
+    const avisoTurnosDesactivados = document.getElementById("avisoTurnosDesactivados");
     const bloqueCatalogo = document.getElementById("bloqueCatalogo");
     const catalogoChips = document.getElementById("catalogoChips");
+    const bulkBar = document.getElementById("bulkBar");
     const listaProductos = document.getElementById("listaProductos");
     const listaFaqs = document.getElementById("listaFaqs");
-    const horaGeneralInicio = document.getElementById("horaGeneralInicio");
-    const horaGeneralFin = document.getElementById("horaGeneralFin");
-    const previewHorarioGeneral = document.getElementById("previewHorarioGeneral");
+    const bloqueFaqsRapidas = document.getElementById("bloqueFaqsRapidas");
+    const faqsRapidasChips = document.getElementById("faqsRapidasChips");
+    const btnCargarSugeridos = document.getElementById("btnCargarSugeridos");
+    const rowManualFallback = document.getElementById("rowManualFallback");
+    const tituloCatalogo = document.getElementById("tituloCatalogo");
+    const checklistBar = document.getElementById("checklistBar");
+
+    const toastContainer = document.getElementById("toastContainer");
+
+    function mostrarToast(msg, tipo = "info") {
+      if (!toastContainer) return;
+      const t = document.createElement("div");
+      t.className = `toast ${tipo}`;
+      t.textContent = msg;
+      toastContainer.appendChild(t);
+      setTimeout(() => {
+        t.style.opacity = "0";
+        t.style.transform = "translateY(-6px)";
+        t.style.transition = "opacity .2s ease, transform .2s ease";
+        setTimeout(() => t.remove(), 220);
+      }, 3600);
+    }
 
     function mostrarAlerta(msg, tipo = "info") {
+      if (tipo === "ok" || tipo === "info") {
+        mostrarToast(msg, tipo);
+      }
       alerta.textContent = msg;
       alerta.className = `alert alert-${tipo}`;
     }
-
-    function actualizarPreviewHorario() {
-      const ini = horaGeneralInicio.value;
-      const fin = horaGeneralFin.value;
-      previewHorarioGeneral.textContent = ini && fin ? `${ini} a ${fin} hs` : "";
-    }
-
-    horaGeneralInicio.addEventListener("input", actualizarPreviewHorario);
-    horaGeneralFin.addEventListener("input", actualizarPreviewHorario);
-    document.querySelectorAll("[data-preset]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const [ini, fin] = btn.dataset.preset.split("-");
-        horaGeneralInicio.value = ini;
-        horaGeneralFin.value = fin;
-        actualizarPreviewHorario();
-      });
-    });
 
     function parsePrecioNumerico(valor) {
       if (typeof valor === "number" && Number.isFinite(valor)) return valor;
@@ -333,14 +463,44 @@
       return { max: 500000, step: 5000 };
     }
 
-    function obtenerNombresProductosActuales() {
-      return new Set(
-        [...document.querySelectorAll(".prod-row")]
-          .map((r) => (r.dataset.nombre || r.querySelector(".p-nombre")?.value || "").trim().toLowerCase())
-          .filter(Boolean)
-      );
+    function primerTurnoActivoId() {
+      for (const id of TURNOS_PRINCIPALES) {
+        if (turnosConfig[id]?.activo) return id;
+      }
+      return "unico";
     }
 
+    function obtenerTurnosActivosIds() {
+      return TURNOS_PRINCIPALES.filter((id) => turnosConfig[id]?.activo);
+    }
+
+    function idsTurnosDisponiblesParaItem() {
+      return [...obtenerTurnosActivosIds(), "completo", "unico"];
+    }
+
+    function renderChecklist() {
+      const checks = [
+        { label: "Rubro", ok: Boolean(rubroSeleccionado) },
+        { label: "Nombre", ok: Boolean(document.getElementById("nombre").value.trim()) },
+        { label: "Días", ok: document.querySelectorAll("#diasCheckboxes input:checked").length > 0 },
+        { label: "Turnos activos", ok: obtenerTurnosActivosIds().length > 0 },
+        { label: "Catálogo / Grados", ok: itemsEstado.some((it) => it.nombre.trim()) },
+        { label: "Pagos", ok: pagosSel.size > 0 || Boolean(document.getElementById("mediosPagoExtra").value.trim()) },
+        { label: "Requisitos", ok: requisitosSel.size > 0 || Boolean(document.getElementById("requisitosExtra").value.trim()) },
+        { label: "Ubicación", ok: Boolean(document.getElementById("direccion").value.trim() || document.getElementById("ciudad").value.trim() || document.getElementById("mapsUrl").value.trim()) }
+      ];
+      checklistBar.innerHTML = "";
+      checks.forEach((c) => {
+        const span = document.createElement("span");
+        span.className = `check-pill ${c.ok ? "ok" : "todo"}`;
+        span.textContent = `${c.ok ? "✓" : "○"} ${c.label}`;
+        checklistBar.appendChild(span);
+      });
+    }
+
+    // ---------------------------------------------------------
+    // PASO 1: RUBROS Y MÓDULOS
+    // ---------------------------------------------------------
     function renderRubrosGrid() {
       rubroGrid.innerHTML = "";
       LISTA_RUBROS.forEach((rubro) => {
@@ -356,6 +516,13 @@
         btn.addEventListener("click", () => seleccionarRubro(rubro.id, true));
         rubroGrid.appendChild(btn);
       });
+
+      const r = obtenerRubro(rubroSeleccionado);
+      btnCargarSugeridos.classList.toggle("hidden", !r);
+      rowManualFallback.classList.toggle("hidden", Boolean(r));
+      tituloCatalogo.textContent = r?.etiquetaCatalogo
+        ? `¿Qué ${r.etiquetaCatalogo} ofreces?`
+        : "¿Qué ofreces?";
     }
 
     function renderModulos(rubroId) {
@@ -390,15 +557,362 @@
       });
     }
 
-    function renderCatalogoChips(rubroId) {
+    function seleccionarRubro(rubroId, aplicarDefaults = false) {
+      rubroSeleccionado = rubroId;
       const rubro = obtenerRubro(rubroId);
+      if (aplicarDefaults && rubro) {
+        modulosActivos = rubro.modulos.filter((m) => m.default).map((m) => m.id);
+        turnosConfig = crearTurnosDefault(rubroId);
+
+        // Pre-seleccionar días hábiles si no había ninguno
+        const diasMarcados = document.querySelectorAll("#diasCheckboxes input:checked").length;
+        if (diasMarcados === 0) {
+          aplicarPresetDias("LV");
+        }
+        // Pre-seleccionar opciones sugeridas si estaban vacías
+        if (pagosSel.size === 0) {
+          pagosSel.add("Efectivo");
+          pagosSel.add("Transferencia bancaria / Alias");
+        }
+        if (modalidadSel.size === 0 && rubro.opcionesModalidad?.length) {
+          modalidadSel.add(rubro.opcionesModalidad[0]);
+        }
+        if (requisitosSel.size === 0 && rubro.opcionesRequisitos?.length) {
+          rubro.opcionesRequisitos.slice(0, 4).forEach((x) => requisitosSel.add(x));
+        }
+        if (derivarSel.size === 0 && rubro.opcionesDerivar?.length) {
+          rubro.opcionesDerivar.forEach((x) => derivarSel.add(x));
+        }
+        if (document.querySelectorAll(".faq-row").length === 0 && rubro.faqsSugeridas?.length) {
+          rubro.faqsSugeridas.forEach((f) => crearFilaFaq(f));
+        }
+      }
+      renderRubrosGrid();
+      renderModulos(rubroId);
+      renderTurnosGrid();
+      renderCatalogoChips();
+      renderItemsEstado();
+      renderOpcionesRapidas();
+      renderFaqsRapidas();
+      renderChecklist();
+    }
+
+    function cargarSugeridosDelRubro() {
+      const rubro = obtenerRubro(rubroSeleccionado);
+      if (!rubro) return;
+      turnosConfig = crearTurnosDefault(rubroSeleccionado);
+      aplicarPresetDias("LV");
+      modulosActivos = rubro.modulos.filter((m) => m.default).map((m) => m.id);
+
+      const sugeridos = rubro.productosSugeridos || rubro.catalogoPredefinido || [];
+      sugeridos.forEach((p) => agregarItemDesdePlantilla(p, true));
+
+      pagosSel = new Set(["Efectivo", "Transferencia bancaria / Alias"]);
+      modalidadSel = new Set((rubro.opcionesModalidad || []).slice(0, 2));
+      requisitosSel = new Set(rubro.opcionesRequisitos || []);
+      derivarSel = new Set(rubro.opcionesDerivar || []);
+
+      if (document.querySelectorAll(".faq-row").length === 0 && rubro.faqsSugeridas?.length) {
+        rubro.faqsSugeridas.forEach((f) => crearFilaFaq(f));
+      }
+
+      renderModulos(rubroSeleccionado);
+      renderTurnosGrid();
+      renderCatalogoChips();
+      renderItemsEstado();
+      renderOpcionesRapidas();
+      renderFaqsRapidas();
+      renderChecklist();
+      mostrarAlerta(`Sugeridos de "${rubro.nombre}" cargados. Solo ajusta horarios/precios y pulsa Guardar.`, "ok");
+    }
+
+    btnCargarSugeridos.addEventListener("click", cargarSugeridosDelRubro);
+
+    // ---------------------------------------------------------
+    // PASO 3: DÍAS Y TURNOS (MAÑANA / TARDE / NOCHE)
+    // ---------------------------------------------------------
+    function aplicarPresetDias(preset) {
+      const set = preset === "LV"
+        ? new Set(["Lunes", "Martes", "Miércoles", "Jueves", "Viernes"])
+        : preset === "LS"
+          ? new Set(["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"])
+          : new Set(["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"]);
+      document.querySelectorAll("#diasCheckboxes input[type=checkbox]").forEach((cb) => {
+        cb.checked = set.has(cb.value);
+      });
+      renderChecklist();
+    }
+
+    document.querySelectorAll("[data-dias-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => aplicarPresetDias(btn.dataset.diasPreset));
+    });
+    document.querySelectorAll("#diasCheckboxes input").forEach((cb) => {
+      cb.addEventListener("change", renderChecklist);
+    });
+
+    function renderTurnosGrid() {
+      turnosGrid.innerHTML = "";
+      TURNOS_PRINCIPALES.forEach((id) => {
+        const def = TURNOS_HORARIO[id];
+        const cfg = turnosConfig[id] || { activo: false, horaInicio: def.horaInicio, horaFin: def.horaFin };
+
+        const card = document.createElement("div");
+        card.className = `turno-card ${cfg.activo ? "activo" : "inactivo"}`;
+
+        const head = document.createElement("div");
+        head.className = "turno-card-head";
+
+        const titleWrap = document.createElement("div");
+        const title = document.createElement("div");
+        title.className = "turno-card-title";
+        title.textContent = def.label;
+        const estado = document.createElement("div");
+        estado.className = "small";
+        estado.textContent = cfg.activo ? "Habilitado" : "Desactivado";
+        titleWrap.appendChild(title);
+        titleWrap.appendChild(estado);
+
+        const sw = document.createElement("label");
+        sw.className = "switch";
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = Boolean(cfg.activo);
+        cb.addEventListener("change", () => {
+          turnosConfig[id].activo = cb.checked;
+          renderTurnosGrid();
+          renderItemsEstado();
+          renderChecklist();
+        });
+        const sl = document.createElement("span");
+        sl.className = "switch-slider";
+        sw.appendChild(cb);
+        sw.appendChild(sl);
+
+        head.appendChild(titleWrap);
+        head.appendChild(sw);
+        card.appendChild(head);
+
+        if (cfg.activo) {
+          const hours = document.createElement("div");
+          hours.className = "turno-hours";
+
+          const inpIni = document.createElement("input");
+          inpIni.type = "time";
+          inpIni.value = cfg.horaInicio || def.horaInicio;
+          inpIni.addEventListener("input", () => {
+            turnosConfig[id].horaInicio = inpIni.value;
+          });
+
+          const sep = document.createElement("span");
+          sep.className = "small";
+          sep.textContent = "a";
+
+          const inpFin = document.createElement("input");
+          inpFin.type = "time";
+          inpFin.value = cfg.horaFin || def.horaFin;
+          inpFin.addEventListener("input", () => {
+            turnosConfig[id].horaFin = inpFin.value;
+          });
+
+          hours.appendChild(inpIni);
+          hours.appendChild(sep);
+          hours.appendChild(inpFin);
+          card.appendChild(hours);
+
+          const countEnTurno = itemsEstado.filter((it) => Boolean(it.turnos[id])).length;
+          const btnApply = document.createElement("button");
+          btnApply.type = "button";
+          btnApply.className = "catalog-chip";
+          btnApply.style.marginTop = "10px";
+          btnApply.textContent = countEnTurno > 0
+            ? `Aplicar horario a ${countEnTurno} ítem(s)`
+            : "Sin ítems en este turno aún";
+          btnApply.disabled = countEnTurno === 0;
+          btnApply.addEventListener("click", () => {
+            itemsEstado.forEach((it) => {
+              if (it.turnos[id]) {
+                it.turnos[id].horaInicio = turnosConfig[id].horaInicio;
+                it.turnos[id].horaFin = turnosConfig[id].horaFin;
+              }
+            });
+            renderItemsEstado();
+            mostrarAlerta(`Horario de ${def.label} (${turnosConfig[id].horaInicio} a ${turnosConfig[id].horaFin} hs) aplicado a ${countEnTurno} ítem(s).`, "ok");
+          });
+          card.appendChild(btnApply);
+        } else {
+          const msg = document.createElement("div");
+          msg.className = "small";
+          msg.textContent = `La IA indicará que no trabajas en ${def.label.toLowerCase()}.`;
+          card.appendChild(msg);
+        }
+
+        turnosGrid.appendChild(card);
+      });
+
+      renderAvisoTurnosDesactivados();
+    }
+
+    function renderAvisoTurnosDesactivados() {
+      const desactivadosConItems = TURNOS_PRINCIPALES
+        .filter((id) => !turnosConfig[id]?.activo)
+        .map((id) => ({
+          id,
+          label: TURNOS_HORARIO[id].label,
+          items: itemsEstado.filter((it) => Boolean(it.turnos[id]))
+        }))
+        .filter((x) => x.items.length > 0);
+
+      if (desactivadosConItems.length === 0) {
+        avisoTurnosDesactivados.classList.add("hidden");
+        avisoTurnosDesactivados.innerHTML = "";
+        return;
+      }
+
+      avisoTurnosDesactivados.classList.remove("hidden");
+      avisoTurnosDesactivados.innerHTML = "";
+      const fallbackId = primerTurnoActivoId();
+      const fallbackLabel = TURNOS_HORARIO[fallbackId]?.label || "Sin horario fijo";
+
+      desactivadosConItems.forEach((x) => {
+        const row = document.createElement("div");
+        row.className = "row-between";
+        row.style.marginBottom = "4px";
+        const txt = document.createElement("span");
+        txt.textContent = `Desactivaste ${x.label}, pero ${x.items.length} ítem(s) siguen asignados ahí (la IA los ocultará hasta que los muevas o quites).`;
+        const btns = document.createElement("div");
+        btns.className = "row";
+
+        const btnMove = document.createElement("button");
+        btnMove.type = "button";
+        btnMove.className = "btn btn-secondary btn-sm";
+        btnMove.textContent = `Pasar a ${fallbackLabel}`;
+        btnMove.addEventListener("click", () => {
+          x.items.forEach((it) => {
+            const old = it.turnos[x.id];
+            delete it.turnos[x.id];
+            if (!it.turnos[fallbackId]) {
+              it.turnos[fallbackId] = {
+                horaInicio: fallbackId === "unico" ? "" : (turnosConfig[fallbackId]?.horaInicio || TURNOS_HORARIO[fallbackId].horaInicio),
+                horaFin: fallbackId === "unico" ? "" : (turnosConfig[fallbackId]?.horaFin || TURNOS_HORARIO[fallbackId].horaFin),
+                precioNum: old?.precioNum ?? it.precioNum
+              };
+            }
+          });
+          renderTurnosGrid();
+          renderItemsEstado();
+        });
+
+        const btnDrop = document.createElement("button");
+        btnDrop.type = "button";
+        btnDrop.className = "btn btn-danger btn-sm";
+        btnDrop.textContent = `Quitar ${x.label} de esos ítems`;
+        btnDrop.addEventListener("click", () => {
+          itemsEstado.forEach((it) => {
+            if (it.turnos[x.id]) delete it.turnos[x.id];
+          });
+          itemsEstado = itemsEstado.filter((it) => Object.keys(it.turnos).length > 0);
+          renderTurnosGrid();
+          renderCatalogoChips();
+          renderItemsEstado();
+          renderChecklist();
+        });
+
+        btns.appendChild(btnMove);
+        btns.appendChild(btnDrop);
+        row.appendChild(txt);
+        row.appendChild(btns);
+        avisoTurnosDesactivados.appendChild(row);
+      });
+    }
+
+    // ---------------------------------------------------------
+    // PASO 4: CATÁLOGO / GRADOS MULTI-TURNO
+    // ---------------------------------------------------------
+    function turnoSeguroParaPlantilla(turnoSolicitado) {
+      if (turnoSolicitado === "unico" || turnoSolicitado === "completo") return turnoSolicitado;
+      if (TURNOS_PRINCIPALES.includes(turnoSolicitado) && turnosConfig[turnoSolicitado]?.activo) {
+        return turnoSolicitado;
+      }
+      return primerTurnoActivoId();
+    }
+
+    function agregarItemDesdePlantilla(plantilla = {}, evitarDuplicar = false) {
+      const nombre = (plantilla.nombre || "").trim();
+      if (evitarDuplicar && nombre) {
+        const yaExiste = itemsEstado.some((it) => it.nombre.trim().toLowerCase() === nombre.toLowerCase());
+        if (yaExiste) return;
+      }
+      const turnoId = turnoSeguroParaPlantilla(plantilla.turno || (obtenerRubro(rubroSeleccionado)?.usaTurnoHorario ? primerTurnoActivoId() : "unico"));
+      const cfg = TURNOS_PRINCIPALES.includes(turnoId) ? turnosConfig[turnoId] : TURNOS_HORARIO[turnoId];
+      const precioNum = parsePrecioNumerico(plantilla.precio ?? 50000);
+      const ini = turnoId === "unico" ? "" : (plantilla.horaInicio && turnoId === plantilla.turno ? plantilla.horaInicio : (cfg?.horaInicio || ""));
+      const fin = turnoId === "unico" ? "" : (plantilla.horaFin && turnoId === plantilla.turno ? plantilla.horaFin : (cfg?.horaFin || ""));
+
+      itemsEstado.push({
+        id: nextItemId++,
+        nombre,
+        descripcion: (plantilla.descripcion || "").trim(),
+        precioNum,
+        diferentePrecioPorTurno: false,
+        seleccionado: false,
+        esManual: !nombre,
+        turnos: {
+          [turnoId]: { horaInicio: ini, horaFin: fin, precioNum }
+        }
+      });
+    }
+
+    function agruparProductosGuardados(productos = []) {
+      const mapa = new Map();
+      const resultado = [];
+
+      for (const p of Array.isArray(productos) ? productos : []) {
+        const nombre = (p?.nombre || "").trim();
+        if (!nombre) continue;
+        const descripcion = (p?.descripcion || "").trim();
+        const key = `${nombre.toLowerCase()}||${descripcion.toLowerCase()}`;
+        const turnoId = p?.turno && TURNOS_HORARIO[p.turno] ? p.turno : "unico";
+        const precioNum = parsePrecioNumerico(p?.precio ?? 0);
+        const cfg = TURNOS_PRINCIPALES.includes(turnoId) ? turnosConfig[turnoId] : TURNOS_HORARIO[turnoId];
+        const horaInicio = turnoId === "unico" ? "" : (p?.horaInicio || cfg?.horaInicio || "");
+        const horaFin = turnoId === "unico" ? "" : (p?.horaFin || cfg?.horaFin || "");
+
+        if (!mapa.has(key)) {
+          const itemObj = {
+            id: nextItemId++,
+            nombre,
+            descripcion,
+            precioNum,
+            diferentePrecioPorTurno: false,
+            seleccionado: false,
+            esManual: false,
+            turnos: {}
+          };
+          mapa.set(key, itemObj);
+          resultado.push(itemObj);
+        }
+
+        const item = mapa.get(key);
+        item.turnos[turnoId] = { horaInicio, horaFin, precioNum };
+        // Si dos turnos tienen precios distintos, activar el flag para mostrarlos ambos
+        const preciosDistintos = new Set(Object.values(item.turnos).map((t) => t.precioNum));
+        if (preciosDistintos.size > 1) {
+          item.diferentePrecioPorTurno = true;
+        }
+      }
+
+      return resultado;
+    }
+
+    function renderCatalogoChips() {
+      const rubro = obtenerRubro(rubroSeleccionado);
       if (!rubro || !Array.isArray(rubro.catalogoPredefinido)) {
         bloqueCatalogo.classList.add("hidden");
         return;
       }
       bloqueCatalogo.classList.remove("hidden");
       catalogoChips.innerHTML = "";
-      const existentes = obtenerNombresProductosActuales();
+      const existentes = new Set(itemsEstado.map((it) => it.nombre.trim().toLowerCase()).filter(Boolean));
 
       rubro.catalogoPredefinido.forEach((item) => {
         const yaEsta = existentes.has(item.nombre.toLowerCase());
@@ -408,248 +922,493 @@
         btn.textContent = yaEsta ? `✓ ${item.nombre}` : `+ ${item.nombre}`;
         btn.addEventListener("click", () => {
           if (yaEsta) {
-            // Permitir agregar otro turno del mismo grado/curso con un clic
-            crearFilaProducto({ ...item }, false);
+            // Si ya existe, quitarlo para que sea toggle rápido y limpio
+            const idx = itemsEstado.findIndex((x) => x.nombre.trim().toLowerCase() === item.nombre.toLowerCase());
+            if (idx >= 0) itemsEstado.splice(idx, 1);
           } else {
-            crearFilaProducto({ ...item }, false);
+            agregarItemDesdePlantilla(item, false);
           }
-          renderCatalogoChips(rubroSeleccionado);
+          renderCatalogoChips();
+          renderTurnosGrid();
+          renderItemsEstado();
+          renderChecklist();
         });
         catalogoChips.appendChild(btn);
       });
     }
 
-    function seleccionarRubro(rubroId, aplicarDefaults = false) {
-      rubroSeleccionado = rubroId;
-      const rubro = obtenerRubro(rubroId);
-      if (aplicarDefaults && rubro) {
-        modulosActivos = rubro.modulos.filter((m) => m.default).map((m) => m.id);
-        // Cargar FAQs sugeridas si aún no hay ninguna
-        if (document.querySelectorAll(".faq-row").length === 0 && rubro.faqsSugeridas?.length) {
-          rubro.faqsSugeridas.forEach((f) => crearFilaFaq(f));
-        }
-        // Rellenar requisitos si estaba vacío
-        const reqEl = document.getElementById("requisitos");
-        if (!reqEl.value.trim() && rubro.requisitosDefault) {
-          reqEl.value = rubro.requisitosDefault;
-        }
+    document.getElementById("btnAgregarTodosCatalogo").addEventListener("click", () => {
+      const rubro = obtenerRubro(rubroSeleccionado);
+      if (!rubro?.catalogoPredefinido) return;
+      rubro.catalogoPredefinido.forEach((item) => agregarItemDesdePlantilla(item, true));
+      renderCatalogoChips();
+      renderTurnosGrid();
+      renderItemsEstado();
+      renderChecklist();
+    });
+
+    function agregarManual() {
+      agregarItemDesdePlantilla({ nombre: "", precio: 50000, turno: primerTurnoActivoId() }, false);
+      renderTurnosGrid();
+      renderItemsEstado();
+      renderChecklist();
+    }
+    document.getElementById("btnAddProductoManual").addEventListener("click", agregarManual);
+    document.getElementById("btnAddProductoManualAlt").addEventListener("click", agregarManual);
+
+    function renderBulkBar() {
+      if (itemsEstado.length < 2) {
+        bulkBar.classList.add("hidden");
+        return;
       }
-      renderRubrosGrid();
-      renderModulos(rubroId);
-      renderCatalogoChips(rubroId);
+      bulkBar.classList.remove("hidden");
+      bulkBar.innerHTML = "";
+      const seleccionados = itemsEstado.filter((it) => it.seleccionado);
+      const todosSel = seleccionados.length === itemsEstado.length;
+
+      const btnSelAll = document.createElement("button");
+      btnSelAll.type = "button";
+      btnSelAll.className = "catalog-chip";
+      btnSelAll.textContent = todosSel ? "Deseleccionar todos" : `Seleccionar todos (${itemsEstado.length})`;
+      btnSelAll.addEventListener("click", () => {
+        const nextVal = !todosSel;
+        itemsEstado.forEach((it) => (it.seleccionado = nextVal));
+        renderItemsEstado();
+      });
+      bulkBar.appendChild(btnSelAll);
+
+      if (seleccionados.length > 0) {
+        const lbl = document.createElement("span");
+        lbl.className = "small";
+        lbl.textContent = `${seleccionados.length} sel. → Asignar turno:`;
+        bulkBar.appendChild(lbl);
+
+        idsTurnosDisponiblesParaItem().forEach((tid) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "catalog-chip";
+          btn.textContent = TURNOS_HORARIO[tid].shortLabel;
+          btn.addEventListener("click", () => {
+            seleccionados.forEach((it) => {
+              const cfg = TURNOS_PRINCIPALES.includes(tid) ? turnosConfig[tid] : TURNOS_HORARIO[tid];
+              it.turnos = {
+                [tid]: {
+                  horaInicio: tid === "unico" ? "" : (cfg?.horaInicio || ""),
+                  horaFin: tid === "unico" ? "" : (cfg?.horaFin || ""),
+                  precioNum: it.precioNum
+                }
+              };
+            });
+            renderTurnosGrid();
+            renderItemsEstado();
+          });
+          bulkBar.appendChild(btn);
+        });
+      }
     }
 
-    function crearFilaProducto(item = {}, esManual = false) {
-      const numInicial = parsePrecioNumerico(item.precio ?? 50000);
-      const escala = escalaParaMonto(numInicial);
-      const turnoInicial = item.turno && TURNOS_HORARIO[item.turno]
-        ? item.turno
-        : (obtenerRubro(rubroSeleccionado)?.usaTurnoHorario ? "manana" : "unico");
-      const turnoDef = TURNOS_HORARIO[turnoInicial];
-      const horaIni = item.horaInicio ?? turnoDef.horaInicio;
-      const horaFin = item.horaFin ?? turnoDef.horaFin;
+    function renderItemsEstado() {
+      renderBulkBar();
+      renderAvisoTurnosDesactivados();
+      listaProductos.innerHTML = "";
 
-      const div = document.createElement("div");
-      div.className = "list-item prod-row";
-      div.dataset.nombre = item.nombre || "";
-
-      // Cabecera: si viene del catálogo, muestra etiqueta limpia sin obligar a escribir
-      const topRow = document.createElement("div");
-      topRow.className = "row-between";
-      topRow.style.marginBottom = "10px";
-
-      if (esManual || !item.nombre) {
-        const inputWrap = document.createElement("div");
-        inputWrap.className = "grid-2";
-        inputWrap.style.flex = "1";
-        inputWrap.innerHTML = `
-          <div><input type="text" class="p-nombre" placeholder="Nombre del ítem" /></div>
-          <div><input type="text" class="p-desc" placeholder="Detalle corto (opcional)" /></div>
-        `;
-        inputWrap.querySelector(".p-nombre").value = item.nombre || "";
-        inputWrap.querySelector(".p-desc").value = item.descripcion || "";
-        inputWrap.querySelector(".p-nombre").addEventListener("input", (e) => {
-          div.dataset.nombre = e.target.value.trim();
-        });
-        topRow.appendChild(inputWrap);
-      } else {
-        const titleWrap = document.createElement("div");
-        const title = document.createElement("div");
-        title.className = "item-title-pill";
-        title.textContent = item.nombre;
-        const hiddenDesc = document.createElement("input");
-        hiddenDesc.type = "hidden";
-        hiddenDesc.className = "p-desc";
-        hiddenDesc.value = item.descripcion || "";
-        const hiddenNombre = document.createElement("input");
-        hiddenNombre.type = "hidden";
-        hiddenNombre.className = "p-nombre";
-        hiddenNombre.value = item.nombre;
-        titleWrap.appendChild(title);
-        if (item.descripcion) {
-          const sub = document.createElement("span");
-          sub.className = "small";
-          sub.textContent = item.descripcion;
-          titleWrap.appendChild(sub);
-        }
-        titleWrap.appendChild(hiddenNombre);
-        titleWrap.appendChild(hiddenDesc);
-        topRow.appendChild(titleWrap);
+      if (itemsEstado.length === 0) {
+        const p = document.createElement("p");
+        p.className = "small";
+        p.style.margin = "4px 0 8px";
+        p.textContent = "Aún no agregaste ítems. Toca las opciones de arriba o pulsa 'Cargar sugeridos del rubro'.";
+        listaProductos.appendChild(p);
+        return;
       }
 
-      const btnDel = document.createElement("button");
-      btnDel.type = "button";
-      btnDel.className = "btn btn-danger btn-sm";
-      btnDel.textContent = "Quitar";
-      btnDel.addEventListener("click", () => {
-        div.remove();
-        renderCatalogoChips(rubroSeleccionado);
-      });
-      topRow.appendChild(btnDel);
-      div.appendChild(topRow);
+      const turnosDisponibles = idsTurnosDisponiblesParaItem();
 
-      // Selector de Turno + Horario desde/hasta (auto-rellenado y ajustable)
-      const timeRow = document.createElement("div");
-      timeRow.className = "time-row";
-      timeRow.style.marginBottom = "10px";
+      itemsEstado.forEach((item) => {
+        const escala = escalaParaMonto(item.precioNum);
+        const div = document.createElement("div");
+        div.className = "list-item";
 
-      const selTurno = document.createElement("select");
-      selTurno.className = "p-turno";
-      LISTA_TURNOS.forEach((tObj) => {
-        const op = document.createElement("option");
-        op.value = tObj.id;
-        op.textContent = tObj.label;
-        if (tObj.id === turnoInicial) op.selected = true;
-        selTurno.appendChild(op);
-      });
+        // Cabecera
+        const topRow = document.createElement("div");
+        topRow.className = "row-between";
+        topRow.style.marginBottom = "10px";
 
-      const hoursWrap = document.createElement("div");
-      hoursWrap.className = "time-row";
-      if (turnoInicial === "unico") hoursWrap.classList.add("hidden");
+        const leftWrap = document.createElement("div");
+        leftWrap.className = "row";
+        leftWrap.style.flex = "1";
 
-      const lblDesde = document.createElement("span");
-      lblDesde.className = "small";
-      lblDesde.textContent = "de";
-      const inpIni = document.createElement("input");
-      inpIni.type = "time";
-      inpIni.className = "p-hora-ini";
-      inpIni.value = horaIni;
-      const lblHasta = document.createElement("span");
-      lblHasta.className = "small";
-      lblHasta.textContent = "a";
-      const inpFin = document.createElement("input");
-      inpFin.type = "time";
-      inpFin.className = "p-hora-fin";
-      inpFin.value = horaFin;
-      hoursWrap.appendChild(lblDesde);
-      hoursWrap.appendChild(inpIni);
-      hoursWrap.appendChild(lblHasta);
-      hoursWrap.appendChild(inpFin);
+        if (itemsEstado.length >= 2) {
+          const cbSel = document.createElement("input");
+          cbSel.type = "checkbox";
+          cbSel.style.width = "auto";
+          cbSel.style.margin = "0";
+          cbSel.checked = Boolean(item.seleccionado);
+          cbSel.title = "Seleccionar para cambiar turno en lote";
+          cbSel.addEventListener("change", () => {
+            item.seleccionado = cbSel.checked;
+            renderBulkBar();
+          });
+          leftWrap.appendChild(cbSel);
+        }
 
-      selTurno.addEventListener("change", () => {
-        const t = TURNOS_HORARIO[selTurno.value];
-        if (!t || t.id === "unico") {
-          hoursWrap.classList.add("hidden");
-          inpIni.value = "";
-          inpFin.value = "";
+        if (item.esManual || !item.nombre) {
+          const inputWrap = document.createElement("div");
+          inputWrap.className = "grid-2";
+          inputWrap.style.flex = "1";
+          const inpN = document.createElement("input");
+          inpN.type = "text";
+          inpN.placeholder = "Nombre (ej: 1° grado, Inglés, Consulta)";
+          inpN.value = item.nombre;
+          inpN.addEventListener("input", () => {
+            item.nombre = inpN.value;
+            renderChecklist();
+          });
+          const inpD = document.createElement("input");
+          inpD.type = "text";
+          inpD.placeholder = "Detalle corto (opcional)";
+          inpD.value = item.descripcion;
+          inpD.addEventListener("input", () => {
+            item.descripcion = inpD.value;
+          });
+          inputWrap.appendChild(inpN);
+          inputWrap.appendChild(inpD);
+          leftWrap.appendChild(inputWrap);
         } else {
-          hoursWrap.classList.remove("hidden");
-          inpIni.value = t.horaInicio;
-          inpFin.value = t.horaFin;
+          const titleWrap = document.createElement("div");
+          const title = document.createElement("span");
+          title.className = "item-title-pill";
+          title.textContent = item.nombre;
+          titleWrap.appendChild(title);
+          if (item.descripcion) {
+            const sub = document.createElement("span");
+            sub.className = "small";
+            sub.style.marginLeft = "8px";
+            sub.textContent = item.descripcion;
+            titleWrap.appendChild(sub);
+          }
+          leftWrap.appendChild(titleWrap);
         }
-      });
 
-      timeRow.appendChild(selTurno);
-      timeRow.appendChild(hoursWrap);
-      div.appendChild(timeRow);
+        const btnDel = document.createElement("button");
+        btnDel.type = "button";
+        btnDel.className = "btn btn-danger btn-sm";
+        btnDel.textContent = "Quitar";
+        btnDel.addEventListener("click", () => {
+          itemsEstado = itemsEstado.filter((x) => x.id !== item.id);
+          renderCatalogoChips();
+          renderTurnosGrid();
+          renderItemsEstado();
+          renderChecklist();
+        });
 
-      // Barra deslizante Gs (tipo volumen)
-      const gsBox = document.createElement("div");
-      gsBox.className = "gs-box";
+        topRow.appendChild(leftWrap);
+        topRow.appendChild(btnDel);
+        div.appendChild(topRow);
 
-      const gsTop = document.createElement("div");
-      gsTop.className = "gs-top";
-      const lblGs = document.createElement("span");
-      lblGs.className = "small";
-      lblGs.textContent = "Gs";
-      const badgeGs = document.createElement("span");
-      badgeGs.className = "gs-badge";
-      badgeGs.textContent = numInicial > 0 ? formatearGs(numInicial) : "0 Gs";
-      gsTop.appendChild(lblGs);
-      gsTop.appendChild(badgeGs);
+        // Pills multi-turno (solo turnos activos + Todo el día + Sin horario fijo)
+        const turnosBar = document.createElement("div");
+        turnosBar.className = "item-turnos-bar";
+        const lblT = document.createElement("span");
+        lblT.className = "small";
+        lblT.textContent = "Turnos:";
+        turnosBar.appendChild(lblT);
 
-      const slider = document.createElement("input");
-      slider.type = "range";
-      slider.className = "gs-slider";
-      slider.min = "0";
-      slider.max = String(escala.max);
-      slider.step = String(escala.step);
-      slider.value = String(numInicial);
+        // Si el ítem tenía un turno que ahora está desactivado, mostrarlo con aviso para poder quitarlo
+        const turnosAMostrar = [...turnosDisponibles];
+        Object.keys(item.turnos).forEach((tid) => {
+          if (!turnosAMostrar.includes(tid)) turnosAMostrar.push(tid);
+        });
 
-      const controls = document.createElement("div");
-      controls.className = "gs-controls";
+        turnosAMostrar.forEach((tid) => {
+          const activoEnItem = Boolean(item.turnos[tid]);
+          const esTurnoDeshabilitado = TURNOS_PRINCIPALES.includes(tid) && !turnosConfig[tid]?.activo;
+          const pill = document.createElement("button");
+          pill.type = "button";
+          pill.className = "turno-pill" + (activoEnItem ? (esTurnoDeshabilitado ? " disabled-warn" : " selected") : "");
+          pill.textContent = esTurnoDeshabilitado
+            ? `⚠ ${TURNOS_HORARIO[tid].shortLabel} (desactivado)`
+            : `${activoEnItem ? "✓ " : ""}${TURNOS_HORARIO[tid].shortLabel}`;
+          pill.addEventListener("click", () => {
+            if (item.turnos[tid]) {
+              // No dejar vacío: al menos 1 turno
+              if (Object.keys(item.turnos).length === 1) return;
+              delete item.turnos[tid];
+            } else {
+              // Si se marca "unico" o "completo", reemplaza; si es principal, se puede combinar (Mañana + Tarde!)
+              if (tid === "unico" || tid === "completo") {
+                item.turnos = {
+                  [tid]: {
+                    horaInicio: tid === "unico" ? "" : TURNOS_HORARIO.completo.horaInicio,
+                    horaFin: tid === "unico" ? "" : TURNOS_HORARIO.completo.horaFin,
+                    precioNum: item.precioNum
+                  }
+                };
+              } else {
+                delete item.turnos.unico;
+                delete item.turnos.completo;
+                item.turnos[tid] = {
+                  horaInicio: turnosConfig[tid]?.horaInicio || TURNOS_HORARIO[tid].horaInicio,
+                  horaFin: turnosConfig[tid]?.horaFin || TURNOS_HORARIO[tid].horaFin,
+                  precioNum: item.precioNum
+                };
+              }
+            }
+            renderTurnosGrid();
+            renderItemsEstado();
+          });
+          turnosBar.appendChild(pill);
+        });
+        div.appendChild(turnosBar);
 
-      const numInput = document.createElement("input");
-      numInput.type = "number";
-      numInput.className = "p-precio";
-      numInput.min = "0";
-      numInput.step = "1000";
-      numInput.placeholder = "Gs";
-      numInput.value = numInicial > 0 ? String(numInicial) : "";
+        // Horarios editables por cada turno asignado (excepto "unico")
+        const turnosConHorario = Object.keys(item.turnos).filter((tid) => tid !== "unico");
+        if (turnosConHorario.length > 0) {
+          const schedBox = document.createElement("div");
+          schedBox.className = "item-shift-schedules";
 
-      const selEscala = document.createElement("select");
-      [
-        { max: 500000, step: 5000, label: "Hasta 500.000 Gs" },
-        { max: 2000000, step: 25000, label: "Hasta 2.000.000 Gs" },
-        { max: 10000000, step: 100000, label: "Hasta 10.000.000 Gs" },
-        { max: 500000000, step: 1000000, label: "Hasta 500.000.000 Gs" }
-      ].forEach((op) => {
-        const option = document.createElement("option");
-        option.value = `${op.max}:${op.step}`;
-        option.textContent = op.label;
-        if (op.max === escala.max) option.selected = true;
-        selEscala.appendChild(option);
-      });
+          turnosConHorario.forEach((tid) => {
+            const st = item.turnos[tid];
+            const row = document.createElement("div");
+            row.className = "shift-sched-row";
 
-      const actualizarTexto = (n) => {
-        badgeGs.textContent = n > 0 ? formatearGs(n) : "0 Gs";
-      };
+            const lbl = document.createElement("span");
+            lbl.className = "shift-sched-label";
+            lbl.textContent = TURNOS_HORARIO[tid].label;
 
-      slider.addEventListener("input", () => {
-        const n = Number(slider.value) || 0;
-        numInput.value = String(n);
-        actualizarTexto(n);
-      });
+            const inpIni = document.createElement("input");
+            inpIni.type = "time";
+            inpIni.value = st.horaInicio || "";
+            inpIni.addEventListener("input", () => {
+              st.horaInicio = inpIni.value;
+            });
 
-      numInput.addEventListener("input", () => {
-        const n = Math.max(0, Number(numInput.value) || 0);
-        if (n > Number(slider.max)) {
-          const nueva = escalaParaMonto(n);
-          slider.max = String(nueva.max);
-          slider.step = String(nueva.step);
-          selEscala.value = `${nueva.max}:${nueva.step}`;
+            const aTxt = document.createElement("span");
+            aTxt.className = "small";
+            aTxt.textContent = "a";
+
+            const inpFin = document.createElement("input");
+            inpFin.type = "time";
+            inpFin.value = st.horaFin || "";
+            inpFin.addEventListener("input", () => {
+              st.horaFin = inpFin.value;
+            });
+
+            row.appendChild(lbl);
+            row.appendChild(inpIni);
+            row.appendChild(aTxt);
+            row.appendChild(inpFin);
+
+            if (item.diferentePrecioPorTurno && turnosConHorario.length > 1) {
+              const lblP = document.createElement("span");
+              lblP.className = "small";
+              lblP.textContent = "Gs:";
+              const inpP = document.createElement("input");
+              inpP.type = "number";
+              inpP.min = "0";
+              inpP.step = "5000";
+              inpP.value = st.precioNum > 0 ? String(st.precioNum) : "";
+              inpP.addEventListener("input", () => {
+                st.precioNum = Math.max(0, Number(inpP.value) || 0);
+              });
+              row.appendChild(lblP);
+              row.appendChild(inpP);
+            }
+
+            schedBox.appendChild(row);
+          });
+
+          if (turnosConHorario.length > 1) {
+            const toggleDiff = document.createElement("label");
+            toggleDiff.className = "small";
+            toggleDiff.style.display = "inline-flex";
+            toggleDiff.style.alignItems = "center";
+            toggleDiff.style.gap = "6px";
+            toggleDiff.style.margin = "2px 0 0";
+            toggleDiff.style.cursor = "pointer";
+            const cbDiff = document.createElement("input");
+            cbDiff.type = "checkbox";
+            cbDiff.style.width = "auto";
+            cbDiff.style.margin = "0";
+            cbDiff.checked = Boolean(item.diferentePrecioPorTurno);
+            cbDiff.addEventListener("change", () => {
+              item.diferentePrecioPorTurno = cbDiff.checked;
+              if (!cbDiff.checked) {
+                Object.values(item.turnos).forEach((st) => (st.precioNum = item.precioNum));
+              }
+              renderItemsEstado();
+            });
+            toggleDiff.appendChild(cbDiff);
+            toggleDiff.appendChild(document.createTextNode("Precio diferente por turno"));
+            schedBox.appendChild(toggleDiff);
+          }
+
+          div.appendChild(schedBox);
         }
-        slider.value = String(Math.min(n, Number(slider.max)));
-        actualizarTexto(n);
+
+        // Barra deslizante Gs (precio base)
+        if (!item.diferentePrecioPorTurno || Object.keys(item.turnos).length <= 1) {
+          const gsBox = document.createElement("div");
+          gsBox.className = "gs-box";
+
+          const gsTop = document.createElement("div");
+          gsTop.className = "gs-top";
+          const lblGs = document.createElement("span");
+          lblGs.className = "small";
+          lblGs.textContent = "Precio (Gs)";
+          const badgeGs = document.createElement("span");
+          badgeGs.className = "gs-badge";
+          badgeGs.textContent = item.precioNum > 0 ? formatearGs(item.precioNum) : "0 Gs";
+          gsTop.appendChild(lblGs);
+          gsTop.appendChild(badgeGs);
+
+          const slider = document.createElement("input");
+          slider.type = "range";
+          slider.className = "gs-slider";
+          slider.min = "0";
+          slider.max = String(escala.max);
+          slider.step = String(escala.step);
+          slider.value = String(item.precioNum);
+
+          const controls = document.createElement("div");
+          controls.className = "gs-controls";
+
+          const numInput = document.createElement("input");
+          numInput.type = "number";
+          numInput.min = "0";
+          numInput.step = "1000";
+          numInput.placeholder = "Gs";
+          numInput.value = item.precioNum > 0 ? String(item.precioNum) : "";
+
+          const selEscala = document.createElement("select");
+          [
+            { max: 500000, step: 5000, label: "Hasta 500.000 Gs" },
+            { max: 2000000, step: 25000, label: "Hasta 2.000.000 Gs" },
+            { max: 10000000, step: 100000, label: "Hasta 10.000.000 Gs" },
+            { max: 500000000, step: 1000000, label: "Hasta 500.000.000 Gs" }
+          ].forEach((op) => {
+            const option = document.createElement("option");
+            option.value = `${op.max}:${op.step}`;
+            option.textContent = op.label;
+            if (op.max === escala.max) option.selected = true;
+            selEscala.appendChild(option);
+          });
+
+          const syncPrecio = (n) => {
+            item.precioNum = n;
+            Object.values(item.turnos).forEach((st) => (st.precioNum = n));
+            badgeGs.textContent = n > 0 ? formatearGs(n) : "0 Gs";
+          };
+
+          slider.addEventListener("input", () => {
+            const n = Number(slider.value) || 0;
+            numInput.value = String(n);
+            syncPrecio(n);
+          });
+
+          numInput.addEventListener("input", () => {
+            const n = Math.max(0, Number(numInput.value) || 0);
+            if (n > Number(slider.max)) {
+              const nueva = escalaParaMonto(n);
+              slider.max = String(nueva.max);
+              slider.step = String(nueva.step);
+              selEscala.value = `${nueva.max}:${nueva.step}`;
+            }
+            slider.value = String(Math.min(n, Number(slider.max)));
+            syncPrecio(n);
+          });
+
+          selEscala.addEventListener("change", () => {
+            const [max, step] = selEscala.value.split(":").map(Number);
+            slider.max = String(max);
+            slider.step = String(step);
+            if (Number(slider.value) > max) slider.value = String(max);
+            syncPrecio(Number(slider.value) || 0);
+          });
+
+          controls.appendChild(numInput);
+          controls.appendChild(selEscala);
+          gsBox.appendChild(gsTop);
+          gsBox.appendChild(slider);
+          gsBox.appendChild(controls);
+          div.appendChild(gsBox);
+        }
+
+        listaProductos.appendChild(div);
       });
+    }
 
-      selEscala.addEventListener("change", () => {
-        const [max, step] = selEscala.value.split(":").map(Number);
-        slider.max = String(max);
-        slider.step = String(step);
-        if (Number(slider.value) > max) slider.value = String(max);
-        actualizarTexto(Number(slider.value) || 0);
+    // ---------------------------------------------------------
+    // PASO 5: CHIPS MULTI-SELECT (PAGOS, MODALIDAD, REQUISITOS, DERIVAR)
+    // ---------------------------------------------------------
+    function renderChipsMulti(containerId, opciones, setActivo, onChangeExtra) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = "";
+      opciones.forEach((op) => {
+        const val = typeof op === "string" ? op : op.id;
+        const labelTxt = typeof op === "string" ? op : op.label;
+        const activo = setActivo.has(val);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "mod-chip" + (activo ? " active" : "");
+        btn.textContent = `${activo ? "✓ " : "+ "}${labelTxt}`;
+        btn.addEventListener("click", () => {
+          if (setActivo.has(val)) setActivo.delete(val);
+          else setActivo.add(val);
+          renderChipsMulti(containerId, opciones, setActivo, onChangeExtra);
+          if (onChangeExtra) onChangeExtra();
+          renderChecklist();
+        });
+        el.appendChild(btn);
       });
+    }
 
-      controls.appendChild(numInput);
-      controls.appendChild(selEscala);
+    function renderOpcionesRapidas() {
+      const rubro = obtenerRubro(rubroSeleccionado);
+      renderChipsMulti("pagosChips", OPCIONES_PAGO, pagosSel);
+      renderChipsMulti(
+        "modalidadChips",
+        rubro?.opcionesModalidad || OPCIONES_MODALIDAD_DEFAULT,
+        modalidadSel
+      );
+      renderChipsMulti(
+        "requisitosChips",
+        rubro?.opcionesRequisitos || ["CI vigente", "Comprobante de pago", "Nombre completo"],
+        requisitosSel
+      );
+      const derivarOpts = rubro?.opcionesDerivar
+        ? rubro.opcionesDerivar.map((id) => ({ id, label: id.charAt(0).toUpperCase() + id.slice(1) }))
+        : OPCIONES_DERIVAR;
+      renderChipsMulti("derivarChips", derivarOpts, derivarSel);
+    }
 
-      gsBox.appendChild(gsTop);
-      gsBox.appendChild(slider);
-      gsBox.appendChild(controls);
-      div.appendChild(gsBox);
+    // ---------------------------------------------------------
+    // PASO 6: FAQs RÁPIDAS Y PERSONALIZADAS
+    // ---------------------------------------------------------
+    function renderFaqsRapidas() {
+      const rubro = obtenerRubro(rubroSeleccionado);
+      const lista = [...(rubro?.faqsSugeridas || []), ...(rubro?.faqsRapidas || [])];
+      if (lista.length === 0) {
+        bloqueFaqsRapidas.classList.add("hidden");
+        return;
+      }
+      bloqueFaqsRapidas.classList.remove("hidden");
+      faqsRapidasChips.innerHTML = "";
+      const existentes = new Set(
+        [...document.querySelectorAll(".f-pregunta")].map((i) => i.value.trim().toLowerCase()).filter(Boolean)
+      );
 
-      listaProductos.appendChild(div);
+      lista.forEach((faq) => {
+        const ya = existentes.has(faq.pregunta.trim().toLowerCase());
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "catalog-chip" + (ya ? " added" : "");
+        btn.textContent = ya ? `✓ ${faq.pregunta}` : `+ ${faq.pregunta}`;
+        btn.addEventListener("click", () => {
+          if (!ya) crearFilaFaq(faq);
+          renderFaqsRapidas();
+        });
+        faqsRapidasChips.appendChild(btn);
+      });
     }
 
     function crearFilaFaq(item = { keywords: "", pregunta: "", respuesta: "" }) {
@@ -668,42 +1427,172 @@
         </div>
         <div class="field" style="margin-bottom:6px;">
           <label>Respuesta exacta</label>
-          <textarea class="f-respuesta" style="min-height:60px;" placeholder="Ej: Sí, emitimos factura."></textarea>
+          <textarea class="f-respuesta" style="min-height:58px;" placeholder="Ej: Sí, emitimos factura."></textarea>
         </div>
         <button type="button" class="btn btn-danger btn-sm btn-del">Quitar</button>
       `;
       div.querySelector(".f-pregunta").value = item.pregunta || "";
       div.querySelector(".f-keywords").value = item.keywords || "";
       div.querySelector(".f-respuesta").value = item.respuesta || "";
-      div.querySelector(".btn-del").addEventListener("click", () => div.remove());
+      div.querySelector(".btn-del").addEventListener("click", () => {
+        div.remove();
+        renderFaqsRapidas();
+      });
       listaFaqs.appendChild(div);
     }
 
-    document.getElementById("btnAddProductoManual").addEventListener("click", () => {
-      crearFilaProducto({ nombre: "", precio: 50000, turno: "unico" }, true);
-    });
     document.getElementById("btnAddFaq").addEventListener("click", () => crearFilaFaq());
 
+    // Actualizar checklist al escribir en campos clave
+    ["nombre", "ciudad", "direccion", "mapsUrl", "mediosPagoExtra", "requisitosExtra"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", renderChecklist);
+    });
+
+    // ---------------------------------------------------------
+    // TABS Y SIMULADOR EN VIVO
+    // ---------------------------------------------------------
+    function cambiarTab(tab) {
+      document.querySelectorAll(".tab[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+      document.getElementById("vistaCuestionario").classList.toggle("hidden", tab !== "cuestionario");
+      document.getElementById("vistaSimulador").classList.toggle("hidden", tab !== "simulador");
+      document.getElementById("vistaMejorar").classList.toggle("hidden", tab !== "mejorar");
+      document.getElementById("vistaLeads").classList.toggle("hidden", tab !== "leads");
+      if (tab === "simulador") renderSimQuickChips();
+    }
+
     document.querySelectorAll(".tab[data-tab]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab[data-tab]").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        const tab = btn.dataset.tab;
-        document.getElementById("vistaCuestionario").classList.toggle("hidden", tab !== "cuestionario");
-        document.getElementById("vistaLeads").classList.toggle("hidden", tab !== "leads");
+      btn.addEventListener("click", () => cambiarTab(btn.dataset.tab));
+    });
+    document.getElementById("btnIrSimulador").addEventListener("click", () => {
+      cambiarTab("simulador");
+      window.scrollTo({ top: 180, behavior: "smooth" });
+    });
+
+    function agregarMensajeSim(rol, texto, meta = "") {
+      const box = document.getElementById("simMessages");
+      const div = document.createElement("div");
+      div.className = `sim-msg ${rol}`;
+      div.textContent = texto;
+      if (meta) {
+        const m = document.createElement("div");
+        m.className = "sim-msg-meta";
+        m.textContent = meta;
+        div.appendChild(m);
+      }
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function enviarPruebaSim(texto, tipoMensaje = "") {
+      const limpio = (texto || "").trim();
+      if (!limpio && !tipoMensaje) return;
+      const etiquetaUser = limpio || ({
+        audio: "[🎤 Nota de voz]",
+        imagen: "[📷 Imagen / posible comprobante]",
+        documento: "[📄 Documento]",
+        ubicacion_pin: "[📍 Ubicación en mapa]",
+        sticker: "[Sticker]"
+      }[tipoMensaje] || "[Mensaje multimedia]");
+      agregarMensajeSim("user", etiquetaUser);
+      const negocioActual = leerFormulario();
+      const res = responderPorNegocio(negocioActual, limpio, { ...simContexto, tipoMensaje });
+      if (res?.texto) {
+        simContexto = {
+          ultimoTema: res.tema,
+          ultimaRespuesta: res.texto,
+          historialRespuestas: Array.isArray(res.historialRespuestas)
+            ? res.historialRespuestas.slice(-8)
+            : [res.texto],
+          categoria: res.categoria,
+          nombreCliente: res.nombreExtraido || simContexto.nombreCliente || "",
+          esperandoNombre: Boolean(res.esperandoNombre),
+          pasoFlujo: res.pasoFlujo || "",
+          ultimoProducto: res.ultimoProducto || simContexto.ultimoProducto || "",
+          mensajesDesdeNombre: Number(res.mensajesDesdeNombre || 0)
+        };
+        const metaExtra = res.guardarParaAprendizaje ? " • Se guardaría en 'Mejorar IA'" : "";
+        agregarMensajeSim("bot", res.texto, `Tema: ${res.tema} • Categoría: ${res.categoria || "Interesado"}${metaExtra}`);
+      } else {
+        agregarMensajeSim("bot", "(Sin respuesta)", "Sin coincidencia");
+      }
+    }
+
+    function renderSimQuickChips() {
+      const el = document.getElementById("simQuickChips");
+      el.innerHTML = "";
+      const primerItem = itemsEstado.find((it) => it.nombre.trim())?.nombre || "";
+      const preguntas = [
+        { label: "Hola", text: "Hola" },
+        { label: "¿Qué turnos?", text: "¿Qué turnos tienen?" },
+        { label: "¿Turno noche?", text: "¿Tienen turno noche?" },
+        { label: "¿Turno tarde?", text: "¿Tienen turno tarde?" },
+        ...(primerItem ? [
+          { label: `¿Precio ${primerItem}?`, text: `¿Cuánto sale ${primerItem}?` },
+          { label: `Horario ${primerItem}`, text: `Horario de ${primerItem}` }
+        ] : []),
+        { label: "Mi hija tiene 4 años", text: "Mi hija tiene 4 años" },
+        { label: "Consulto con mi esposo", text: "Voy a consultar con mi esposo" },
+        { label: "¿Hacen descuento?", text: "¿Hacen descuento?" },
+        { label: "Qué tiene que ver eso", text: "Qué tiene que ver eso" },
+        { label: "Precios", text: "Precios" },
+        { label: "Pagos", text: "Medios de pago" },
+        { label: "🎤 Audio", text: "", tipo: "audio" },
+        { label: "📷 Foto / Comprobante", text: "", tipo: "imagen" }
+      ];
+      preguntas.forEach((p) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "catalog-chip";
+        btn.textContent = p.label;
+        btn.addEventListener("click", () => enviarPruebaSim(p.text, p.tipo || ""));
+        el.appendChild(btn);
       });
+    }
+
+    function resetSim() {
+      simContexto = {};
+      document.getElementById("simMessages").innerHTML = "";
+      agregarMensajeSim("bot", "Simulador listo. Escribe cualquier pregunta o toca los botones de arriba para verificar cómo respondería tu asistente en WhatsApp.");
+    }
+
+    document.getElementById("btnSimReset").addEventListener("click", resetSim);
+    document.getElementById("simForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("simInput");
+      enviarPruebaSim(inp.value);
+      inp.value = "";
     });
 
-    document.getElementById("btnLogout").addEventListener("click", async () => {
-      await signOut(auth);
-      window.location.href = "/index.html";
-    });
+    // ---------------------------------------------------------
+    // LEER Y RELLENAR FORMULARIO (COMPATIBLE CON NEGOCIOS VIEJOS)
+    // ---------------------------------------------------------
+    function construirTextoCombinado(setVals, extraTxt, separador = ", ") {
+      const partes = [...setVals];
+      const extra = (extraTxt || "").trim();
+      if (extra) partes.push(extra);
+      return partes.join(separador);
+    }
 
-    document.getElementById("btnCopiarQR").addEventListener("click", async () => {
-      const url = document.getElementById("inputQrLink").value;
-      await navigator.clipboard.writeText(url);
-      mostrarAlerta("Enlace QR copiado al portapapeles.", "ok");
-    });
+    function hidratarMulti(savedArray, savedText, catalogoOpciones, setDestino, extraInputId) {
+      setDestino.clear();
+      if (Array.isArray(savedArray) && savedArray.length > 0) {
+        savedArray.forEach((v) => setDestino.add(v));
+        document.getElementById(extraInputId).value = savedText || "";
+        return;
+      }
+      // Compatibilidad con negocios viejos que solo guardaron texto libre
+      const texto = (savedText || "").trim();
+      if (!texto) {
+        document.getElementById(extraInputId).value = "";
+        return;
+      }
+      const normTxt = texto.toLowerCase();
+      catalogoOpciones.forEach((op) => {
+        const val = typeof op === "string" ? op : op.id;
+        if (normTxt.includes(val.toLowerCase())) setDestino.add(val);
+      });
+      document.getElementById(extraInputId).value = texto;
+    }
 
     function rellenarFormulario(data) {
       if (data.rubroId && obtenerRubro(data.rubroId)) {
@@ -718,8 +1607,9 @@
         else if (/(instituto|curso)/.test(rTxt)) rubroSeleccionado = "instituto";
         else if (/(escuela|colegio|educat)/.test(rTxt)) rubroSeleccionado = "escuela";
         else if (/(clinica|consultorio|odonto|lab)/.test(rTxt)) rubroSeleccionado = "clinica";
-        if (rubroSeleccionado && RUBROS[rubroSeleccionado]) {
-          modulosActivos = RUBROS[rubroSeleccionado].modulos.filter((m) => m.default).map((m) => m.id);
+        const r = obtenerRubro(rubroSeleccionado);
+        if (r) {
+          modulosActivos = r.modulos.filter((m) => m.default).map((m) => m.id);
         }
       }
 
@@ -729,37 +1619,37 @@
       document.getElementById("direccion").value = data.direccion || "";
       document.getElementById("mapsUrl").value = data.mapsUrl || "";
       document.getElementById("descripcion").value = data.descripcion || "";
-      document.getElementById("mediosPago").value = data.mediosPago || "";
-      document.getElementById("envios").value = data.envios || "";
-      document.getElementById("requisitos").value = data.requisitos || "";
       document.getElementById("reglas").value = data.reglas || "";
       document.getElementById("tono").value = data.tono || "cercano";
-      document.getElementById("palabrasDerivar").value = data.palabrasDerivar || "";
       document.getElementById("mensajeBienvenida").value = data.mensajeBienvenida || "";
       document.getElementById("mensajeFallback").value = data.mensajeFallback || "";
 
-      // Horario general con selectores de hora
-      if (data.horaGeneralInicio) horaGeneralInicio.value = data.horaGeneralInicio;
-      if (data.horaGeneralFin) horaGeneralFin.value = data.horaGeneralFin;
-      if (!data.horaGeneralInicio && data.horarios) {
-        const match = data.horarios.match(/(\d{2}:\d{2})\s*a\s*(\d{2}:\d{2})/);
-        if (match) {
-          horaGeneralInicio.value = match[1];
-          horaGeneralFin.value = match[2];
-        }
-      }
-      actualizarPreviewHorario();
+      // Turnos (compatibilidad con negocios antiguos sin turnosConfig)
+      turnosConfig = obtenerTurnosConfig({ ...data, rubroId: rubroSeleccionado });
 
+      // Días hábiles
       const dias = Array.isArray(data.diasHabiles) ? data.diasHabiles : [];
       document.querySelectorAll("#diasCheckboxes input[type=checkbox]").forEach((cb) => {
         cb.checked = dias.includes(cb.value);
       });
 
-      listaProductos.innerHTML = "";
-      if (Array.isArray(data.productos) && data.productos.length > 0) {
-        data.productos.forEach((p) => crearFilaProducto(p, false));
-      }
+      // Productos agrupados por nombre para mostrar multi-turno en una sola tarjeta
+      itemsEstado = agruparProductosGuardados(data.productos || []);
 
+      // Opciones multi-select
+      const rubro = obtenerRubro(rubroSeleccionado);
+      hidratarMulti(data.mediosPagoSel, data.mediosPagoExtra ?? data.mediosPago, OPCIONES_PAGO, pagosSel, "mediosPagoExtra");
+      hidratarMulti(data.modalidadSel, data.enviosExtra ?? data.envios, rubro?.opcionesModalidad || OPCIONES_MODALIDAD_DEFAULT, modalidadSel, "enviosExtra");
+      hidratarMulti(data.requisitosSel, data.requisitosExtra ?? data.requisitos, rubro?.opcionesRequisitos || [], requisitosSel, "requisitosExtra");
+      hidratarMulti(
+        data.derivarSel,
+        data.derivarExtra ?? data.palabrasDerivar,
+        rubro?.opcionesDerivar || OPCIONES_DERIVAR.map((d) => d.id),
+        derivarSel,
+        "derivarExtra"
+      );
+
+      // FAQs
       listaFaqs.innerHTML = "";
       if (Array.isArray(data.faqs) && data.faqs.length > 0) {
         data.faqs.forEach((f) => crearFilaFaq(f));
@@ -767,11 +1657,122 @@
 
       renderRubrosGrid();
       renderModulos(rubroSeleccionado);
-      renderCatalogoChips(rubroSeleccionado);
+      renderTurnosGrid();
+      renderCatalogoChips();
+      renderItemsEstado();
+      renderOpcionesRapidas();
+      renderFaqsRapidas();
+      renderChecklist();
+    }
+
+    function leerFormulario() {
+      // Aplanar ítems multi-turno a registros planos en productos[] (100% compatible con Firestore y admin.html)
+      const productos = [];
+      for (const item of itemsEstado) {
+        const nombre = (item.nombre || "").trim();
+        if (!nombre) continue;
+        const descripcion = (item.descripcion || "").trim();
+        const entradasTurno = Object.entries(item.turnos || {});
+        if (entradasTurno.length === 0) continue;
+
+        for (const [turnoId, st] of entradasTurno) {
+          const pNum = item.diferentePrecioPorTurno ? (st.precioNum || item.precioNum) : item.precioNum;
+          const esUnico = turnoId === "unico";
+          productos.push({
+            nombre,
+            precio: pNum > 0 ? formatearGs(pNum) : "",
+            descripcion,
+            turno: turnoId,
+            horaInicio: esUnico ? "" : (st.horaInicio || ""),
+            horaFin: esUnico ? "" : (st.horaFin || "")
+          });
+        }
+      }
+
+      const faqs = [...document.querySelectorAll(".faq-row")]
+        .map((row) => ({
+          pregunta: row.querySelector(".f-pregunta").value.trim(),
+          keywords: row.querySelector(".f-keywords").value.trim(),
+          respuesta: row.querySelector(".f-respuesta").value.trim()
+        }))
+        .filter((f) => f.respuesta && (f.pregunta || f.keywords));
+
+      const diasHabiles = [...document.querySelectorAll("#diasCheckboxes input[type=checkbox]:checked")]
+        .map((cb) => cb.value);
+
+      // Generar resumen legible de horarios desde los turnos activos
+      const activosIds = obtenerTurnosActivosIds();
+      const horarios = activosIds
+        .map((id) => {
+          const cfg = turnosConfig[id];
+          const lbl = TURNOS_HORARIO[id].label;
+          return cfg.horaInicio && cfg.horaFin ? `${lbl}: ${cfg.horaInicio} a ${cfg.horaFin} hs` : lbl;
+        })
+        .join(" | ");
+
+      const mediosPagoExtra = document.getElementById("mediosPagoExtra").value.trim();
+      const enviosExtra = document.getElementById("enviosExtra").value.trim();
+      const requisitosExtra = document.getElementById("requisitosExtra").value.trim();
+      const derivarExtra = document.getElementById("derivarExtra").value.trim();
+
+      const mediosPago = construirTextoCombinado(pagosSel, mediosPagoExtra, " | ");
+      const envios = construirTextoCombinado(modalidadSel, enviosExtra, ". ");
+      const requisitos = construirTextoCombinado(requisitosSel, requisitosExtra, ". ");
+      const palabrasDerivar = construirTextoCombinado(derivarSel, derivarExtra, ", ");
+
+      const rubroNombre = obtenerRubro(rubroSeleccionado)?.nombre || "Comercio general";
+
+      return {
+        rubroId: rubroSeleccionado,
+        rubro: rubroNombre,
+        modulosActivos,
+        nombre: document.getElementById("nombre").value.trim(),
+        ciudad: document.getElementById("ciudad").value.trim(),
+        telefonoContacto: document.getElementById("telefonoContacto").value.trim(),
+        direccion: document.getElementById("direccion").value.trim(),
+        mapsUrl: document.getElementById("mapsUrl").value.trim(),
+        descripcion: document.getElementById("descripcion").value.trim(),
+        productos,
+        diasHabiles,
+        turnosConfig: {
+          manana: { ...turnosConfig.manana },
+          tarde: { ...turnosConfig.tarde },
+          noche: { ...turnosConfig.noche }
+        },
+        horaGeneralInicio: activosIds.length ? turnosConfig[activosIds[0]].horaInicio : "",
+        horaGeneralFin: activosIds.length ? turnosConfig[activosIds[activosIds.length - 1]].horaFin : "",
+        horarios,
+        mediosPagoSel: [...pagosSel],
+        mediosPagoExtra,
+        mediosPago,
+        modalidadSel: [...modalidadSel],
+        enviosExtra,
+        envios,
+        requisitosSel: [...requisitosSel],
+        requisitosExtra,
+        requisitos,
+        derivarSel: [...derivarSel],
+        derivarExtra,
+        palabrasDerivar,
+        reglas: document.getElementById("reglas").value.trim(),
+        faqs,
+        tono: document.getElementById("tono").value,
+        mensajeBienvenida: document.getElementById("mensajeBienvenida").value.trim(),
+        mensajeFallback: document.getElementById("mensajeFallback").value.trim(),
+        updatedAt: serverTimestamp()
+      };
     }
 
     function actualizarResumenEstado(data) {
-      document.getElementById("tituloNegocio").textContent = data.nombre || "Configura tu negocio";
+      const nombreNegocio = data.nombre || "Configura tu negocio";
+      document.getElementById("tituloNegocio").textContent = nombreNegocio;
+      const simTitulo = document.getElementById("simTituloNegocio");
+      const simAvatar = document.getElementById("simAvatar");
+      if (simTitulo) simTitulo.textContent = data.nombre || "Asistente Virtual";
+      if (simAvatar) {
+        const ini = (data.nombre || "IA").trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() || "").join("") || "IA";
+        simAvatar.textContent = ini;
+      }
 
       const badgeActivo = document.getElementById("badgeActivo");
       if (data.activo) {
@@ -811,69 +1812,6 @@
       }
     }
 
-    function leerFormulario() {
-      const productos = [...document.querySelectorAll(".prod-row")]
-        .map((row) => {
-          const num = parsePrecioNumerico(row.querySelector(".p-precio").value);
-          const turno = row.querySelector(".p-turno")?.value || "unico";
-          const horaInicio = turno !== "unico" ? (row.querySelector(".p-hora-ini")?.value || "") : "";
-          const horaFin = turno !== "unico" ? (row.querySelector(".p-hora-fin")?.value || "") : "";
-          return {
-            nombre: (row.querySelector(".p-nombre")?.value || row.dataset.nombre || "").trim(),
-            precio: num > 0 ? formatearGs(num) : "",
-            descripcion: (row.querySelector(".p-desc")?.value || "").trim(),
-            turno,
-            horaInicio,
-            horaFin
-          };
-        })
-        .filter((p) => p.nombre);
-
-      const faqs = [...document.querySelectorAll(".faq-row")]
-        .map((row) => ({
-          pregunta: row.querySelector(".f-pregunta").value.trim(),
-          keywords: row.querySelector(".f-keywords").value.trim(),
-          respuesta: row.querySelector(".f-respuesta").value.trim()
-        }))
-        .filter((f) => f.respuesta && (f.pregunta || f.keywords));
-
-      const diasHabiles = [...document.querySelectorAll("#diasCheckboxes input[type=checkbox]:checked")]
-        .map((cb) => cb.value);
-
-      const ini = horaGeneralInicio.value;
-      const fin = horaGeneralFin.value;
-      const horarios = ini && fin ? `${ini} a ${fin} hs` : "";
-
-      const rubroNombre = obtenerRubro(rubroSeleccionado)?.nombre || "Comercio general";
-
-      return {
-        rubroId: rubroSeleccionado,
-        rubro: rubroNombre,
-        modulosActivos,
-        nombre: document.getElementById("nombre").value.trim(),
-        ciudad: document.getElementById("ciudad").value.trim(),
-        telefonoContacto: document.getElementById("telefonoContacto").value.trim(),
-        direccion: document.getElementById("direccion").value.trim(),
-        mapsUrl: document.getElementById("mapsUrl").value.trim(),
-        descripcion: document.getElementById("descripcion").value.trim(),
-        productos,
-        diasHabiles,
-        horaGeneralInicio: ini,
-        horaGeneralFin: fin,
-        horarios,
-        mediosPago: document.getElementById("mediosPago").value.trim(),
-        envios: document.getElementById("envios").value.trim(),
-        requisitos: document.getElementById("requisitos").value.trim(),
-        reglas: document.getElementById("reglas").value.trim(),
-        faqs,
-        tono: document.getElementById("tono").value,
-        palabrasDerivar: document.getElementById("palabrasDerivar").value.trim(),
-        mensajeBienvenida: document.getElementById("mensajeBienvenida").value.trim(),
-        mensajeFallback: document.getElementById("mensajeFallback").value.trim(),
-        updatedAt: serverTimestamp()
-      };
-    }
-
     function renderLeads(snap) {
       const tbody = document.getElementById("tablaLeads");
       tbody.innerHTML = "";
@@ -909,9 +1847,178 @@
       });
     }
 
+    function sugerirKeywordsDesdeTexto(texto) {
+      const stop = new Set([
+        "como", "cual", "cuales", "cuando", "donde", "para", "tiene", "tienen", "hacen",
+        "puede", "puedo", "sobre", "esta", "este", "cuanto", "necesito", "quiero", "buenas",
+        "hola", "gracias", "porfa", "favor", "queria", "saber", "algo", "pero", "muy", "con"
+      ]);
+      const palabras = (texto || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9\s]/g, " ")
+        .split(/\s+/)
+        .filter((w) => w.length >= 4 && !stop.has(w));
+      return [...new Set(palabras)].slice(0, 6).join(", ");
+    }
+
+    function etiquetaMotivoPendiente(motivo) {
+      if (motivo === "correccion") return { txt: "Corrección / no entendió", cls: "badge-err" };
+      if (motivo === "queja_fuerte") return { txt: "Queja fuerte", cls: "badge-err" };
+      if (motivo === "humano") return { txt: "Pidió persona", cls: "badge-info" };
+      return { txt: "Sin respuesta exacta", cls: "badge-warn" };
+    }
+
+    function renderPendientesIA(snap) {
+      const cont = document.getElementById("listaPendientesIA");
+      const badge = document.getElementById("badgePendientes");
+      cont.innerHTML = "";
+
+      const docs = [];
+      snap.forEach((d) => docs.push({ id: d.id, data: d.data() }));
+
+      if (docs.length === 0) {
+        badge.classList.add("hidden");
+        const p = document.createElement("p");
+        p.className = "muted";
+        p.style.textAlign = "center";
+        p.style.padding = "24px";
+        p.textContent = "No hay preguntas pendientes por revisar. Cuando el bot no entienda algo en WhatsApp aparecerá aquí.";
+        cont.appendChild(p);
+        return;
+      }
+
+      badge.textContent = String(docs.length);
+      badge.classList.remove("hidden");
+
+      docs.forEach(({ id, data }) => {
+        const card = document.createElement("div");
+        card.className = "list-item";
+
+        const head = document.createElement("div");
+        head.className = "row-between";
+        head.style.marginBottom = "8px";
+
+        const qTitle = document.createElement("div");
+        qTitle.style.fontWeight = "700";
+        qTitle.style.fontSize = "14.5px";
+        qTitle.textContent = `"${data.texto || ""}"`;
+
+        const badges = document.createElement("div");
+        badges.className = "row";
+        const mInfo = etiquetaMotivoPendiente(data.motivo);
+        const bMotivo = document.createElement("span");
+        bMotivo.className = `badge ${mInfo.cls}`;
+        bMotivo.textContent = mInfo.txt;
+        const bVeces = document.createElement("span");
+        bVeces.className = "badge badge-neutral";
+        bVeces.textContent = `x${data.veces || 1}`;
+        badges.appendChild(bMotivo);
+        badges.appendChild(bVeces);
+
+        head.appendChild(qTitle);
+        head.appendChild(badges);
+        card.appendChild(head);
+
+        if (data.respuestaBot) {
+          const prevBot = document.createElement("div");
+          prevBot.className = "small";
+          prevBot.style.marginBottom = "8px";
+          prevBot.textContent = `Bot respondió: ${data.respuestaBot}`;
+          card.appendChild(prevBot);
+        }
+
+        const kwField = document.createElement("div");
+        kwField.className = "field";
+        kwField.style.marginBottom = "8px";
+        const kwLabel = document.createElement("label");
+        kwLabel.textContent = "Palabras clave (detectadas automáticamente, editables)";
+        const kwInput = document.createElement("input");
+        kwInput.type = "text";
+        kwInput.value = sugerirKeywordsDesdeTexto(data.texto || "");
+        kwField.appendChild(kwLabel);
+        kwField.appendChild(kwInput);
+        card.appendChild(kwField);
+
+        const ansField = document.createElement("div");
+        ansField.className = "field";
+        ansField.style.marginBottom = "8px";
+        const ansLabel = document.createElement("label");
+        ansLabel.textContent = "Respuesta correcta que debe aprender el bot";
+        const ansInput = document.createElement("textarea");
+        ansInput.style.minHeight = "58px";
+        ansInput.placeholder = "Escribe exactamente cómo quieres que responda...";
+        ansField.appendChild(ansLabel);
+        ansField.appendChild(ansInput);
+        card.appendChild(ansField);
+
+        const btns = document.createElement("div");
+        btns.className = "row";
+
+        const btnAprender = document.createElement("button");
+        btnAprender.type = "button";
+        btnAprender.className = "btn btn-sm";
+        btnAprender.textContent = "✓ Aprender (guardar como FAQ)";
+        btnAprender.addEventListener("click", async () => {
+          const respuesta = ansInput.value.trim();
+          if (!respuesta) {
+            mostrarAlerta("Escribe la respuesta correcta antes de pulsar Aprender.", "warn");
+            return;
+          }
+          const keywords = kwInput.value.trim() || sugerirKeywordsDesdeTexto(data.texto || "");
+          btnAprender.disabled = true;
+          try {
+            crearFilaFaq({
+              pregunta: data.texto || "",
+              keywords,
+              respuesta
+            });
+            const faqsActuales = [...document.querySelectorAll(".faq-row")]
+              .map((row) => ({
+                pregunta: row.querySelector(".f-pregunta").value.trim(),
+                keywords: row.querySelector(".f-keywords").value.trim(),
+                respuesta: row.querySelector(".f-respuesta").value.trim()
+              }))
+              .filter((f) => f.respuesta && (f.pregunta || f.keywords));
+
+            await updateDoc(doc(db, "businesses", businessId), {
+              faqs: faqsActuales,
+              updatedAt: serverTimestamp()
+            });
+            await deleteDoc(doc(db, "businesses", businessId, "pendientes_ia", id));
+            mostrarAlerta("¡Aprendido! Tu asistente ya responde esa consulta en WhatsApp.", "ok");
+          } catch (err) {
+            mostrarAlerta("Error al aprender: " + (err.message || err.code), "err");
+            btnAprender.disabled = false;
+          }
+        });
+
+        const btnDescartar = document.createElement("button");
+        btnDescartar.type = "button";
+        btnDescartar.className = "btn btn-danger btn-sm";
+        btnDescartar.textContent = "Descartar";
+        btnDescartar.addEventListener("click", async () => {
+          btnDescartar.disabled = true;
+          try {
+            await deleteDoc(doc(db, "businesses", businessId, "pendientes_ia", id));
+          } catch (err) {
+            mostrarAlerta("Error al descartar: " + (err.message || err.code), "err");
+            btnDescartar.disabled = false;
+          }
+        });
+
+        btns.appendChild(btnAprender);
+        btns.appendChild(btnDescartar);
+        card.appendChild(btns);
+        cont.appendChild(card);
+      });
+    }
+
     function escucharNegocio(id) {
       if (unsubBusiness) unsubBusiness();
       if (unsubLeads) unsubLeads();
+      if (unsubPendientes) unsubPendientes();
 
       let cargadoInicial = false;
       unsubBusiness = onSnapshot(doc(db, "businesses", id), (snap) => {
@@ -926,7 +2033,21 @@
 
       const qLeads = query(collection(db, "businesses", id, "leads"), orderBy("ultimaActividad", "desc"), limit(50));
       unsubLeads = onSnapshot(qLeads, renderLeads, () => {});
+
+      const qPend = query(collection(db, "businesses", id, "pendientes_ia"), limit(50));
+      unsubPendientes = onSnapshot(qPend, renderPendientesIA, () => {});
     }
+
+    document.getElementById("btnLogout").addEventListener("click", async () => {
+      await signOut(auth);
+      window.location.href = "/index.html";
+    });
+
+    document.getElementById("btnCopiarQR").addEventListener("click", async () => {
+      const url = document.getElementById("inputQrLink").value;
+      await navigator.clipboard.writeText(url);
+      mostrarAlerta("Enlace QR copiado al portapapeles.", "ok");
+    });
 
     document.getElementById("formNegocio").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -981,7 +2102,11 @@
       }
 
       renderRubrosGrid();
-      actualizarPreviewHorario();
+      renderTurnosGrid();
+      renderItemsEstado();
+      renderOpcionesRapidas();
+      renderChecklist();
+      resetSim();
 
       const params = new URLSearchParams(window.location.search);
       const idParam = params.get("id");

@@ -9,8 +9,12 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <span class="brand-dot"></span>
-      <span>Panel Administrador — WhatsApp SaaS</span>
+      <span class="app-icon-sm" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+        </svg>
+      </span>
+      <span>Panel Administrador</span>
     </div>
     <div class="topbar-actions">
       <span class="badge badge-info">Admin</span>
@@ -19,24 +23,46 @@
     </div>
   </header>
 
+  <div class="toast-container" id="toastContainer"></div>
+
   <main class="container">
     <div id="alerta" class="alert hidden"></div>
 
     <section class="grid-4" style="margin-bottom:18px;">
       <div class="stat">
-        <div class="small">Negocios registrados</div>
+        <div class="stat-head">
+          <span class="small">Negocios registrados</span>
+          <span class="stat-icon" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          </span>
+        </div>
         <div class="stat-value" id="kpiTotal">0</div>
       </div>
       <div class="stat">
-        <div class="small">Bots encendidos</div>
+        <div class="stat-head">
+          <span class="small">Bots encendidos</span>
+          <span class="stat-icon green" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+          </span>
+        </div>
         <div class="stat-value" id="kpiActivos">0</div>
       </div>
       <div class="stat">
-        <div class="small">WhatsApp conectados</div>
+        <div class="stat-head">
+          <span class="small">WhatsApp conectados</span>
+          <span class="stat-icon green" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </span>
+        </div>
         <div class="stat-value" id="kpiConectados">0</div>
       </div>
       <div class="stat">
-        <div class="small">Respuestas totales</div>
+        <div class="stat-head">
+          <span class="small">Respuestas totales</span>
+          <span class="stat-icon orange" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </span>
+        </div>
         <div class="stat-value" id="kpiMensajes">0</div>
       </div>
     </section>
@@ -45,7 +71,7 @@
       <div class="row-between">
         <div>
           <h1 style="font-size:20px;margin:0;">Gestión de instituciones y negocios</h1>
-          <p class="small" style="margin:4px 0 0;">Prende/apaga bots para ahorrar RAM en Render y genera enlaces de QR en vivo (revocables).</p>
+          <p class="small" style="margin:4px 0 0;">Prende o apaga bots para ahorrar memoria y genera enlaces QR en vivo revocables.</p>
         </div>
         <div class="row">
           <button class="btn btn-secondary btn-sm" id="btnCrearNSL" type="button">+ Cargar NSL School</button>
@@ -53,11 +79,58 @@
         </div>
       </div>
 
-      <div id="listaNegocios" style="margin-top:18px;">
-        <p class="muted" style="text-align:center;padding:24px;">Cargando negocios...</p>
+      <div class="toolbar">
+        <div class="search-wrap">
+          <svg class="icon search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="inputBuscarNegocio" type="search" placeholder="Buscar por nombre, rubro o correo..." autocomplete="off" />
+        </div>
+        <div class="tabs" style="margin:0;" id="filtroEstadoTabs">
+          <button class="tab active" type="button" data-filtro="todos">Todos</button>
+          <button class="tab" type="button" data-filtro="encendidos">Encendidos</button>
+          <button class="tab" type="button" data-filtro="apagados">Apagados</button>
+          <button class="tab" type="button" data-filtro="conectados">Conectados</button>
+        </div>
+      </div>
+
+      <div id="listaNegocios" style="margin-top:16px;">
+        <div class="empty-state">
+          <div class="spinner" style="margin-bottom:12px;"></div>
+          <p class="muted" style="margin:0;">Cargando negocios...</p>
+        </div>
       </div>
     </section>
   </main>
+
+  <!-- Modal estilo iOS para crear nuevo negocio -->
+  <div id="modalNuevoNegocio" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tituloModalNuevo">
+    <div class="modal-sheet">
+      <div class="row-between" style="margin-bottom:14px;">
+        <h2 id="tituloModalNuevo" style="margin:0;">Nuevo negocio</h2>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnCerrarModal" aria-label="Cerrar">✕</button>
+      </div>
+      <form id="formNuevoNegocio">
+        <div class="field">
+          <label for="nuevoNombre">Nombre del negocio o institución *</label>
+          <input id="nuevoNombre" required placeholder="Ej: Clínica Salud / Pizzería Sol" />
+        </div>
+        <div class="field">
+          <label for="nuevoRubro">Rubro</label>
+          <select id="nuevoRubro">
+            <option value="Comercio">Comercio / Tienda</option>
+            <option value="Escuelas y Colegios">Escuelas y Colegios</option>
+            <option value="Restaurante / Comida">Restaurante / Comida</option>
+            <option value="Salud / Consultorio">Salud / Consultorio</option>
+            <option value="Belleza / Estética">Belleza / Estética</option>
+            <option value="Servicios">Servicios profesionales</option>
+          </select>
+        </div>
+        <div class="row" style="justify-content:flex-end;margin-top:18px;">
+          <button type="button" class="btn btn-secondary btn-sm" id="btnCancelarModal">Cancelar</button>
+          <button type="submit" class="btn btn-sm" id="btnCrearNegocioConfirm">Crear y configurar</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
@@ -84,10 +157,35 @@
     const db = getFirestore(app);
 
     let currentUser = null;
+    let todosLosNegocios = [];
+    let filtroEstado = "todos";
+    let textoBusqueda = "";
     const alerta = document.getElementById("alerta");
     const listaNegocios = document.getElementById("listaNegocios");
+    const toastContainer = document.getElementById("toastContainer");
+    const modalNuevo = document.getElementById("modalNuevoNegocio");
+    const formNuevo = document.getElementById("formNuevoNegocio");
+    const nuevoNombreInput = document.getElementById("nuevoNombre");
+    const nuevoRubroSelect = document.getElementById("nuevoRubro");
+
+    function mostrarToast(msg, tipo = "info") {
+      if (!toastContainer) return;
+      const t = document.createElement("div");
+      t.className = `toast ${tipo}`;
+      t.textContent = msg;
+      toastContainer.appendChild(t);
+      setTimeout(() => {
+        t.style.opacity = "0";
+        t.style.transform = "translateY(-6px)";
+        t.style.transition = "opacity .2s ease, transform .2s ease";
+        setTimeout(() => t.remove(), 220);
+      }, 3600);
+    }
 
     function mostrarAlerta(msg, tipo = "info") {
+      if (tipo === "ok" || tipo === "info") {
+        mostrarToast(msg, tipo);
+      }
       alerta.textContent = msg;
       alerta.className = `alert alert-${tipo}`;
     }
@@ -336,6 +434,55 @@
       return card;
     }
 
+    function renderListaNegocios() {
+      listaNegocios.innerHTML = "";
+      const q = textoBusqueda.trim().toLowerCase();
+      const filtrados = todosLosNegocios.filter(({ data }) => {
+        if (filtroEstado === "encendidos" && !data.activo) return false;
+        if (filtroEstado === "apagados" && data.activo) return false;
+        if (filtroEstado === "conectados" && data.whatsappEstado !== "conectado") return false;
+        if (q) {
+          const hay = `${data.nombre || ""} ${data.rubro || ""} ${data.ownerEmail || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (!filtrados.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.innerHTML = `
+          <div class="empty-state-icon" aria-hidden="true">
+            <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </div>
+          <p class="muted" style="margin:0;"></p>
+        `;
+        empty.querySelector("p").textContent = todosLosNegocios.length === 0
+          ? "Aún no hay negocios registrados. Usa '+ Cargar NSL School' o '+ Nuevo negocio'."
+          : "Ningún negocio coincide con el filtro actual.";
+        listaNegocios.appendChild(empty);
+        return;
+      }
+
+      filtrados.forEach(({ id, data }) => {
+        listaNegocios.appendChild(renderNegocioCard(id, data));
+      });
+    }
+
+    document.getElementById("inputBuscarNegocio").addEventListener("input", (e) => {
+      textoBusqueda = e.target.value || "";
+      renderListaNegocios();
+    });
+
+    document.querySelectorAll("#filtroEstadoTabs .tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#filtroEstadoTabs .tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        filtroEstado = btn.dataset.filtro || "todos";
+        renderListaNegocios();
+      });
+    });
+
     function escucharNegocios() {
       const q = query(collection(db, "businesses"), orderBy("createdAt", "desc"));
       onSnapshot(
@@ -344,29 +491,21 @@
           let activos = 0;
           let conectados = 0;
           let mensajes = 0;
-          listaNegocios.innerHTML = "";
-
-          if (snap.empty) {
-            const p = document.createElement("p");
-            p.className = "muted";
-            p.style.textAlign = "center";
-            p.style.padding = "24px";
-            p.textContent = "Aún no hay negocios registrados. Usa '+ Cargar NSL School' o '+ Nuevo negocio'.";
-            listaNegocios.appendChild(p);
-          }
+          todosLosNegocios = [];
 
           snap.forEach((d) => {
             const data = d.data();
             if (data.activo) activos++;
             if (data.whatsappEstado === "conectado") conectados++;
             mensajes += data.stats?.mensajesRespondidos || 0;
-            listaNegocios.appendChild(renderNegocioCard(d.id, data));
+            todosLosNegocios.push({ id: d.id, data });
           });
 
           document.getElementById("kpiTotal").textContent = snap.size;
           document.getElementById("kpiActivos").textContent = activos;
           document.getElementById("kpiConectados").textContent = conectados;
           document.getElementById("kpiMensajes").textContent = mensajes;
+          renderListaNegocios();
         },
         (err) => {
           mostrarAlerta("Sin permisos de admin en Firestore todavía. Asegúrate de que el backend haya ejecutado la inicialización de ADMIN_EMAIL o agrega tu UID en la colección 'admins'. Error: " + (err.message || err.code), "warn");
@@ -374,44 +513,68 @@
       );
     }
 
-    document.getElementById("btnNuevoNegocio").addEventListener("click", async () => {
-      const nombre = prompt("Nombre del nuevo negocio o institución:");
-      if (!nombre?.trim()) return;
-      const rubro = prompt("Rubro (ej: colegio, tienda, consultorio, restaurante):", "Comercio") || "Comercio";
-      const ref = await addDoc(collection(db, "businesses"), {
-        ownerUid: currentUser.uid,
-        ownerEmail: currentUser.email || "",
-        nombre: nombre.trim(),
-        rubro: rubro.trim(),
-        ciudad: "",
-        direccion: "",
-        mapsUrl: "",
-        telefonoContacto: "",
-        descripcion: "",
-        productos: [],
-        diasHabiles: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes"],
-        horarios: "",
-        mediosPago: "",
-        envios: "",
-        requisitos: "",
-        reglas: "",
-        faqs: [],
-        tono: "cercano",
-        palabrasDerivar: "reclamo, queja, descuento",
-        mensajeBienvenida: "",
-        mensajeFallback: "",
-        activo: false,
-        plan: "prueba",
-        fechaVencimiento: "",
-        qrHabilitado: false,
-        qrToken: "",
-        whatsappEstado: "desconectado",
-        whatsappNumero: "",
-        stats: { mensajesRecibidos: 0, mensajesRespondidos: 0, leadsTotales: 0 },
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
-      });
-      window.location.href = `/panel.html?id=${encodeURIComponent(ref.id)}`;
+    function cerrarModalNuevo() {
+      modalNuevo.classList.add("hidden");
+    }
+
+    document.getElementById("btnNuevoNegocio").addEventListener("click", () => {
+      nuevoNombreInput.value = "";
+      modalNuevo.classList.remove("hidden");
+      setTimeout(() => nuevoNombreInput.focus(), 40);
+    });
+    document.getElementById("btnCerrarModal").addEventListener("click", cerrarModalNuevo);
+    document.getElementById("btnCancelarModal").addEventListener("click", cerrarModalNuevo);
+    modalNuevo.addEventListener("click", (e) => {
+      if (e.target === modalNuevo) cerrarModalNuevo();
+    });
+
+    formNuevo.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nombre = nuevoNombreInput.value.trim();
+      const rubro = nuevoRubroSelect.value || "Comercio";
+      if (!nombre) return;
+      const btn = document.getElementById("btnCrearNegocioConfirm");
+      btn.disabled = true;
+      try {
+        const ref = await addDoc(collection(db, "businesses"), {
+          ownerUid: currentUser.uid,
+          ownerEmail: currentUser.email || "",
+          nombre,
+          rubro,
+          ciudad: "",
+          direccion: "",
+          mapsUrl: "",
+          telefonoContacto: "",
+          descripcion: "",
+          productos: [],
+          diasHabiles: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes"],
+          horarios: "",
+          mediosPago: "",
+          envios: "",
+          requisitos: "",
+          reglas: "",
+          faqs: [],
+          tono: "cercano",
+          palabrasDerivar: "reclamo, queja, descuento",
+          mensajeBienvenida: "",
+          mensajeFallback: "",
+          activo: false,
+          plan: "prueba",
+          fechaVencimiento: "",
+          qrHabilitado: false,
+          qrToken: "",
+          whatsappEstado: "desconectado",
+          whatsappNumero: "",
+          stats: { mensajesRecibidos: 0, mensajesRespondidos: 0, leadsTotales: 0 },
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+        window.location.href = `/panel.html?id=${encodeURIComponent(ref.id)}`;
+      } catch (err) {
+        mostrarAlerta("Error al crear negocio: " + (err.message || err.code), "err");
+      } finally {
+        btn.disabled = false;
+      }
     });
 
     document.getElementById("btnCrearNSL").addEventListener("click", async () => {
@@ -438,7 +601,12 @@
           { nombre: "3° a 6° grado", precio: "200.000 Gs", turno: "manana", horaInicio: "07:00", horaFin: "11:00", descripcion: "Nuevo Sistema" }
         ],
         diasHabiles: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes"],
-        horarios: "Nivel Inicial: 13:00 a 16:30 hs | EEB 1° y 2°: 13:00 a 17:00 hs | EEB 3° a 6°: 07:00 a 11:00 hs.",
+        turnosConfig: {
+          manana: { activo: true, horaInicio: "07:00", horaFin: "11:00" },
+          tarde: { activo: true, horaInicio: "13:00", horaFin: "17:00" },
+          noche: { activo: false, horaInicio: "18:00", horaFin: "22:00" }
+        },
+        horarios: "Turno Mañana: 07:00 a 11:00 hs | Turno Tarde: 13:00 a 17:00 hs",
         mediosPago: "Titular: María Lourdes González Cañete | Tu Financiera Mango (Cel): 0994841328 | Banco Familiar (CI): 1696955. Enviar comprobante para verificación.",
         envios: "Atención presencial en la institución e inscripción virtual disponible.",
         requisitos: "1) Fotocopia de CI del alumno/a. 2) Fotocopia de Partida de Nacimiento. 3) Fotocopia de CI de los tutores. 4) Formulario de inscripción firmado. 5) Abono de matrícula (100.000 Gs).",

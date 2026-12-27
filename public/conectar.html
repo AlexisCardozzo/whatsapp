@@ -9,9 +9,17 @@
 <body>
   <div class="container-narrow" style="max-width:480px;text-align:center;">
     <div class="card">
-      <div class="badge badge-info" id="badgeEstado">Verificando enlace...</div>
-      <h1 id="titulo" style="margin-top:10px;">Vincular WhatsApp</h1>
-      <p class="muted" id="subtitulo">Conectando con el servidor en tiempo real...</p>
+      <div class="app-icon" style="width:48px;height:48px;border-radius:13px;margin-bottom:12px;" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
+          <path d="M14 14h3v3h-3zM20 14v3h-3M14 20h6"/>
+        </svg>
+      </div>
+      <div>
+        <span class="badge badge-info" id="badgeEstado"><span class="live-dot"></span> Verificando enlace...</span>
+      </div>
+      <h1 id="titulo" style="margin-top:12px;font-size:23px;">Vincular WhatsApp</h1>
+      <p class="muted" id="subtitulo" style="margin-top:4px;">Conectando con el servidor en tiempo real...</p>
 
       <div id="vistaCargando" style="padding:36px 0;">
         <div class="spinner"></div>
@@ -22,25 +30,45 @@
         <div class="qr-wrap">
           <img id="imgQR" alt="Código QR de WhatsApp en vivo" />
         </div>
-        <div class="small" id="ultimaAct" style="margin-bottom:10px;">Actualización automática en vivo</div>
-        <div class="alert alert-info" style="text-align:left;margin-bottom:0;">
-          <strong>Cómo escanear:</strong><br />
-          1. Abre WhatsApp en tu celular.<br />
-          2. Toca <strong>Menú (⋮)</strong> o <strong>Ajustes</strong> → <strong>Dispositivos vinculados</strong>.<br />
-          3. Pulsa <strong>Vincular un dispositivo</strong> y escanea este código.<br />
-          <span class="small">No hace falta recargar la página: el QR se actualiza solo cada vez que cambia.</span>
+        <div class="small" id="ultimaAct" style="margin-bottom:14px;">Actualización automática en vivo</div>
+        <div class="qr-steps">
+          <div style="font-size:13px;font-weight:700;color:var(--text);">Cómo escanear en 3 pasos</div>
+          <div class="qr-step">
+            <span class="qr-step-num">1</span>
+            <span>Abre <strong>WhatsApp</strong> en tu celular.</span>
+          </div>
+          <div class="qr-step">
+            <span class="qr-step-num">2</span>
+            <span>Ve a <strong>Ajustes</strong> (o Menú ⋮) → <strong>Dispositivos vinculados</strong>.</span>
+          </div>
+          <div class="qr-step">
+            <span class="qr-step-num">3</span>
+            <span>Toca <strong>Vincular un dispositivo</strong> y apunta la cámara a este código.</span>
+          </div>
+          <div class="small" style="padding-top:4px;border-top:1px solid var(--separator);">
+            No hace falta recargar la página: el QR se actualiza solo cada vez que cambia.
+          </div>
         </div>
       </div>
 
-      <div id="vistaConectado" class="hidden" style="padding:24px 0;">
-        <div style="font-size:48px;margin-bottom:8px;">✓</div>
-        <h2 style="color:#6ee7b7;">¡WhatsApp conectado correctamente!</h2>
-        <p class="muted">Tu asistente ya quedó vinculado y listo para responder mensajes según tu configuración. Puedes cerrar esta ventana.</p>
+      <div id="vistaConectado" class="hidden" style="padding:28px 12px;">
+        <div style="width:60px;height:60px;border-radius:999px;background:var(--ok-bg);color:var(--green-ink);display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px;">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        </div>
+        <h2 style="color:var(--green-ink);margin-bottom:6px;">¡WhatsApp conectado!</h2>
+        <p class="muted" style="margin:0;">Tu asistente ya quedó vinculado y listo para responder mensajes según tu configuración. Puedes cerrar esta ventana.</p>
       </div>
 
-      <div id="vistaError" class="hidden" style="padding:20px 0;">
-        <h2 style="color:#fca5a5;" id="tituloError">Enlace no disponible</h2>
-        <p class="muted" id="msgError">Este enlace QR no existe, fue deshabilitado o ya expiró. Solicita un nuevo enlace al administrador.</p>
+      <div id="vistaError" class="hidden" style="padding:24px 12px;">
+        <div style="width:56px;height:56px;border-radius:999px;background:var(--danger-bg);color:var(--danger-ink);display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px;">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+        </div>
+        <h2 style="color:var(--danger-ink);margin-bottom:6px;" id="tituloError">Enlace no disponible</h2>
+        <p class="muted" id="msgError" style="margin:0;">Este enlace QR no existe, fue deshabilitado o ya expiró. Solicita un nuevo enlace al administrador.</p>
       </div>
     </div>
   </div>

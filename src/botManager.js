@@ -9,7 +9,7 @@ import {
   clearFirestoreAuthState,
   useFirestoreAuthState
 } from './firestoreAuthState.js';
-import { responderPorNegocio } from './motorGenerico.js';
+import { normalizarTexto, responderPorNegocio } from './motorGenerico.js';
 
 const MAX_SESIONES_ACTIVAS = Math.max(1, Number(process.env.MAX_SESIONES_ACTIVAS) || 6);
 const PAUSA_HUMANO_MS = Math.max(1, Number(process.env.PAUSA_HUMANO_MIN) || 15) * 60 * 1000;
@@ -18,10 +18,10 @@ const STATS_FLUSH_MS = 20000;
 const CONTEXTO_TTL_MS = 2 * 60 * 60 * 1000;
 const MAX_ANTIGUEDAD_SEG = 120;
 
-function extraerTextoMensaje(msg) {
+function extraerMensajeEntrante(msg) {
   const m = msg.message;
-  if (!m) return '';
-  return (
+  if (!m) return { texto: '', tipoMensaje: '' };
+  const texto = (
     m.conversation ||
     m.extendedTextMessage?.text ||
     m.imageMessage?.caption ||
@@ -29,6 +29,21 @@ function extraerTextoMensaje(msg) {
     m.documentMessage?.caption ||
     ''
   ).trim();
+  if (texto) return { texto, tipoMensaje: '' };
+  if (m.audioMessage) return { texto: '', tipoMensaje: 'audio' };
+  if (m.imageMessage) return { texto: '', tipoMensaje: 'imagen' };
+  if (m.documentMessage || m.documentWithCaptionMessage) return { texto: '', tipoMensaje: 'documento' };
+  if (m.locationMessage || m.liveLocationMessage) return { texto: '', tipoMensaje: 'ubicacion_pin' };
+  if (m.stickerMessage) return { texto: '', tipoMensaje: 'sticker' };
+  return { texto: '', tipoMensaje: '' };
+}
+
+function idPendienteSeguro(textoNorm) {
+  const slug = (textoNorm || '')
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 60);
+  return slug || `msg_${Date.now()}`;
 }
 
 function extraerTelefono(jid) {
@@ -327,24 +342,25 @@ export class BotManager {
         const pausaHasta = session.pausaHumano.get(jid) || 0;
         if (Date.now() < pausaHasta) continue;
 
-        const texto = extraerTextoMensaje(msg);
-        if (!texto) continue;
+        const { texto, tipoMensaje } = extraerMensajeEntrante(msg);
+        if (!texto && !tipoMensaje) continue;
 
         session.statsPendientes.recibidos++;
         sock.readMessages([msg.key]).catch(() => {});
-        this.encolarMensaje(session, jid, msg.pushName || '', texto);
+        this.encolarMensaje(session, jid, msg.pushName || '', texto, tipoMensaje);
       }
     });
   }
 
-  encolarMensaje(session, jid, nombreContacto, texto) {
+  encolarMensaje(session, jid, nombreContacto, texto, tipoMensaje = '') {
     let cola = session.colas.get(jid);
     if (!cola) {
-      cola = { textos: [], nombre: nombreContacto, timer: null, procesando: false };
+      cola = { textos: [], tipoMensaje: '', nombre: nombreContacto, timer: null, procesando: false };
       session.colas.set(jid, cola);
     }
     if (nombreContacto) cola.nombre = nombreContacto;
-    cola.textos.push(texto);
+    if (texto) cola.textos.push(texto);
+    if (tipoMensaje) cola.tipoMensaje = tipoMensaje;
 
     if (cola.timer) clearTimeout(cola.timer);
     session.sock?.sendPresenceUpdate('composing', jid).catch(() => {});
@@ -361,8 +377,10 @@ export class BotManager {
     cola.timer = null;
 
     const textos = [...cola.textos];
+    const tipoMensaje = cola.tipoMensaje || '';
     const nombre = cola.nombre;
     cola.textos = [];
+    cola.tipoMensaje = '';
 
     try {
       const negocio = this.negocios.get(session.businessId);
@@ -372,6 +390,7 @@ export class BotManager {
       const prevCtx = session.contextos.get(jid) || {};
       const resultado = responderPorNegocio(negocio, textoCombinado, {
         ...prevCtx,
+        tipoMensaje,
         nombreCliente: prevCtx.nombreCliente || nombre
       });
 
@@ -381,10 +400,15 @@ export class BotManager {
       session.contextos.set(jid, {
         ultimoTema: resultado.tema,
         ultimaRespuesta: resultado.texto,
+        historialRespuestas: Array.isArray(resultado.historialRespuestas)
+          ? resultado.historialRespuestas.slice(-8)
+          : [resultado.texto],
         categoria: resultado.categoria,
         nombreCliente: nombreGuardar,
         esperandoNombre: Boolean(resultado.esperandoNombre),
         pasoFlujo: resultado.pasoFlujo || '',
+        ultimoProducto: resultado.ultimoProducto || prevCtx.ultimoProducto || '',
+        mensajesDesdeNombre: Number(resultado.mensajesDesdeNombre || 0),
         ultimaActividad: Date.now()
       });
 
@@ -403,6 +427,28 @@ export class BotManager {
       session.sock?.sendPresenceUpdate('paused', jid).catch(() => {});
       session.statsPendientes.respondidos++;
 
+      const etiquetaUltimo = textoCombinado || (tipoMensaje ? `[${tipoMensaje}]` : '');
+
+      // Capturar preguntas sin responder o correcciones para que el dueño mejore la IA
+      if (resultado.guardarParaAprendizaje && textoCombinado.trim().length >= 3) {
+        const textoNorm = normalizarTexto(textoCombinado);
+        const pId = idPendienteSeguro(textoNorm);
+        const pendRef = this.db.collection('businesses').doc(session.businessId).collection('pendientes_ia').doc(pId);
+        await pendRef.set(
+          {
+            texto: textoCombinado.slice(0, 220),
+            textoNorm: textoNorm.slice(0, 220),
+            motivo: resultado.tema || 'fallback',
+            respuestaBot: resultado.texto.slice(0, 260),
+            telefono: extraerTelefono(jid),
+            estado: 'pendiente',
+            veces: FieldValue.increment(1),
+            ultimaVez: FieldValue.serverTimestamp()
+          },
+          { merge: true }
+        ).catch(() => {});
+      }
+
       // Guardar/actualizar lead sin saturar escrituras (solo al responder)
       const leadId = extraerTelefono(jid).replace(/[^a-zA-Z0-9_-]/g, '_');
       if (leadId) {
@@ -419,7 +465,7 @@ export class BotManager {
             nombre: nombreGuardar || nombre || 'Sin nombre',
             telefono: extraerTelefono(jid),
             categoria: resultado.categoria || 'Interesado',
-            ultimoMensaje: textoCombinado.slice(0, 160),
+            ultimoMensaje: etiquetaUltimo.slice(0, 160),
             ultimaActividad: FieldValue.serverTimestamp()
           },
           { merge: true }
@@ -435,7 +481,7 @@ export class BotManager {
       console.error(`⚠️ [${session.businessId}] Error respondiendo mensaje:`, err.message);
     } finally {
       cola.procesando = false;
-      if (cola.textos.length > 0 && !session.detenidaManualmente) {
+      if ((cola.textos.length > 0 || cola.tipoMensaje) && !session.detenidaManualmente) {
         cola.timer = setTimeout(() => this.procesarCola(session, jid), DEBOUNCE_MENSAJE_MS);
       } else {
         session.colas.delete(jid);

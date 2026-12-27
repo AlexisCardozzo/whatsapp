@@ -63,6 +63,12 @@ service cloud.firestore {
         allow read, update, delete: if isAdmin() || isBusinessOwner(businessId);
         allow create: if isAdmin();
       }
+
+      // Preguntas sin responder / correcciones para que el negocio mejore la IA
+      match /pendientes_ia/{itemId} {
+        allow read, update, delete: if isAdmin() || isBusinessOwner(businessId);
+        allow create: if isAdmin();
+      }
     }
 
     // Enlaces de QR en vivo: acceso público ÚNICAMENTE con el token exacto (sin listar)
