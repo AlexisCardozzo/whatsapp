@@ -1722,6 +1722,14 @@ body.lg-page {
   color: var(--lg-ink);
 }
 
+.lg-hero-title.is-upper {
+  font-size: clamp(29px, 3.45vw, 44px);
+  font-weight: 700;
+  line-height: 1.09;
+  letter-spacing: -0.022em;
+  text-transform: uppercase;
+}
+
 .lg-hero-gradient {
   background: linear-gradient(110deg, #0071e3 0%, #5856d6 58%, #0d9488 100%);
   -webkit-background-clip: text;
