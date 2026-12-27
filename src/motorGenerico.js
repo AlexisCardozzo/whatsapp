@@ -627,8 +627,9 @@ export function responderPorNegocio(negocio, textoOriginal, contexto = {}) {
 
   // 13. Horarios y días hábiles (prioriza horario específico del grado/curso/servicio si lo mencionan!)
   if (
-    /(horario|hora|abren|cierran|atienden|dias habiles|que dias|de que hora|hasta que hora|a que hora|entra|sale|fin de semana|sabado|domingo|turno manana|turno tarde|turno noche)/.test(t) ||
-    contienePalabraAproximada(t, ['horario', 'horarios', 'atienden'], 1)
+    !/(cuanto sale|cuanto cuesta|precio|costo|valor)/.test(t) &&
+    (/(horario|hora|abren|cierran|atienden|dias habiles|que dias|de que hora|hasta que hora|a que hora|hora de entrada|hora de salida|entra|fin de semana|sabado|domingo|turno manana|turno tarde|turno noche)/.test(t) ||
+      contienePalabraAproximada(t, ['horario', 'horarios', 'atienden'], 1))
   ) {
     const prodHor = buscarProductoEspecifico(t, negocio?.productos || []);
     if (prodHor) {
