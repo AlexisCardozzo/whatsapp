@@ -130,7 +130,9 @@ export async function iniciarModoMultiTenant() {
         sesionesActivas: resumen.sesionesActivas,
         maxSesiones: resumen.maxSesiones,
         totalNegocios: resumen.totalNegocios,
-        memoriaMB: resumen.memoriaMB
+        memoriaMB: resumen.memoriaMB,
+        ultimoErrorConexion: resumen.ultimoErrorConexion || null,
+        negocios: resumen.negocios
       });
       return;
     }

@@ -80,6 +80,7 @@ export class BotManager {
     this.trialTimer = null;
     this.expirandoIds = new Set();
     this.qrEnVivo = new Map(); // qrToken -> { businessId, nombreNegocio, estado, qrDataUrl, actualizadoMs, terminal }
+    this.ultimoErrorConexion = null; // { businessId, statusCode, mensaje, ts }
   }
 
   async start() {
@@ -133,6 +134,7 @@ export class BotManager {
       sesionesActivas: this.sesiones.size,
       maxSesiones: MAX_SESIONES_ACTIVAS,
       memoriaMB: Math.round(process.memoryUsage().rss / 1024 / 1024),
+      ultimoErrorConexion: this.ultimoErrorConexion,
       negocios: lista
     };
   }
@@ -345,6 +347,21 @@ export class BotManager {
         if (session.detenidaManualmente) return;
 
         const statusCode = lastDisconnect?.error?.output?.statusCode;
+        const boomData = lastDisconnect?.error?.output?.payload || {};
+        const mensajeError =
+          lastDisconnect?.error?.message ||
+          boomData.message ||
+          boomData.tag ||
+          '';
+        this.ultimoErrorConexion = {
+          businessId,
+          statusCode: statusCode ?? null,
+          mensaje: String(mensajeError).slice(0, 300),
+          ts: Date.now()
+        };
+        console.log(
+          `🔌 [${negocio.nombre || businessId}] Conexión cerrada. code=${statusCode ?? '?'} msg=${mensajeError || '(sin detalle)'}`
+        );
         const loggedOut = statusCode === DisconnectReason.loggedOut;
 
         if (loggedOut) {
