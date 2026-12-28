@@ -126,7 +126,8 @@ export class BotManager {
         activo: Boolean(data.activo),
         qrHabilitado: Boolean(data.qrHabilitado),
         estado: s?.estado || data.whatsappEstado || 'desconectado',
-        socketVivo: Boolean(s?.sock)
+        socketVivo: Boolean(s?.sock),
+        ultimoError: s?.ultimoErrorSesion || null
       });
     }
     return {
@@ -240,6 +241,7 @@ export class BotManager {
       estado: 'iniciando',
       qrToken: dataInicial.qrToken || '',
       ultimoQRDataUrl: '',
+      ultimoErrorSesion: null,
       detenidaManualmente: false,
       reintentos: 0,
       reconnectTimer: null,
@@ -253,14 +255,43 @@ export class BotManager {
     };
 
     this.sesiones.set(businessId, session);
-    await this.conectarSocket(session);
+    try {
+      await this.conectarSocket(session);
+    } catch (err) {
+      session.ultimoErrorSesion = String(err?.message || err).slice(0, 300);
+      console.error(`❌ [${businessId}] Error al iniciar sesión:`, err);
+      this.programarReconexion(session);
+    }
+  }
+
+  programarReconexion(session) {
+    if (session.detenidaManualmente || this.sesiones.get(session.businessId) !== session) return;
+    session.reintentos++;
+    const esperaMs = Math.min(30000, 3000 * Math.pow(2, Math.min(session.reintentos - 1, 4)));
+    session.estado = 'reconectando';
+    console.log(`🔄 [${session.businessId}] Reconectando en ${Math.round(esperaMs / 1000)}s...`);
+    session.reconnectTimer = setTimeout(() => {
+      session.reconnectTimer = null;
+      this.conectarSocket(session).catch((err) => {
+        session.ultimoErrorSesion = String(err?.message || err).slice(0, 300);
+        console.error(`❌ [${session.businessId}] Fallo al reconectar:`, err.message);
+        this.programarReconexion(session);
+      });
+    }, esperaMs);
   }
 
   async conectarSocket(session) {
     const { businessId } = session;
     if (session.detenidaManualmente) return;
+    session.ultimoErrorSesion = null;
 
-    const authStore = await useFirestoreAuthState(this.db, businessId);
+    // Timeout por si Firestore se cuelga y la sesión quedaría en 'iniciando' para siempre
+    const authStore = await Promise.race([
+      useFirestoreAuthState(this.db, businessId),
+      new Promise((_, reject) =>
+        setTimeout(() => reject(new Error('Timeout cargando estado de sesión (Firestore)')), 15000)
+      )
+    ]);
     session.authStore = authStore;
 
     const sock = makeWASocket({
@@ -382,16 +413,7 @@ export class BotManager {
         }
 
         // Reconexión con backoff exponencial (3s -> 6s -> 12s -> 24s -> máx 30s)
-        session.reintentos++;
-        const esperaMs = Math.min(30000, 3000 * Math.pow(2, Math.min(session.reintentos - 1, 4)));
-        session.estado = 'reconectando';
-        console.log(`🔄 [${negocio.nombre || businessId}] Reconectando en ${Math.round(esperaMs / 1000)}s...`);
-        session.reconnectTimer = setTimeout(() => {
-          session.reconnectTimer = null;
-          this.conectarSocket(session).catch((err) => {
-            console.error(`❌ [${businessId}] Fallo al reconectar:`, err.message);
-          });
-        }, esperaMs);
+        this.programarReconexion(session);
       }
     });
 
