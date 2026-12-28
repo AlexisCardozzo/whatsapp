@@ -2030,30 +2030,33 @@
     function escucharQrEnVivoGuia(token) {
       if (qrLiveToken === token) return;
       if (unsubQrLive) {
-        unsubQrLive();
+        clearInterval(unsubQrLive);
         unsubQrLive = null;
       }
       qrLiveToken = token || "";
       if (!qrLiveToken) return;
 
-      unsubQrLive = onSnapshot(doc(db, "qr_links", qrLiveToken), (snap) => {
-        const img = document.getElementById("phoneQrImg");
-        const wait = document.getElementById("phoneQrWait");
-        if (!snap.exists()) {
+      const img = document.getElementById("phoneQrImg");
+      const wait = document.getElementById("phoneQrWait");
+      const tick = async () => {
+        try {
+          const res = await fetch(`/api/qr?t=${encodeURIComponent(qrLiveToken)}`, { cache: "no-store" });
+          const d = res.ok ? await res.json() : null;
+          if (d && d.ok && d.qrDataUrl) {
+            img.src = d.qrDataUrl;
+            img.classList.remove("hidden");
+            wait.classList.add("hidden");
+          } else {
+            img.classList.add("hidden");
+            wait.classList.remove("hidden");
+          }
+        } catch {
           img.classList.add("hidden");
           wait.classList.remove("hidden");
-          return;
         }
-        const qd = snap.data();
-        if (qd.qrDataUrl) {
-          img.src = qd.qrDataUrl;
-          img.classList.remove("hidden");
-          wait.classList.add("hidden");
-        } else {
-          img.classList.add("hidden");
-          wait.classList.remove("hidden");
-        }
-      });
+      };
+      tick();
+      unsubQrLive = setInterval(tick, 2500);
     }
 
     function actualizarTimerGuia(data) {

@@ -73,14 +73,7 @@
     </div>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-    import { firebaseConfig } from "/firebase-config.js";
-
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-
+  <script>
     const params = new URLSearchParams(window.location.search);
     const token = (params.get("t") || "").trim();
 
@@ -97,82 +90,85 @@
       vista.classList.remove("hidden");
     }
 
+    function mostrarError(tituloErr, msgErr) {
+      document.getElementById("tituloError").textContent = tituloErr;
+      document.getElementById("msgError").textContent = msgErr;
+      mostrarSolo(vistaError);
+    }
+
+    async function consultarEstado() {
+      try {
+        const res = await fetch("/api/qr?t=" + encodeURIComponent(token), { cache: "no-store" });
+        if (res.status === 404) {
+          badge.textContent = "No encontrado";
+          badge.className = "badge badge-err";
+          titulo.textContent = "Enlace no disponible";
+          subtitulo.textContent = "";
+          mostrarError("Enlace no disponible", "Este enlace QR no existe, fue deshabilitado o el servidor se reinició. Solicita un nuevo enlace al administrador.");
+          return true;
+        }
+        if (!res.ok) return false;
+        const d = await res.json();
+        if (!d.ok) return false;
+
+        const nombre = d.nombreNegocio || "tu negocio";
+        titulo.textContent = `Vincular: ${nombre}`;
+
+        if (d.estado === "conectado") {
+          badge.textContent = "En línea";
+          badge.className = "badge badge-ok";
+          subtitulo.textContent = "Vinculación completada con éxito.";
+          mostrarSolo(vistaConectado);
+          return true;
+        }
+
+        if (d.estado === "deshabilitado" || d.estado === "expirado") {
+          badge.textContent = d.estado === "expirado" ? "Expirado" : "Deshabilitado";
+          badge.className = "badge badge-err";
+          subtitulo.textContent = "";
+          mostrarError(
+            d.estado === "expirado" ? "Enlace expirado" : "Enlace deshabilitado",
+            d.estado === "expirado"
+              ? "Este enlace venció por seguridad. Pide al administrador que genere uno nuevo."
+              : "El administrador deshabilitó este enlace. Solicita uno nuevo."
+          );
+          return true;
+        }
+
+        if (d.qrDataUrl) {
+          badge.textContent = "QR en vivo";
+          badge.className = "badge badge-info";
+          subtitulo.textContent = "Escanea este código desde WhatsApp. Si cambia, se actualiza automáticamente.";
+          document.getElementById("imgQR").src = d.qrDataUrl;
+          document.getElementById("ultimaAct").textContent = "Actualización automática en vivo";
+          mostrarSolo(vistaQR);
+        } else {
+          badge.textContent = "Generando QR...";
+          badge.className = "badge badge-info";
+          subtitulo.textContent = "El servidor está preparando tu código QR. Espera unos segundos...";
+          document.getElementById("msgCargando").textContent = "Abriendo sesión de WhatsApp en el servidor...";
+          mostrarSolo(vistaCargando);
+        }
+        return false;
+      } catch {
+        return false;
+      }
+    }
+
     if (!token || token.length < 16) {
       badge.textContent = "Enlace inválido";
       badge.className = "badge badge-err";
       titulo.textContent = "Enlace no válido";
       subtitulo.textContent = "Verifica que copiaste el enlace completo.";
-      mostrarSolo(vistaError);
+      mostrarError("Enlace no válido", "Verifica que copiaste el enlace completo.");
     } else {
-      onSnapshot(
-        doc(db, "qr_links", token),
-        (snap) => {
-          if (!snap.exists()) {
-            badge.textContent = "No encontrado";
-            badge.className = "badge badge-err";
-            titulo.textContent = "Enlace no disponible";
-            subtitulo.textContent = "";
-            mostrarSolo(vistaError);
-            return;
-          }
-
-          const d = snap.data();
-          const nombre = d.nombreNegocio || "tu negocio";
-          titulo.textContent = `Vincular: ${nombre}`;
-
-          if (d.estado === "conectado") {
-            badge.textContent = "En línea";
-            badge.className = "badge badge-ok";
-            subtitulo.textContent = "Vinculación completada con éxito.";
-            mostrarSolo(vistaConectado);
-            return;
-          }
-
-          const expiraMs = d.expiresAt?.toMillis ? d.expiresAt.toMillis() : 0;
-          if (expiraMs && Date.now() > expiraMs) {
-            badge.textContent = "Expirado";
-            badge.className = "badge badge-warn";
-            subtitulo.textContent = "Este enlace venció por seguridad.";
-            document.getElementById("tituloError").textContent = "Enlace expirado";
-            document.getElementById("msgError").textContent = "Pide al administrador que genere un nuevo enlace QR en vivo.";
-            mostrarSolo(vistaError);
-            return;
-          }
-
-          if (!d.habilitado || d.estado === "deshabilitado") {
-            badge.textContent = "Deshabilitado";
-            badge.className = "badge badge-err";
-            subtitulo.textContent = "El administrador deshabilitó este enlace.";
-            document.getElementById("tituloError").textContent = "Enlace deshabilitado";
-            document.getElementById("msgError").textContent = "Solicita al administrador que lo vuelva a habilitar.";
-            mostrarSolo(vistaError);
-            return;
-          }
-
-          if (d.qrDataUrl) {
-            badge.textContent = "QR en vivo";
-            badge.className = "badge badge-info";
-            subtitulo.textContent = "Escanea este código desde WhatsApp. Si cambia, se actualiza automáticamente.";
-            document.getElementById("imgQR").src = d.qrDataUrl;
-            const hora = d.updatedAt?.toDate ? d.updatedAt.toDate().toLocaleTimeString("es-PY") : new Date().toLocaleTimeString("es-PY");
-            document.getElementById("ultimaAct").textContent = `Última actualización en vivo: ${hora}`;
-            mostrarSolo(vistaQR);
-          } else {
-            badge.textContent = "Generando QR...";
-            badge.className = "badge badge-info";
-            subtitulo.textContent = "El servidor está preparando tu código QR. Espera unos segundos...";
-            document.getElementById("msgCargando").textContent = "Abriendo sesión de WhatsApp en el servidor...";
-            mostrarSolo(vistaCargando);
-          }
-        },
-        (err) => {
-          badge.textContent = "Error de conexión";
-          badge.className = "badge badge-err";
-          document.getElementById("tituloError").textContent = "No se pudo verificar";
-          document.getElementById("msgError").textContent = err.message || "Intenta recargar la página.";
-          mostrarSolo(vistaError);
-        }
-      );
+      let terminado = false;
+      const tick = async () => {
+        if (terminado) return;
+        terminado = await consultarEstado();
+      };
+      tick();
+      setInterval(tick, 2500);
     }
   </script>
 </body>

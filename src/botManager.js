@@ -79,6 +79,7 @@ export class BotManager {
     this.limpiezaTimer = null;
     this.trialTimer = null;
     this.expirandoIds = new Set();
+    this.qrEnVivo = new Map(); // qrToken -> { businessId, nombreNegocio, estado, qrDataUrl, actualizadoMs, terminal }
   }
 
   async start() {
@@ -156,9 +157,11 @@ export class BotManager {
     if (existente) {
       // Si se cambió el token QR mientras el socket está esperando escaneo, guardar el nuevo
       if (quiereQR && existente.qrToken !== data.qrToken) {
+        const tokenAnterior = existente.qrToken;
         existente.qrToken = data.qrToken;
+        this.marcarQRTerminal(tokenAnterior, 'deshabilitado');
         if (existente.ultimoQRDataUrl) {
-          this.publicarQR(data.qrToken, data.nombre, existente.ultimoQRDataUrl).catch(() => {});
+          this.publicarQR(data.qrToken, data.nombre, existente.ultimoQRDataUrl, businessId);
         }
       }
       return;
@@ -176,18 +179,52 @@ export class BotManager {
     });
   }
 
-  async publicarQR(token, nombreNegocio, qrDataUrl) {
+  // El QR vive solo en memoria del servidor (Render): las páginas lo consultan
+  // por GET /api/qr sin gastar cuota de Firestore en cada refresco (~20s).
+  publicarQR(token, nombreNegocio, qrDataUrl, businessId = '') {
     if (!token) return;
-    await this.db.collection('qr_links').doc(token).set(
-      {
-        nombreNegocio: nombreNegocio || 'Negocio',
-        habilitado: true,
-        estado: 'esperando_qr',
-        qrDataUrl,
-        updatedAt: FieldValue.serverTimestamp()
-      },
-      { merge: true }
-    );
+    const prev = this.qrEnVivo.get(token);
+    this.qrEnVivo.set(token, {
+      businessId: businessId || prev?.businessId || '',
+      nombreNegocio: nombreNegocio || prev?.nombreNegocio || 'Negocio',
+      estado: 'esperando_qr',
+      qrDataUrl: qrDataUrl || '',
+      actualizadoMs: Date.now(),
+      terminal: false
+    });
+  }
+
+  marcarQRTerminal(token, estado) {
+    if (!token) return;
+    const prev = this.qrEnVivo.get(token);
+    if (prev?.terminal) return;
+    this.qrEnVivo.set(token, {
+      businessId: prev?.businessId || '',
+      nombreNegocio: prev?.nombreNegocio || 'Negocio',
+      estado,
+      qrDataUrl: '',
+      actualizadoMs: Date.now(),
+      terminal: true
+    });
+  }
+
+  obtenerQRVivo(token) {
+    if (!token) return null;
+    const e = this.qrEnVivo.get(token);
+    if (!e) return null;
+    const ahora = Date.now();
+    // Limpiar estados terminales viejos para no acumular tokens
+    if (e.terminal && ahora - e.actualizadoMs > 24 * 60 * 60 * 1000) {
+      this.qrEnVivo.delete(token);
+      return null;
+    }
+    if (e.terminal) {
+      return { ok: true, estado: e.estado, nombreNegocio: e.nombreNegocio, qrDataUrl: '' };
+    }
+    // Si el QR dejó de actualizarse hace >2 min, el socket probablemente cayó:
+    // devolvemos "esperando" sin imagen para que la página siga intentando.
+    const qrVivo = ahora - e.actualizadoMs <= 120000 ? e.qrDataUrl : '';
+    return { ok: true, estado: 'esperando_qr', nombreNegocio: e.nombreNegocio, qrDataUrl: qrVivo };
   }
 
   async iniciarSesion(businessId) {
@@ -241,6 +278,7 @@ export class BotManager {
       const negocio = this.negocios.get(businessId) || {};
 
       if (qr) {
+        const estadoPrevio = session.estado;
         session.estado = 'esperando_qr';
         const token = negocio.qrToken || session.qrToken;
         if (negocio.qrHabilitado && token) {
@@ -248,16 +286,20 @@ export class BotManager {
             const qrDataUrl = await QRCode.toDataURL(qr, { width: 360, margin: 2 });
             session.ultimoQRDataUrl = qrDataUrl;
             session.qrToken = token;
-            await this.publicarQR(token, negocio.nombre, qrDataUrl);
-            await this.db.collection('businesses').doc(businessId).set(
-              {
-                whatsappEstado: 'esperando_qr',
-                updatedAt: FieldValue.serverTimestamp()
-              },
-              { merge: true }
-            );
+            this.publicarQR(token, negocio.nombre, qrDataUrl, businessId);
+            // Escribir en Firestore solo una vez por transición de estado,
+            // no en cada refresco de QR (~cada 20s) para cuidar la cuota.
+            if (estadoPrevio !== 'esperando_qr') {
+              await this.db.collection('businesses').doc(businessId).set(
+                {
+                  whatsappEstado: 'esperando_qr',
+                  updatedAt: FieldValue.serverTimestamp()
+                },
+                { merge: true }
+              );
+            }
           } catch (err) {
-            console.error(`⚠️ [${businessId}] No se pudo publicar QR:`, err.message);
+            console.error(`⚠️ [${businessId}] No se pudo generar QR:`, err.message);
           }
         } else {
           // No hay enlace QR habilitado por el admin: esperar sin generar sesión huérfana
@@ -285,6 +327,7 @@ export class BotManager {
         ).catch(() => {});
 
         if (token) {
+          this.marcarQRTerminal(token, 'conectado');
           await this.db.collection('qr_links').doc(token).set(
             {
               habilitado: false,
@@ -306,6 +349,7 @@ export class BotManager {
 
         if (loggedOut) {
           session.estado = 'cerrado';
+          this.marcarQRTerminal(negocio.qrToken || session.qrToken, 'deshabilitado');
           console.log(`⚠️ [${negocio.nombre || businessId}] Sesión cerrada desde el teléfono.`);
           await clearFirestoreAuthState(this.db, businessId).catch(() => {});
           await this.db.collection('businesses').doc(businessId).set(
@@ -530,6 +574,7 @@ export class BotManager {
       if (cola.timer) clearTimeout(cola.timer);
     }
     session.colas.clear();
+    this.marcarQRTerminal(session.qrToken, 'deshabilitado');
 
     try {
       session.sock?.end(undefined);
@@ -584,6 +629,7 @@ export class BotManager {
     this.expirandoIds.add(businessId);
     try {
       const token = data.qrToken || '';
+      this.marcarQRTerminal(token, 'deshabilitado');
       const nuevoEstadoWA = data.whatsappEstado === 'conectado' ? 'pausado_prueba' : 'desconectado';
 
       this.negocios.set(businessId, {

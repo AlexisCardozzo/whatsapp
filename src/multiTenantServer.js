@@ -135,6 +135,18 @@ export async function iniciarModoMultiTenant() {
       return;
     }
 
+    // QR en vivo servido desde la memoria del servidor (sin gastar cuota de Firestore)
+    if (req.method === 'GET' && pathname === '/api/qr') {
+      const token = (urlObj.searchParams.get('t') || '').trim();
+      const info = manager.obtenerQRVivo(token);
+      if (!info) {
+        enviarJson(res, 404, { ok: false, estado: 'no_encontrado' });
+        return;
+      }
+      enviarJson(res, 200, info);
+      return;
+    }
+
     // Preflight CORS para API
     if (req.method === 'OPTIONS' && pathname.startsWith('/api/')) {
       enviarJson(res, 204, {});
