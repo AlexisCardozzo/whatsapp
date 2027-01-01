@@ -60,7 +60,7 @@
             <span class="onboard-dot">3</span>
             <div>
               <strong>Prueba la IA y elige tu plan</strong>
-              <span>Al finalizar los 30 min se apaga solo: 150.000 Gs/mes o 1.000.000 Gs pago único.</span>
+              <span>Al finalizar los 30 min se apaga solo: 1.000.000 Gs pago único + 150.000 Gs/mes soporte técnico.</span>
             </div>
           </div>
         </div>
@@ -79,10 +79,10 @@
               <input type="radio" name="planPago" value="combo" checked />
               <div class="plan-item destacado">
                 <div>
-                  <strong>Los 3 servicios — Web + WhatsApp IA + ERP/CRM</strong>
-                  <small>2.000.000 Gs pago único · soporte técnico opcional 200.000 Gs/mes</small>
+                  <strong>Paquete Tecnológico 3 en 1 — Web + WhatsApp IA + ERP/CRM</strong>
+                  <small>2.500.000 Gs pago único · soporte técnico de los 3: 500.000 Gs/mes · total 1er mes 3.450.000 Gs</small>
                 </div>
-                <span class="plan-tag">Ahorrás 950.000 Gs</span>
+                <span class="plan-tag">Ahorrás 450.000 Gs</span>
               </div>
             </label>
             <label class="plan-opcion">
@@ -90,27 +90,17 @@
               <div class="plan-item">
                 <div>
                   <strong>Web a medida</strong>
-                  <small>Página personalizada para tu negocio · 1.000.000 Gs pago único o 200.000 Gs/mes con soporte</small>
+                  <small>Página personalizada para tu negocio · 1.000.000 Gs pago único + 200.000 Gs/mes soporte técnico</small>
                 </div>
                 <span class="plan-precio">1M Gs</span>
-              </div>
-            </label>
-            <label class="plan-opcion">
-              <input type="radio" name="planPago" value="whatsapp_mensual" />
-              <div class="plan-item">
-                <div>
-                  <strong>Asistente WhatsApp IA — mensual</strong>
-                  <small>Responde clientes 24/7 automáticamente</small>
-                </div>
-                <span class="plan-precio">150.000 Gs/mes</span>
               </div>
             </label>
             <label class="plan-opcion">
               <input type="radio" name="planPago" value="whatsapp_unico" />
               <div class="plan-item">
                 <div>
-                  <strong>Asistente WhatsApp IA — pago único</strong>
-                  <small>Sin cuotas mensuales</small>
+                  <strong>Asistente WhatsApp IA</strong>
+                  <small>1.000.000 Gs pago único + 150.000 Gs/mes soporte técnico</small>
                 </div>
                 <span class="plan-precio">1.000.000 Gs</span>
               </div>
@@ -209,25 +199,21 @@
               <label class="plan-opcion">
                 <input type="radio" name="planPago" value="combo" checked />
                 <span class="plan-item plan-item-sm destacado">
-                  <span><strong>Los 3 servicios</strong> · 2.000.000 Gs único</span>
+                  <span><strong>Paquete 3 en 1</strong> · 2.500.000 Gs único + 500k/mes soporte</span>
                   <span class="plan-tag">Ahorro</span>
                 </span>
               </label>
               <label class="plan-opcion">
                 <input type="radio" name="planPago" value="web" />
-                <span class="plan-item plan-item-sm"><span><strong>Web a medida</strong> · 1M único o 200k/mes</span></span>
-              </label>
-              <label class="plan-opcion">
-                <input type="radio" name="planPago" value="whatsapp_mensual" />
-                <span class="plan-item plan-item-sm"><span><strong>WhatsApp IA</strong> · 150.000 Gs/mes</span></span>
+                <span class="plan-item plan-item-sm"><span><strong>Web a medida</strong> · 1M único + 200k/mes soporte</span></span>
               </label>
               <label class="plan-opcion">
                 <input type="radio" name="planPago" value="whatsapp_unico" />
-                <span class="plan-item plan-item-sm"><span><strong>WhatsApp IA</strong> · 1.000.000 Gs único</span></span>
+                <span class="plan-item plan-item-sm"><span><strong>WhatsApp IA</strong> · 1M único + 150k/mes soporte</span></span>
               </label>
               <label class="plan-opcion">
                 <input type="radio" name="planPago" value="erp" />
-                <span class="plan-item plan-item-sm"><span><strong>ERP + CRM</strong> · 950.000 Gs único</span></span>
+                <span class="plan-item plan-item-sm"><span><strong>ERP + CRM</strong> · 950.000 Gs único + soporte opcional</span></span>
               </label>
             </div>
             <button type="button" class="btn btn-full btn-sm" id="phoneBtnPagar" style="margin-top:2px;">Pagar y activar plan</button>
@@ -2090,10 +2076,9 @@
 
     const WA_ADMIN_NUMERO = "595987195152";
     const PLANES_PAGO = {
-      combo: "Combo completo (Web a medida + Asistente WhatsApp IA + ERP/CRM) — 2.000.000 Gs pago único, soporte técnico opcional 200.000 Gs/mes",
-      web: "Web a medida — 1.000.000 Gs pago único (o suscripción 200.000 Gs/mes con soporte técnico)",
-      whatsapp_mensual: "Asistente WhatsApp IA — suscripción 150.000 Gs/mes",
-      whatsapp_unico: "Asistente WhatsApp IA — pago único 1.000.000 Gs",
+      combo: "Paquete Tecnológico 3 en 1 (Web a medida + Asistente WhatsApp IA + ERP/CRM) — 2.500.000 Gs pago único + soporte técnico de los 3: 500.000 Gs/mes (total primer mes 3.450.000 Gs)",
+      web: "Web a medida — 1.000.000 Gs pago único + soporte técnico 200.000 Gs/mes",
+      whatsapp_unico: "Asistente WhatsApp IA — 1.000.000 Gs pago único + soporte técnico 150.000 Gs/mes",
       erp: "ERP + CRM (ventas, facturas, clientes, fidelización) — 950.000 Gs pago único, soporte técnico opcional 150.000 Gs/mes"
     };
     let ultimoNombrePago = "";
@@ -2101,7 +2086,7 @@
     function actualizarLinksPago(nombreNegocio) {
       ultimoNombrePago = nombreNegocio || "";
       const planKey = document.querySelector('input[name="planPago"]:checked')?.value || "combo";
-      const planTexto = PLANES_PAGO[planKey] || PLANES_PAGO.mensual;
+      const planTexto = PLANES_PAGO[planKey] || PLANES_PAGO.combo;
       const texto = `Hola, ya pagué mi plan para activar mi asistente de WhatsApp. Mi negocio: ${ultimoNombrePago || "sin nombre"}. Plan elegido: ${planTexto}. Quiero que habiliten mi cuenta.`;
       const href = `https://wa.me/${WA_ADMIN_NUMERO}?text=${encodeURIComponent(texto)}`;
       document.querySelectorAll(".btn-ya-pague").forEach((el) => { el.href = href; });

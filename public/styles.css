@@ -2294,6 +2294,10 @@ body.lg-page {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
+.lg-pricing-grid.is-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
 .lg-price-alt {
   font-size: 13px;
   font-weight: 600;
@@ -2940,7 +2944,8 @@ body.lg-page {
   .onboard-glass {
     grid-template-columns: 1fr;
   }
-  .lg-pricing-grid.is-4 {
+  .lg-pricing-grid.is-4,
+  .lg-pricing-grid.is-5 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -2965,6 +2970,7 @@ body.lg-page {
   }
   .lg-rubro-grid,
   .lg-pricing-grid.is-4,
+  .lg-pricing-grid.is-5,
   .paywall-grid {
     grid-template-columns: 1fr;
   }
