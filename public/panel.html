@@ -46,7 +46,7 @@
             <span class="onboard-dot">1</span>
             <div>
               <strong>Completa el formulario del negocio</strong>
-              <span>Rubro, nombre, turnos, precios y requisitos para que la IA responda bien.</span>
+              <span>Tipo de empresa, nombre, turnos, precios y requisitos para que la IA responda bien.</span>
             </div>
           </div>
           <div class="onboard-step-item" id="oStep2">
@@ -152,7 +152,7 @@
             <p class="small" style="margin:0;color:#526074;" id="phoneFormDesc">Completa y guarda tus datos abajo para darle contexto real a tu asistente IA.</p>
             <div style="width:100%;background:#ffffff;border:1px solid rgba(15,23,42,0.08);border-radius:14px;padding:12px;text-align:left;font-size:12px;color:#334155;">
               <div style="font-weight:600;margin-bottom:4px;">Qué necesita tu IA:</div>
-              <div>- Rubro y nombre</div>
+              <div>- Tipo de empresa y nombre</div>
               <div>- Turnos y horarios</div>
               <div>- Precios o servicios</div>
               <div>- Requisitos y ubicación</div>
@@ -240,7 +240,7 @@
       <div class="row-between">
         <div>
           <h2 style="font-size:17px;margin:0 0 4px;">¿Necesitás una web para tu negocio?</h2>
-          <p class="muted" style="margin:0;">Nosotros nos encargamos: la diseñamos a medida y personalizada para tu rubro, para que tus clientes te encuentren y te compren.</p>
+          <p class="muted" style="margin:0;">Nosotros nos encargamos: la diseñamos a medida y personalizada para tu empresa, para que tus clientes te encuentren y te compren.</p>
         </div>
         <a class="btn" href="/neggo.html" target="_blank" rel="noopener">Ver ejemplo y cotizar</a>
       </div>
@@ -325,11 +325,11 @@
           <div class="step-heading">
             <span class="step-num">1</span>
             <div>
-              <h2 style="margin-bottom:2px;">Elige tu rubro</h2>
-              <p class="small" style="margin:0;">Cada rubro trae sus propios turnos, grados/ítems, requisitos y respuestas listas.</p>
+              <h2 style="margin-bottom:2px;">Elige tu tipo de empresa</h2>
+              <p class="small" style="margin:0;">Cada empresa trae sus propios turnos, grados/ítems, requisitos y respuestas listas.</p>
             </div>
           </div>
-          <button type="button" class="btn btn-secondary btn-sm hidden" id="btnCargarSugeridos">⚡ Cargar sugeridos del rubro</button>
+          <button type="button" class="btn btn-secondary btn-sm hidden" id="btnCargarSugeridos">⚡ Cargar sugeridos de tu empresa</button>
         </div>
         <div class="rubro-grid" id="rubroGrid"></div>
 
@@ -474,7 +474,7 @@
           <div class="grid-2">
             <div class="field">
               <label for="mensajeBienvenida">Saludo de bienvenida personalizado</label>
-              <input id="mensajeBienvenida" placeholder="Vacío = saludo automático según tu rubro" />
+              <input id="mensajeBienvenida" placeholder="Vacío = saludo automático según tu empresa" />
             </div>
             <div class="field">
               <label for="mensajeFallback">Mensaje si no entiende la consulta</label>
@@ -702,7 +702,7 @@
 
     function renderChecklist() {
       const checks = [
-        { label: "Rubro", ok: Boolean(rubroSeleccionado) },
+        { label: "Empresa", ok: Boolean(rubroSeleccionado) },
         { label: "Nombre", ok: Boolean(document.getElementById("nombre").value.trim()) },
         { label: "Días", ok: document.querySelectorAll("#diasCheckboxes input:checked").length > 0 },
         { label: "Turnos activos", ok: obtenerTurnosActivosIds().length > 0 },
@@ -1238,7 +1238,7 @@
         const p = document.createElement("p");
         p.className = "small";
         p.style.margin = "4px 0 8px";
-        p.textContent = "Aún no agregaste ítems. Toca las opciones de arriba o pulsa 'Cargar sugeridos del rubro'.";
+        p.textContent = "Aún no agregaste ítems. Toca las opciones de arriba o pulsa 'Cargar sugeridos de tu empresa'.";
         listaProductos.appendChild(p);
         return;
       }
@@ -2202,7 +2202,7 @@
       oBadge.textContent = "Paso 1 de 3";
       oBadge.className = "badge badge-info";
       oTitle.textContent = "Primero dale contexto a tu IA";
-      oDesc.textContent = "Completa y guarda el formulario de abajo (rubro, turnos, precios y requisitos). Luego te entregamos el QR para tus 30 min gratis.";
+      oDesc.textContent = "Completa y guarda el formulario de abajo (tipo de empresa, turnos, precios y requisitos). Luego te entregamos el QR para tus 30 min gratis.";
       btnIrForm.classList.remove("hidden");
       mostrarEstadoCelular("phoneStateForm");
       escucharQrEnVivoGuia("");
