@@ -1,6 +1,7 @@
 import { BufferJSON, initAuthCreds, proto } from '@whiskeysockets/baileys';
 
 const FLUSH_DEBOUNCE_MS = 2500;
+const FLUSH_MAX_RETRY_MS = 5 * 60 * 1000;
 const MAX_BATCH_OPS = 400;
 
 function docIdSeguro(type, id) {
@@ -46,6 +47,7 @@ export async function useFirestoreAuthState(db, businessId) {
   let flushTimer = null;
   let flushing = false;
   let cerrado = false;
+  let fallosFlush = 0;
 
   async function flush() {
     if (flushing) return;
@@ -97,8 +99,11 @@ export async function useFirestoreAuthState(db, businessId) {
       if (count > 0) {
         await batch.commit();
       }
+      fallosFlush = 0;
     } catch (err) {
-      // Reencolar para reintentar en el próximo ciclo
+      // Reencolar para reintentar con backoff exponencial (evita martillar
+      // Firestore en loop cuando se agota la cuota o hay un error de red)
+      fallosFlush++;
       if (guardarCreds) pendingCreds = true;
       for (const [docId, entry] of ops) {
         if (!pendingWrites.has(docId)) pendingWrites.set(docId, entry);
@@ -114,10 +119,11 @@ export async function useFirestoreAuthState(db, businessId) {
 
   function agendarFlush() {
     if (flushTimer) return;
+    const delay = Math.min(FLUSH_DEBOUNCE_MS * Math.pow(2, Math.min(fallosFlush, 8)), FLUSH_MAX_RETRY_MS);
     flushTimer = setTimeout(() => {
       flushTimer = null;
       flush();
-    }, FLUSH_DEBOUNCE_MS);
+    }, delay);
   }
 
   const state = {

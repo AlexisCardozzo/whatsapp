@@ -17,6 +17,13 @@ const DEBOUNCE_MENSAJE_MS = 2500;
 const STATS_FLUSH_MS = 20000;
 const CONTEXTO_TTL_MS = 2 * 60 * 60 * 1000;
 const MAX_ANTIGUEDAD_SEG = 120;
+const CUOTA_COOLDOWN_MS = 10 * 60 * 1000;
+
+function esErrorCuotaFirestore(err) {
+  if (!err) return false;
+  if (err.code === 8 || err.code === 'resource-exhausted') return true;
+  return /RESOURCE_EXHAUSTED|Quota exceeded/i.test(String(err.message || err));
+}
 
 function extraerMensajeEntrante(msg) {
   const m = msg.message;
@@ -81,6 +88,7 @@ export class BotManager {
     this.expirandoIds = new Set();
     this.qrEnVivo = new Map(); // qrToken -> { businessId, nombreNegocio, estado, qrDataUrl, actualizadoMs, terminal }
     this.ultimoErrorConexion = null; // { businessId, statusCode, mensaje, ts }
+    this.cuotaCooldownHasta = 0; // timestamp hasta el que se espacia la reconexión por cuota de Firestore
   }
 
   async start() {
@@ -260,14 +268,20 @@ export class BotManager {
     } catch (err) {
       session.ultimoErrorSesion = String(err?.message || err).slice(0, 300);
       console.error(`❌ [${businessId}] Error al iniciar sesión:`, err);
-      this.programarReconexion(session);
+      this.programarReconexion(session, err);
     }
   }
 
-  programarReconexion(session) {
+  programarReconexion(session, err = null) {
     if (session.detenidaManualmente || this.sesiones.get(session.businessId) !== session) return;
+    if (esErrorCuotaFirestore(err)) {
+      this.cuotaCooldownHasta = Date.now() + CUOTA_COOLDOWN_MS;
+      console.warn(`⚠️ Cuota de Firestore agotada. Se espacian las reconexiones por ${Math.round(CUOTA_COOLDOWN_MS / 60000)} min.`);
+    }
     session.reintentos++;
-    const esperaMs = Math.min(30000, 3000 * Math.pow(2, Math.min(session.reintentos - 1, 4)));
+    const esperaBase = Math.min(30000, 3000 * Math.pow(2, Math.min(session.reintentos - 1, 4)));
+    const esperaCuota = Math.max(0, this.cuotaCooldownHasta - Date.now());
+    const esperaMs = Math.max(esperaBase, Math.min(esperaCuota, CUOTA_COOLDOWN_MS));
     session.estado = 'reconectando';
     console.log(`🔄 [${session.businessId}] Reconectando en ${Math.round(esperaMs / 1000)}s...`);
     session.reconnectTimer = setTimeout(() => {
@@ -275,7 +289,7 @@ export class BotManager {
       this.conectarSocket(session).catch((err) => {
         session.ultimoErrorSesion = String(err?.message || err).slice(0, 300);
         console.error(`❌ [${session.businessId}] Fallo al reconectar:`, err.message);
-        this.programarReconexion(session);
+        this.programarReconexion(session, err);
       });
     }, esperaMs);
   }

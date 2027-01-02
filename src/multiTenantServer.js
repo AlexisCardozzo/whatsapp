@@ -270,9 +270,12 @@ export async function iniciarModoMultiTenant() {
           });
         } catch (err) {
           console.error('Error en /api/iniciar-prueba:', err.message);
-          enviarJson(res, 500, {
+          const esCuota = err?.code === 8 || /RESOURCE_EXHAUSTED|Quota exceeded/i.test(String(err?.message || err));
+          enviarJson(res, esCuota ? 503 : 500, {
             ok: false,
-            error: 'No se pudo activar la prueba en este momento. Intenta nuevamente.'
+            error: esCuota
+              ? 'El servicio está temporalmente saturado. Intenta nuevamente en unos minutos.'
+              : 'No se pudo activar la prueba en este momento. Intenta nuevamente.'
           });
         }
       })();
