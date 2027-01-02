@@ -39,13 +39,24 @@ function distanciaLevenshtein(a, b) {
   return dp[m][n];
 }
 
+const STOPWORDS_FUZZY = new Set([
+  'para', 'tienen', 'tiene', 'tener', 'como', 'donde', 'cuando', 'cuanto',
+  'quiero', 'quiere', 'necesito', 'puede', 'puedo', 'hacer', 'hacen',
+  'sobre', 'este', 'esta', 'esto', 'esos', 'esas', 'todo', 'todos', 'nada',
+  'algo', 'pero', 'solo', 'porque', 'desde', 'hasta', 'entre', 'antes',
+  'despues', 'ahora', 'bueno', 'buena', 'hola', 'gracias', 'favor', 'llamar',
+  'numero', 'mensaje', 'estoy', 'estan', 'estas'
+]);
+
 function contienePalabraAproximada(textoNormalizado, objetivos, maxDist = 1) {
   const palabras = textoNormalizado.replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
   for (const p of palabras) {
-    if (p.length < 4) continue;
+    if (p.length < 5 || STOPWORDS_FUZZY.has(p)) continue;
     for (const obj of objetivos) {
       if (p === obj) return true;
-      const limite = obj.length >= 7 ? Math.max(maxDist, 2) : maxDist;
+      if (obj.length < 6) continue;
+      // Solo permitir distancia 2 en palabras muy largas (>= 9 letras) y entradas >= 6
+      const limite = obj.length >= 9 && p.length >= 6 ? Math.min(Math.max(maxDist, 1), 2) : 1;
       if (Math.abs(p.length - obj.length) <= limite && distanciaLevenshtein(p, obj) <= limite) {
         return true;
       }
@@ -235,7 +246,10 @@ const PALABRAS_GENERICAS_CATALOGO = new Set([
   'del', 'los', 'las', 'por', 'con', 'para', 'turno', 'pago', 'unico', 'mensual',
   'cuota', 'cuotas', 'plan', 'planes', 'servicio', 'servicios', 'producto', 'productos',
   'consulta', 'curso', 'cursos', 'grado', 'grados', 'nivel', 'ciclo', 'anual', 'desde',
-  'basico', 'general', 'todo', 'dia', 'media', 'inicial', 'eeb'
+  'basico', 'basica', 'general', 'todo', 'dia', 'media', 'inicial', 'eeb',
+  'grande', 'chica', 'chico', 'mediana', 'mediano', 'porcion', 'porciones',
+  'completa', 'completo', 'clasico', 'clasica', 'especial', 'tipo', 'pack', 'combo',
+  'nuevo', 'nueva', 'hogar', 'familia', 'empresa', 'local', 'zona', 'costo', 'envio'
 ]);
 
 function deduplicarProductos(productos = []) {
@@ -276,7 +290,11 @@ function buscarProductosEspecificos(t, productos = []) {
     if (usuarioPideGrado && prodEsMedia && !prodEsGrado) continue;
 
     const numerosProd = extraerNumerosYConfigRangos(nombreNorm);
-    if (numerosProd.length > 0) {
+    const esNivelEscolarNumerado =
+      prodEsGrado ||
+      prodEsMedia ||
+      /\b(semestre|ciclo|nivel|ano|anio|curso)\b/.test(nombreNorm);
+    if (esNivelEscolarNumerado && numerosProd.length > 0) {
       if (numsUsuario.length === 0) continue;
       const coincideNum = numerosProd.some((n) => numsUsuario.includes(n));
       if (!coincideNum) continue;
@@ -319,15 +337,23 @@ function buscarProductosEspecificos(t, productos = []) {
     }
 
     let hits = 0;
+    let hitsDistintivos = 0;
     for (const w of palabrasExactas) {
-      if (tLimpio.includes(w) || (w.length >= 5 && contienePalabraAproximada(tLimpio, [w], 1))) {
+      const raizW = w.length >= 5 ? w.replace(/(es|s)$/, '') : w;
+      const matchExacto = tLimpio.includes(w) || (raizW.length >= 4 && tLimpio.includes(raizW));
+      const matchAprox = w.length >= 6 && contienePalabraAproximada(tLimpio, [w], 1);
+      if (matchExacto || matchAprox) {
         hits++;
+        if (w.length >= 4) hitsDistintivos++;
       }
     }
 
     const score = hits / palabrasExactas.length;
-    if (hits >= 1 && (tLimpio.includes(nombreNorm) || hits >= 2 || score >= 0.6)) {
-      encontrados.push({ item: p, score });
+    if (
+      hits >= 1 &&
+      (tLimpio.includes(nombreNorm) || hits >= 2 || score >= 0.6 || hitsDistintivos >= 1)
+    ) {
+      encontrados.push({ item: p, score: tLimpio.includes(nombreNorm) ? 2 : score });
     }
   }
 
@@ -470,16 +496,18 @@ function buscarFaqPersonalizada(t, faqs = []) {
       .filter((k) => k.length >= 3);
 
     for (const kw of keywords) {
-      if (t.includes(kw)) {
+      const raizKw = kw.length >= 5 ? kw.replace(/(es|s)$/, '') : kw;
+      if (t.includes(kw) || (raizKw.length >= 4 && t.includes(raizKw))) {
         puntos += 3;
-      } else if (kw.length >= 5 && contienePalabraAproximada(t, [kw], 1)) {
+      } else if (kw.length >= 6 && contienePalabraAproximada(t, [kw], 1)) {
         puntos += 2;
       }
     }
 
     const stopwords = new Set([
       'como', 'cual', 'cuando', 'donde', 'para', 'tiene', 'tienen', 'hacen',
-      'puede', 'puedo', 'sobre', 'esta', 'este', 'cuales', 'cuanto', 'necesito'
+      'puede', 'puedo', 'sobre', 'esta', 'este', 'cuales', 'cuanto', 'necesito',
+      'atienden', 'abren', 'trabajan', 'aceptan', 'reciben', 'piden', 'dan'
     ]);
     const palabrasPreg = normalizarTexto(faq.pregunta || '')
       .replace(/[^a-z0-9\s]/g, ' ')
@@ -487,7 +515,12 @@ function buscarFaqPersonalizada(t, faqs = []) {
       .filter((w) => w.length >= 4 && !stopwords.has(w));
 
     for (const w of palabrasPreg) {
-      if (t.includes(w)) puntos += 1;
+      const raizW = w.length >= 5 ? w.replace(/(es|s)$/, '') : w;
+      if (t.includes(w) || (raizW.length >= 4 && t.includes(raizW))) {
+        puntos += w.length >= 6 ? 2 : 1;
+      } else if (w.length >= 6 && contienePalabraAproximada(t, [w], 1)) {
+        puntos += 1.5;
+      }
     }
 
     if (puntos > mejorPuntos && puntos >= 2) {
@@ -619,6 +652,15 @@ function responderSegunRubro(negocio, t, formal, conNombre, turnosConfig) {
 
   if (rubroId === 'comercio') {
     if (/(stock|disponible|hay|queda|talle|color|medida|tenes|tienen)/.test(t) && !detectarTurnoMencionado(t)) {
+      const matchComercio = buscarProductosEspecificos(t, negocio?.productos || []);
+      if (matchComercio.length > 0) {
+        return {
+          texto: `Sí, tenemos disponible:\n${formatearCoincidenciasProducto(matchComercio, turnosConfig, false, negocio)}`,
+          tema: 'producto',
+          categoria: 'Muy interesado',
+          ultimoProducto: matchComercio[0].nombre
+        };
+      }
       return {
         texto: formal
           ? `Indíquenos el producto (y talle/color si corresponde)${conNombre} para confirmar stock disponible.`
@@ -1095,10 +1137,37 @@ export function responderPorNegocio(negocio, textoOriginal, contexto = {}) {
     return armarConNombre(respRubro);
   }
 
+  // 15.5. Contacto / teléfono cargado por el negocio
+  if (
+    /\b(telefono|numero|contacto|celular|cel|llamar|llamada|linea|whatsapp)\b/.test(t) &&
+    negocio?.telefonoContacto?.trim()
+  ) {
+    const tel = negocio.telefonoContacto.trim();
+    return armarConNombre({
+      texto: formal
+        ? `Puede comunicarse directamente con ${nombreNegocio} al ${tel}.`
+        : `Podés llamar o escribir al encargado de ${nombreNegocio} al ${tel}.`,
+      tema: 'contacto',
+      categoria: 'Interesado'
+    });
+  }
+
+  // 15.6. Descripción general del negocio ("¿qué hacen?", "¿a qué se dedican?")
+  if (
+    /(que hacen|a que se dedican|quienes son|de que trata|que es |sobre ustedes|contame sobre)/.test(t) &&
+    negocio?.descripcion?.trim()
+  ) {
+    return armarConNombre({
+      texto: negocio.descripcion.trim(),
+      tema: 'descripcion',
+      categoria: 'Interesado'
+    });
+  }
+
   // 16. Ubicación / dirección / Maps
   if (
-    /(ubicacion|donde quedan|donde estan|direccion|como llegar|mapa|maps|zona|ciudad|barrio|local)/.test(t) ||
-    contienePalabraAproximada(t, ['ubicacion', 'direccion', 'mapa'], 2)
+    /\b(ubicacion|donde quedan|donde estan|direccion|como llegar|mapa|maps|zona|ciudad|barrio|local)\b/.test(t) ||
+    contienePalabraAproximada(t, ['ubicacion', 'direccion'], 1)
   ) {
     const partes = [];
     const introUb = elegirRespuesta('ubicacionIntro', tono, {}, historialPrevio);
@@ -1168,7 +1237,7 @@ export function responderPorNegocio(negocio, textoOriginal, contexto = {}) {
     ? buscarProductosEspecificos(normalizarTexto(contexto.ultimoProducto), productosActivos)
     : [];
 
-  const pideHorario = /(horario|hora|abren|cierran|atienden|dias habiles|que dias|de que hora|hasta que hora|a que hora|hora de entrada|hora de salida|entra|fin de semana|sabado|domingo|feriado)/.test(t) ||
+  const pideHorario = /\b(horario|horarios|hora|horas|abren|cierran|atienden|dias habiles|que dias|de que hora|hasta que hora|a que hora|hora de entrada|hora de salida|entra|fin de semana|sabado|domingo|feriado)\b/.test(t) ||
     contienePalabraAproximada(t, ['horario', 'horarios', 'atienden'], 1);
   const pidePrecio = /(cuanto sale|cuanto cuesta|costaria|precio|costo|valor|cuota|mensualidad|arancel)/.test(t);
   const pideRequisitos = /(requisito|requisitos|inscrib|documentos|que necesito|como hago para|pasos)/.test(t) ||

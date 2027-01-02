@@ -131,6 +131,8 @@ export async function iniciarModoMultiTenant() {
         maxSesiones: resumen.maxSesiones,
         totalNegocios: resumen.totalNegocios,
         memoriaMB: resumen.memoriaMB,
+        enCooldownCuota: resumen.enCooldownCuota,
+        cooldownRestanteSeg: resumen.cooldownRestanteSeg,
         ultimoErrorConexion: resumen.ultimoErrorConexion || null,
         negocios: resumen.negocios
       });
@@ -270,7 +272,8 @@ export async function iniciarModoMultiTenant() {
           });
         } catch (err) {
           console.error('Error en /api/iniciar-prueba:', err.message);
-          const esCuota = err?.code === 8 || /RESOURCE_EXHAUSTED|Quota exceeded/i.test(String(err?.message || err));
+          const esCuota = err?.code === 8 || err?.code === 'resource-exhausted' || /RESOURCE_EXHAUSTED|Quota exceeded/i.test(String(err?.message || err));
+          if (esCuota) manager.activarCooldownCuota(err, 'iniciar-prueba');
           enviarJson(res, esCuota ? 503 : 500, {
             ok: false,
             error: esCuota
