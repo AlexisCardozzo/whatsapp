@@ -11,7 +11,7 @@ import {
 import { BotManager } from './botManager.js';
 
 const DURACION_PRUEBA_MS = 30 * 60 * 1000;
-const MAX_SESIONES_ACTIVAS = Math.max(1, Number(process.env.MAX_SESIONES_ACTIVAS) || 6);
+const MAX_SESIONES_ACTIVAS = Math.max(1, Number(process.env.MAX_SESIONES_ACTIVAS) || 20);
 
 function enviarJson(res, status, payload) {
   res.writeHead(status, {

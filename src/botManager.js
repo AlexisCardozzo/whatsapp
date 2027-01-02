@@ -13,7 +13,7 @@ import {
 } from './firestoreAuthState.js';
 import { normalizarTexto, responderPorNegocio } from './motorGenerico.js';
 
-const MAX_SESIONES_ACTIVAS = Math.max(1, Number(process.env.MAX_SESIONES_ACTIVAS) || 6);
+const MAX_SESIONES_ACTIVAS = Math.max(1, Number(process.env.MAX_SESIONES_ACTIVAS) || 20);
 const PAUSA_HUMANO_MS = Math.max(1, Number(process.env.PAUSA_HUMANO_MIN) || 15) * 60 * 1000;
 const DEBOUNCE_MENSAJE_MS = 2500;
 const STATS_FLUSH_MS = 60 * 1000;
@@ -27,8 +27,8 @@ const MAX_REPLIES_IDENTICAS = 3;
 const PAUSA_ANTILOOP_MS = 5 * 60 * 1000;
 const LEAD_WRITE_THROTTLE_MS = 2 * 60 * 1000;
 const PENDIENTE_WRITE_THROTTLE_MS = 10 * 60 * 1000;
-const MAX_CACHE_ENTRIES = 5000;
-const MAX_MSG_DEDUPE = 2000;
+const MAX_CACHE_ENTRIES = 1000;
+const MAX_MSG_DEDUPE = 500;
 
 function unwrapMessage(msgContent) {
   let m = msgContent;
@@ -169,7 +169,7 @@ export class BotManager {
     this.suscribirNegocios();
 
     this.statsTimer = setInterval(() => this.flushStats(), STATS_FLUSH_MS);
-    this.limpiezaTimer = setInterval(() => this.limpiarMemoria(), 10 * 60 * 1000);
+    this.limpiezaTimer = setInterval(() => this.limpiarMemoria(), 5 * 60 * 1000);
     this.trialTimer = setInterval(() => this.verificarPruebasExpiradas(), 30 * 1000);
     console.log(`🤖 BotManager multi-tenant iniciado (máx. ${MAX_SESIONES_ACTIVAS} sesiones simultáneas).`);
   }
@@ -341,7 +341,7 @@ export class BotManager {
     const e = this.qrEnVivo.get(token);
     if (!e) return null;
     const ahora = Date.now();
-    if (e.terminal && ahora - e.actualizadoMs > 24 * 60 * 60 * 1000) {
+    if (e.terminal && ahora - e.actualizadoMs > 2 * 60 * 1000) {
       this.qrEnVivo.delete(token);
       return null;
     }
@@ -507,6 +507,8 @@ export class BotManager {
         printQRInTerminal: false,
         markOnlineOnConnect: false,
         syncFullHistory: false,
+        shouldSyncHistoryMessage: () => false,
+        generateHighQualityLinkPreview: false,
         connectTimeoutMs: 30000,
         defaultQueryTimeoutMs: 30000,
         keepAliveIntervalMs: 25000,
@@ -552,7 +554,7 @@ export class BotManager {
 
           session.estado = 'esperando_qr';
           try {
-            const qrDataUrl = await QRCode.toDataURL(qr, { width: 360, margin: 2 });
+            const qrDataUrl = await QRCode.toDataURL(qr, { width: 240, margin: 1 });
             session.ultimoQRDataUrl = qrDataUrl;
             session.qrToken = token;
             this.publicarQR(token, negocio.nombre, qrDataUrl, businessId);
@@ -1079,6 +1081,13 @@ export class BotManager {
         if (ahora - ts > PENDIENTE_WRITE_THROTTLE_MS * 2) {
           session.pendientesThrottle.delete(pId);
         }
+      }
+    }
+    for (const [token, entry] of this.qrEnVivo.entries()) {
+      if (entry.terminal && ahora - entry.actualizadoMs > 2 * 60 * 1000) {
+        this.qrEnVivo.delete(token);
+      } else if (!entry.terminal && ahora - entry.actualizadoMs > 10 * 60 * 1000) {
+        this.qrEnVivo.delete(token);
       }
     }
   }
